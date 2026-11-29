@@ -37,4 +37,5 @@ description: Modern Web 前端最佳实践参照（HTML/CSS/客户端 JS）：�
 ## 边界（不适用）
 - **不适用于后端**：SQL、ORM、API routes、服务端业务逻辑等，请勿查本技能。
 - **不适用于 infra / 工具链**：CI/CD、Docker、Actions、部署脚本（Python/Go/Git）等。
+- **代码风格 / lint / TS / React / Node / Git / 文档排版 / API 约定 见 `f2e-spec`**（`../f2e-spec/SKILL.md`）：本技能只讲平台特性 what/why，不重复工程 / 风格规约。
 - 也不是用来生成或管理前端工具配置（Vite、tsconfig、ESLint 等）的资料。

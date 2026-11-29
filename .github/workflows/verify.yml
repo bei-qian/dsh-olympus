@@ -15,7 +15,9 @@ jobs:
       # verify.mjs now runs the deterministic layer end-to-end: it executes each of the 6
       # capability modules' run_evals.mjs (cap-debugging/code-review/task-coordination/
       # security/testing) and every capability-router validate_selection fixture, in addition
-      # to the patch/preset/delegation/bundled-skill/frontmatter/category-coverage checks.
-      # So this single step covering verify.mjs keeps all 6 modules' evals in CI on every push/PR.
+      # to the patch/preset/delegation/bundled-skill/frontmatter/category-coverage checks,
+      # the skill-description trigger contract (check_skill_descriptions.mjs) and the bundled
+      # reference-integrity gate (check_bundled_refs.mjs). So this single step keeps all of it
+      # in CI on every push/PR — no separate workflow step needed (verify.mjs is the sole entry).
       - name: Verify bundle (patch in sync, presets, delegation, bundled skills, metadata, 6-module deterministic evals)
         run: node scripts/verify.mjs

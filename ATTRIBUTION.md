@@ -59,3 +59,28 @@ zero-dependency, Markdown-only reference library.
   - Upstream states both in its `README.md` "License" section (permission granted to redistribute with attribution).
 - **Copyright / attribution**: © Google LLC and the modern-web-guidance-src contributors (portions derived from MDN Web Docs / Mozilla Contributors, W3C, WHATWG and IETF specifications). We retain this attribution and note our local modifications (macro expansion + localized cross-references) as the licenses require.
 - **Vendoring model & ADR-A5**: this is a **verbatim vendor** of pure-Markdown guide bodies. ADR-A5's "零逐字 / no-verbatim" rule only governs the self-written idea-borrowing modules under `capabilities/`; it does **not** apply here. Attribution + license notice (not rewriting the text) is the correct treatment for a vendored playbook.
+
+---
+
+## `java-guidance` playbook — distilled attribution (copyright · zero-verbatim)
+
+`playbooks/java-guidance/` is an **idea-distilled** module — **not** a verbatim copy. It distills the intent of 《Java 开发手册（黄山版）》 into self-written Chinese notes and ships **no** original text, PDF or extracted text. The single source of truth for provenance is `playbooks/java-guidance/SOURCE.md` (this section is the summary layer).
+
+- **Source**: 《Java 开发手册（黄山版）》, initiated by **阿里巴巴技术团队** and co-built with the global Java community.
+- **Edition**: **黄山版 1.7.1** (published **2022.02.03**).
+- **License / classification**: the original work remains **under copyright** of its authors — this is a **copyright / 零逐字 (zero-verbatim)** source, **not** an open-source-licensed vendor. 公开可读 ≠ 可再分发.
+- **Copyright statement (版权声明)**: 本小队仅作**思想蒸馏（零逐字）**，**不随包分发原文**（原书正文 / PDF / 抽取文本均不随包分发）；代码示例如需请查阅正版。The original wording, clauses and code samples remain the copyright of the original authors.
+- **Distillation model**: follows the squad's zero-verbatim discipline (ADR-A5) — carries no verbatim text; only terminology is used as nouns. See `playbooks/java-guidance/SOURCE.md`.
+
+---
+
+## `f2e-spec` playbook — verbatim snapshot attribution (MPL-2.0)
+
+`playbooks/f2e-spec/` is a **verbatim, read-only snapshot** of `github:alibaba/f2e-spec` (阿里巴巴前端规约) — **not** a distilled module. The single source of truth for provenance is `playbooks/f2e-spec/SOURCE.md` (this section is the summary layer).
+
+- **Source**: `github:alibaba/f2e-spec`
+- **Upstream pin**: `beb1ac89` (commit) — keep consistent with story-060's snapshot.
+- **License**: **MPL-2.0** (Mozilla Public License Version 2.0); the sibling `LICENSE` is the upstream text verbatim — **no relicensing**, license notice unchanged.
+- **Modification statement (改动声明)**: the `docs/coding/` and `docs/engineering/` markdown (English body + `.zh.md`) are an **未修改逐字快照** (unmodified verbatim snapshot); the body text is unchanged. `LICENSE` is a verbatim copy of the upstream MPL-2.0 text.
+- **Not vendored**: the upstream `packages/` toolchain (`eslint-config-ali`, `stylelint-config-ali`, `prettier-config-ali`, `commitlint-config-ali`, `markdownlint-config-ali`, `tsconfig-ali`, `f2elint`, `f2etest`, …) is **未 vendor** — those packages run via npm and conflict with this playbook's zero-dependency, pure-Markdown principle; the snapshot carries no `node_modules`, no `package.json`, no dependency declarations.
+- **Vendoring model & ADR-A5**: as a verbatim vendor, ADR-A5's "零逐字 / no-verbatim" rule does **not** apply here; attribution + license notice (not rewriting the text) is the correct treatment. See `playbooks/f2e-spec/SOURCE.md`.

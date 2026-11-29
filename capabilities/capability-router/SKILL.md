@@ -41,6 +41,11 @@ metadata:
 7. **重评**：范围/风险变化时重跑并更新记录。
 8. **自检**：`node scripts/validate_selection.mjs <record>` 必须 exit 0。
 
+## 技术栈 / 工程规范选择信号（指针）
+- `stack=java` → 载入 `java-guidance`（命名 / OOP / 集合 / 并发 / 异常日志 / 安全 / MySQL / 工程结构 checklist）。
+- `stack=web` + 需 style / lint / 工程规约 → 载入 `f2e-spec`。
+- `stack=web` + 需平台特性（HTML/CSS/客户端 JS what/why）→ 载入 `modern-web-guidance`。
+
 ## 决策判据 · 反模式
 - **命中 trigger 且未命中 negative 才激活**；`risk_level ∈ {high,critical}` **必须**含 `cap-security-baseline`（除非 `excluded` 带含 `risk-ack` 的理由）；`required_validation` 含 `security-test` 必选安全。
 - **默认答案常是「不选」**：宁可少选后补，不要全选。

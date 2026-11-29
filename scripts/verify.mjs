@@ -13,6 +13,9 @@
  *     the capability-router's validate_selection passes each fixture's expect.exit
  *     (so CI running verify.mjs covers all 6 modules' deterministic evals)
  *   - display metadata (locale en/zh, icon, version, bundle patch) is present
+ *   - the skill-description trigger contract holds (check_skill_descriptions.mjs: 22/22
+ *     fixture coverage + negative triggers) and every playbook pointer to a bundled
+ *     reference doc / script resolves (check_bundled_refs.mjs: no dangling cross-reference)
  *
  * Exit 0 = OK, 1 = problems. Runs in CI via .github/workflows/verify.yml.
  *
@@ -563,6 +566,33 @@ function main() {
   if (exists(checkPrototype) && hasNode) {
     const pt = spawnSync(process.execPath, [checkPrototype, '--self-test'], { encoding: 'utf-8' })
     check(pt.status === 0, 'check_prototype.mjs --self-test failed ' + fmtExit(pt) + ': ' + tail(pt, 600))
+  }
+
+  // 15. skill-description trigger-contract gate (story-064 · V0 decision): check_skill_descriptions.mjs
+  //     is offline / deterministic / zero-dependency and the same class as check_gate_cmd / check_naming.
+  //     It was the only sibling contract gate missing from this sole CI entry, and it is exactly what
+  //     caught the f2e-spec/java-guidance fixture drift (story-063) — un-wired, that drift could slide
+  //     into a release unnoticed.
+  const checkDesc = join(ROOT, 'scripts', 'check_skill_descriptions.mjs')
+  check(exists(checkDesc), 'missing scripts/check_skill_descriptions.mjs (trigger-contract gate)')
+  if (exists(checkDesc) && hasNode) {
+    const ds = spawnSync(process.execPath, [checkDesc], { encoding: 'utf-8' })
+    check(ds.status === 0, 'check_skill_descriptions.mjs failed ' + fmtExit(ds) + ': ' + tail(ds, 600))
+  }
+
+  // 16. bundled reference-integrity gate (story-064): every playbook pointer to a bundled reference
+  //     doc (reference(s)/**.md) or script (**.mjs with a path) must resolve to an existing file.
+  //     A renamed/deleted reference file would otherwise leave a playbook telling agents to read or
+  //     run something that no longer exists — silent rot that no other gate catches. Narrow scope:
+  //     placeholders / URLs / wildcards are skipped, so no false positives.
+  const checkBundledRefs = join(ROOT, 'scripts', 'check_bundled_refs.mjs')
+  check(exists(checkBundledRefs), 'missing scripts/check_bundled_refs.mjs (bundled reference-integrity gate)')
+  if (exists(checkBundledRefs) && hasNode) {
+    const br = spawnSync(process.execPath, [checkBundledRefs], { encoding: 'utf-8' })
+    check(br.status === 0, 'check_bundled_refs.mjs failed ' + fmtExit(br) + ': ' + tail(br, 600))
+    for (const line of (br.stdout || '').split('\n')) {
+      if (line.trim()) console.log('  ' + line.trim())
+    }
   }
 
   if (errors.length) {
