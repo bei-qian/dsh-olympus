@@ -9,6 +9,7 @@
 | 来源 | 本地快照 / 路径 | 许可 | 借鉴的**思想**（非逐字） | 采用方式 | 采纳日期 |
 |---|---|---|---|---|---|
 | `skills` · `engineering/prototype` | `skills/skills/engineering/prototype/SKILL.md`（本地快照，2026-11-26 复核） | **MIT** | **一次性逻辑 / 状态原型**思想：用于回答「逻辑 / 状态 / 流转」类设计问题（非 UI 外观）；throwaway、显式标注 PROTOTYPE、单文件 / 伪代码 / 状态表、放一次性位置可清理、跳过 polish、不入产品代码；**结论留存为 primary source**、结论非票据真相。只取「用原型回答设计问题、结论沉淀」的思想，自写 | adopt（思想，全文自写·**零逐字**） | 2026-11-26 |
+| `taste-skill` · 落地页 / 营销 surface 技能包 | `../landing-site-guidance/SOURCE.md`（**营销 surface 参照独立成库，非本目录快照**；pin `952435f63acece7d2fcb4b4d3c1786c1c43603e0`，快照 2026-11-29） | **MIT**（`© 2026 Leonxlnx`） | 营销 surface 的站点类型路由 / 屏级节奏 / 动效预算 / 文案事实与 AI 味 tell / 性能预算 / 收尾门（**只取思想**） | adopt（**指针**：正文自写在独立库，本目录不另存副本·**零逐字**） | 2026-11-29 |
 
 > 说明：以上仅用于**阅读与思想提炼**；本 playbook 的 `SKILL.md` 正文为**本项目自写**，上述增量为**零逐字自写**，未复制上游正文、代码或脚本片段，不含任何逐字片段；UI 外观原型仍只走既有 `reference/templates/prototypes/*` 模板，本节不重复定义 UI 模板。
 

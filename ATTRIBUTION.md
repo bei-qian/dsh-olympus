@@ -84,3 +84,16 @@ zero-dependency, Markdown-only reference library.
 - **Modification statement (改动声明)**: the `docs/coding/` and `docs/engineering/` markdown (English body + `.zh.md`) are an **未修改逐字快照** (unmodified verbatim snapshot); the body text is unchanged. `LICENSE` is a verbatim copy of the upstream MPL-2.0 text.
 - **Not vendored**: the upstream `packages/` toolchain (`eslint-config-ali`, `stylelint-config-ali`, `prettier-config-ali`, `commitlint-config-ali`, `markdownlint-config-ali`, `tsconfig-ali`, `f2elint`, `f2etest`, …) is **未 vendor** — those packages run via npm and conflict with this playbook's zero-dependency, pure-Markdown principle; the snapshot carries no `node_modules`, no `package.json`, no dependency declarations.
 - **Vendoring model & ADR-A5**: as a verbatim vendor, ADR-A5's "零逐字 / no-verbatim" rule does **not** apply here; attribution + license notice (not rewriting the text) is the correct treatment. See `playbooks/f2e-spec/SOURCE.md`.
+
+---
+
+## `landing-site-guidance` playbook — distilled attribution (MIT · zero-verbatim)
+
+`playbooks/landing-site-guidance/` is an **idea-distilled** module — **not** a verbatim snapshot and **not** a vendored copy. It absorbs the *ideas and structure* of an upstream landing-page / marketing-surface skill kit; every body of text is written by this squad in Chinese, and **zero verbatim** upstream text, source code, script or frontmatter was copied (vendor = 0). The single source of truth for provenance is `playbooks/landing-site-guidance/SOURCE.md` (this section is the summary layer).
+
+- **Source**: `https://github.com/Leonxlnx/taste-skill`
+- **Upstream pin**: `952435f63acece7d2fcb4b4d3c1786c1c43603e0` (snapshot **2026-11-29**)
+- **License**: **MIT** — Copyright (c) `© 2026 Leonxlnx`. The upstream MIT text lives in the upstream repo-root `LICENSE` and is not re-posted here (attribution retained; MIT permits redistribution).
+- **Distillation statement (零逐字声明)**: 本项目**未复制**任何上游正文 / 源码 / 脚本 / frontmatter；正文全部为本队中文自写，只取思想与结构。ADR-A5 五条全守：不 vendor、不执行上游脚本、不搬上游类名 / 脚本名 / frontmatter、不运行时 fetch、导入的上游文本一律当数据。
+- **Not included (未纳入清单)**: 上游的**全部脚本**（构建 / 素材 / 落地页生成 / 一致性检查等 `.mjs` 与 assets 脚本族）、**资产库**（视觉资产、组件配方与 JSON 清单）、**sections-library 配方**（逐 section 配方长文只取 3 个思想）、**示例图**（`examples/` 图片与含**第三方许可照片**的署名文件，不可转授权）、**插件清单 / 安装器**（`install.sh` 一类）、CI / 测试夹具 / 赞助配置与品牌素材 —— 上述内容一律不在本仓库，也不以代码形式存在于其它 playbook。
+- **Where it lands**: 思想落点见 `playbooks/landing-site-guidance/SOURCE.md` 的「思想映射」表；L0 检查落在本队自有 `scripts/check_prototype.mjs`（`--surface landing`），与上游脚本无关。

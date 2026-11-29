@@ -49,6 +49,8 @@ metadata:
 - **失败先归因再定责**：评审遇到失败 / 弱点，先按 `cap-testing-strategy` 的「失败归因分类」判是**测试装置问题**还是**被测对象问题**（判据：一个正确的对象按现状能否通过该测试），并区分「改动代码问题」vs「需求契合问题」；归因写入报告后再决定改代码还是改测试——判据正文只在该能力维护，此处仅留指针、不复述。
 - **反模式**：作者自评过了就算、只看风格不看行为、用一堆 nit 凑数掩盖没查行为、只看 happy path。
 - **规范 checklist 参照（只读指针）**：评审代码风格 / 工程规约时，把 `java-guidance`（Java）与 `f2e-spec`（前端编码 / 工程规约）当 **checklist 参照**逐条对照；规则正文单一真源在两库，本能力**不重复定义、只留指针**。
+- **营销 surface / 文案 checklist（只读指针）**：评审落地页 / 官网 / 单页时按 `playbooks/landing-site-guidance/` 的 `references/copy-tells.md`、`finish-gate.md` 逐条对照；判据正文在彼处。
+- **不得为过检而删除 / 弱化检查，也不得改动检查器本身**（如 `scripts/check_prototype.mjs`）；发现检查错，提 issue 而非改低门槛。**判据唯一**：检查器确有错 → 另开票修检查器，本次评审不得就地放宽或跳过该检查（本次仍按现状执行，结论里记明缺陷与票据号）。
 
 ## 验证 · 证据
 - 运行 `node scripts/detect_review_defects.mjs evals/fixtures/defective.patch`：应检出 **3** 个 blocker（deleted-test / secret-leak / swallowed-exception），打印 `detected=3 missed=0`。

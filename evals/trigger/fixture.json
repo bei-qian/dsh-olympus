@@ -288,6 +288,19 @@
         "写具体的测试用例",
         "端到端实现一张 story"
       ]
+    },
+    {
+      "id": "landing-site-guidance",
+      "type": "playbook",
+      "trigger_surface": "description",
+      "should_trigger": [
+        "做落地页/官网/产品主页时定站点类型与屏级节奏",
+        "清理落地页文案的 AI 味 tell 与套话词"
+      ],
+      "should_not_trigger": [
+        "设计后台控制台的产品内界面流程与状态",
+        "查 CSS 布局与动画 API 的实现写法"
+      ]
     }
   ],
   "exempt": [

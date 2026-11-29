@@ -65,6 +65,9 @@ description: Olympus Squad UX 流程（Ariadne）。产出 design.md（外观：
 
 ## 反 AI 味质量门（硬 gate —— P0 必过）
 依据 reference/craft/anti-ai-slop.md 逐项核对：
+- [ ] 普适·不编造评价 / 引语 / 客户 / 案例——无真实来源即不写（任何 surface；落地页专属规则见 `playbooks/landing-site-guidance`）
+- [ ] 普适·无模板残留（`[Company Name]` / `[NEED]` / `{{…}}`）
+- [ ] 普适·修复轮次上限默认 3 轮，超限带未修项 + 豁免理由收尾（判据见其 `references/finish-gate.md`）
 P0 七宗罪（必须修）：
 - [ ] 不用 Tailwind 默认 indigo 作 accent（`#6366f1/#4f46e5/#4338ca/#3730a3/#8b5cf6/#7c3aed/#a855f7`），用 `--accent`
 - [ ] hero 不用两段式「信任」渐变（紫→蓝 / 蓝→青 / indigo→粉）
@@ -178,6 +181,7 @@ P2（可修）：
 | 需要页面级**结构蓝图 / 可粘贴 section**（landing、dashboard、mobile、onboarding、pricing、web） | `templates/prototypes/{web-prototype,dashboard,mobile-app,mobile-onboarding,saas-landing,pricing-page}/SKILL.md` |
 | token 四层模型与包结构契约、9 段式样例 | `design-systems/_schema/AGENTS.md`、`design-systems/samples/DESIGN.sample.md`、`design-systems/samples/default-DESIGN.md` |
 | 平台能力 / 交互实现期待（触屏拖拽、dialog 与 top-layer、scroll-snap、焦点可见、系统文字缩放、表单校验时机、响应式断点、`color-mix`/`forced-colors` 支持边界） | `playbooks/bmad-ux/platform-constraints.md`（**只索引**）→ 正文在 `modern-web-guidance` 的 `guides/ui-behaviors/`、`guides/ui-components/`、`guides/forms/`、`guides/css/`、`guides/accessibility/`、`guides/visual-design/` |
+| 对外**营销 surface**（落地页 / 官网 / 产品主页 / 单页）的站点类型、屏级节奏、文案事实与 AI 味 tell、性能与收尾门 | `playbooks/landing-site-guidance/SKILL.md`（按需再读其 `references/` 对应篇） |
 
 ## 与 modern-web-guidance 的边界（重叠处只维护一处）
 - **设计决策层 = Ariadne（本技能 + `reference/craft`）**：该不该、做几个、何时做——五态总纲、accent 配额、CJK 行高、laws-of-ux、anti-ai-slop、token 契约、wireframe/prototype 参照。
@@ -185,6 +189,7 @@ P2（可修）：
 - **重叠处只维护一处**：对比度数值、触控尺寸、WCAG 条款、reduced-motion 等——**实现细节以 `modern-web-guidance` 为准**；本技能清单只保留一句「设计验收底线」，不复制其实现规则；发现重复即删本技能份、链回 `modern-web-guidance`，避免双维护。
 - **平台能力事实 = Ariadne（第 1 层，本技能也吃）**：会改变「能不能这么设计」的硬约束与降级路径（触屏拖拽是否可靠、`<dialog>`/top-layer/`inert`/`popover` 可用性、`scroll-snap`、`:focus-visible`、`prefers-reduced-motion`、触摸目标、`color-mix`/`forced-colors` 的支持边界）**归本技能核对**，但只把**结论 + 依据篇目**写进 `experience.md` 的「平台约束与降级」段；**正文一律以 `playbooks/modern-web-guidance/guides/<category>/<slug>.md` 为准，不复制**。定位用 `playbooks/bmad-ux/platform-constraints.md`（只索引）。
 - **第 2 层（实现规则）仍不是本技能**：具体 HTML/CSS/JS、CSS 架构、性能、安全、兼容细节归 Hephaestus（`bmad-build`）。凡「同一句话在两边都写」的地方，删本技能那份、链回 `modern-web-guidance`。
+- **对外营销 surface = `playbooks/landing-site-guidance`**：产品内 UI（后台 / 控制台 / App 界面 / 设计系统）归本 playbook；落地页 / 官网 / 产品主页 / 单页的站点类型、节奏、文案与收尾门归该库，本技能不复制其规则。
 
 ## 收尾
 - 产出固定写 `bmad-output/design.md` 与 `bmad-output/experience.md`（见 `bmad-squad-protocol`）。

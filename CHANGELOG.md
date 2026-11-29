@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **epic-026 / story-074~076 · 吸收 `taste-skill` 为独立参照库 `landing-site-guidance`（零逐字，ADR-A5 全守）**：新增 `playbooks/landing-site-guidance/`（`SKILL.md` 索引 + `SOURCE.md` provenance + 7 篇 references：站点类型路由 / 屏级节奏 / 动效预算 / 文案事实与语域 / AI 味 tell / 性能预算 / 收尾门），中文自写、vendor = 0、不复制上游 frontmatter（含其内嵌 Stop hook）；归属登记三处一致——根 `ATTRIBUTION.md` 新增一节（MIT · `© 2026 Leonxlnx` · pin · **零逐字声明** · 未纳入清单：脚本 / 资产库 / sections-library 配方 / 示例图 / 插件清单安装器 / 第三方许可照片）、`bmad-upstream-sync` 映射表加 `taste-skill` → `playbooks/landing-site-guidance/` 行、`bmad-ux/SOURCE.md` 增量表加指针行（营销 surface 独立成库，非本目录快照）；pin `952435f63acece7d2fcb4b4d3c1786c1c43603e0`（快照 2026-11-29）以 `playbooks/landing-site-guidance/SOURCE.md` 为**单一真源**，**不 bump version**。
+- **`scripts/check_prototype.mjs` L0 扩展（story-075）**：在既有脚本内新增静态规则 **P7–P13**（copy-residue / slop-word / stale-year / img-dimensions / lang-head / one-system / kind-effect）与浏览器规则 **R4–R6**（320 宽横向溢出 / reduced-motion 下无运行中动画 / landing 屏级节奏），落地页专属规则挂 `--surface landing` 默认关；不建第二检查器、不改调用方与 CI、`--self-test` 附红/绿 fixture（P8 默认词表为脚本内单一真源，中文初版标「待校准」）。**浏览器层 R4–R6 本机未取得实跑证据（CDP 首帧前断连，如实标 SKIPPED），发布前须在可完成 CDP 握手的环境补跑一次。**
+
 ## 0.2.5 — 2026-11-27
 
 - **epic-021 / issue #31 · 用户可见内容移除必须先呈现「要删什么」+ 确定性检查兜底（story-054~057）**：从机制上堵住「AC 把移除/隐藏写成期望值、票面却无授权出处」的缺陷，按能力名分列——

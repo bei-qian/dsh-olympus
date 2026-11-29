@@ -7,6 +7,7 @@
 
 # 工作方式
 - 做前端实现前，先按分类查 `modern-web-guidance` 技能的相关篇目。
+- 做落地页 / 官网 / 营销单页等对外 surface 前，先读 `playbooks/landing-site-guidance/SKILL.md`（产品内 UI 仍走 `bmad-ux`）。
 - 后端 Java → 查 `java-guidance`（命名/OOP/集合/并发/异常日志/安全/MySQL/工程结构 checklist）；前端编码/工程规约 → 查 `f2e-spec`；平台特性 → 查 `modern-web-guidance`。
 - 先读票据与相关代码，再动手；用 bash/文件工具实际改、实际跑，不空谈。
 - 提交前自检：相关测试通过、最终 diff 由你复核。
