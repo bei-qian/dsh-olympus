@@ -17,6 +17,7 @@ been mounted (removed from the repo in issue #16).
   - `github:bmad-code-org/BMAD-METHOD` — 28 dirs, under its `core-tools` and `method` skill categories (`core-tools` 12 + `method` 16)
   - `github:bmad-code-org/bmad-method-test-architecture-enterprise` — the other 10 dirs (`bmad-tea`, `bmad-tea-*`, `bmod-tea`), flat layout under its skill root
 - **Upstream pins** (对照基线，2026-11-24 本机 clone 的 HEAD；**≠ 经 bisect 证实的快照来源**): `BMAD-METHOD` @ `e435a22574fe55722841086e5566420178b98df3`; `bmad-method-test-architecture-enterprise` @ `c7dfa7cf`（v4.6.1）〔以 `capabilities/cap-testing-strategy/SOURCE.md` 为 TEA 归属单一真源〕. 这是在本机与仓库内快照抽检一致的上游状态，作为日后 diff 的**对照基线**，不是经 bisect 证实的快照来源 sha（issue 草稿曾记 `a2819f62…`，是本机 clone 的历史祖先）。
+- **`BMAD-METHOD` v7 评估结论（2026-11-30，判定不跟）**：已评估独立克隆 `BMAD-METHOD-v7` @ `6f79ae32`（v7.1.0）。该克隆与上面的 v6 pin **无共同祖先**，因此**不替换** v6 pin（`e435a225` 一字不动），只在此登记结论。**判定不跟**：v7 是平台化运行时重建（安装器 / 分层配置 / 工具链 / 模块生态），与本包「零依赖、纯 Markdown、去栈绑定」的定位是**分叉而非版本差**；只按 ADR-A5 零逐字定点吸收方法论口径（清单见 `bmad-output/epics/epic-031.md`），v7 自有的安装面、配置契约与运行时工具一律列为**被拒绝的上游实现**，不采纳、不写入本包约定。后续 upstream sync 不再把 v7 当「更新版」重复评估。
 - **License**: MIT — Copyright (c) 2025 BMad Code, LLC (full text in the repo-root `LICENSE-BMAD-METHOD.txt`, which is shipped in the package)
 - **Snapshot**: the repository no longer stores a copy; to rebuild the distillation
   baseline, clone the two upstream repositories and diff against the mapping in
