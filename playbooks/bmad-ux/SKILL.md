@@ -138,7 +138,7 @@ P2（可修）：
 ## 原型交付硬 gate（P0，不过不算交付）
 - [ ] **平台约束核对**：凡是原型里出现的交互，逐条写出「触屏 / 键盘 / 无 JS / `prefers-reduced-motion`」下的行为与降级，并标注依据篇目（`playbooks/modern-web-guidance/guides/<category>/<slug>.md`）；核对不了的写「未核对 + 原因」，**不得留空**。
 - [ ] **静态可跑证据**：`node scripts/check_prototype.mjs <原型目录>` 退出 0（无外链、token 收敛、图标非 emoji、区域带 `data-od-id`、基线文本非空非 lorem）。
-- [ ] **运行时证据（按需）**：有 Chrome 时 `node scripts/check_prototype.mjs <原型目录> --browser` 退出 0，且截图落在 `--out` 目录、console 无 error；无 Chrome 时输出 `SKIP` 并在交付说明里**原样写「SKIPPED（Chrome 缺失）」**——「没跑」与「跑了通过」不得混为一谈。
+- [ ] **运行时证据（按需）**：有 Chrome 时 `node scripts/check_prototype.mjs <原型目录> --browser` 退出 0，且截图落在 `--out` 目录、console 无 error；无 Chrome 时输出 `SKIP` 并在交付说明里**原样写「SKIPPED（Chrome 缺失）」**——「没跑」与「跑了通过」不得混为一谈。**本项由 Lead/dev/tea 代跑（ux 无 shell）**：该脚本固定带 headless + 独立临时 `--user-data-dir` + `--use-mock-keychain`，不触碰系统钥匙串；不要用 macOS `open` 命令裸起真实 Chrome（见 `SETUP.md` 的「macOS 钥匙串弹窗」节）。
 ```
 
 ## 一次性逻辑 / 状态原型（回答逻辑 / 状态设计问题，结论留存）

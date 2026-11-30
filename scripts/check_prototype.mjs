@@ -13,6 +13,11 @@
  *   node scripts/check_prototype.mjs <prototype-dir> --browser [--widths 1440,768,390,320] [--chrome <path>]
  *   node scripts/check_prototype.mjs --self-test
  *
+ * 钥匙串边界（issue #36）：本脚本**不会触碰系统钥匙串**。`--browser` 拉起的 headless Chrome
+ * 固定带 `--use-mock-keychain`（macOS 用内存假钥匙串，不读写系统 Keychain）并使用独立临时
+ * `--user-data-dir`，因此不会触发 macOS「找不到钥匙串」弹窗，也不会改动任何钥匙串设置。
+ * 验收要浏览器证据时只用本脚本，不要裸起真实 Chrome（见 SETUP.md「macOS 钥匙串弹窗」）。
+ *
  * 退出码：
  *   0 = 通过（含「运行时层未请求」）
  *   1 = 任一断言失败（逐条打印 `rule-id ✗ 说明（文件:行）`）
@@ -581,6 +586,24 @@ function selfTest() {
 // 运行时层（--browser，可选）：Chrome 四级回退 → CDP（Node>=22 全局 WebSocket）。
 // 找不到 Chrome 时 exit 2 SKIP（不硬编码单一路径）。
 // ---------------------------------------------------------------------------
+
+// headless 启动 flag 的单一真源（调用方不得各自拼）：runBrowser() 只在此之上追加
+// `--user-data-dir=<临时目录>` 与 `about:blank`。
+//
+// `--use-mock-keychain`（issue #36 防复发点）：在 macOS 上让 Chromium 用**内存假钥匙串**，
+// 完全不触碰系统 Keychain（OSCrypt / `Chrome Safe Storage`）。缺了它，真实 Chrome 在 DSH 的
+// workspace-write 沙箱里会因 `~/Library` 写入被拒而触发 SecurityAgent「找不到钥匙串」弹窗，
+// 且主按钮「还原为默认」会破坏本机本来健康的默认钥匙串设置。
+// 注：Linux 侧的「密码存储回退」开关不是 macOS 的修法，故不在此列（issue #36 明确排除）。
+const CHROME_HEADLESS_ARGS = [
+  '--headless=new',
+  '--use-mock-keychain',
+  '--no-first-run',
+  '--no-default-browser-check',
+  '--disable-extensions',
+  '--disable-gpu',
+]
+
 function findChrome(explicit) {
   const tried = []
   const candidates = []
@@ -695,9 +718,12 @@ async function runBrowser(opts, htmlPath) {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'proto-cdp-'))
   const fileUrl = pathToFileURL(htmlPath).href
 
+  // flag 只在 CHROME_HEADLESS_ARGS 里维护；此处仅拼接本次运行特有的参数
+  // （临时 profile 目录 + CDP 端口 + 空白起始页）。
   const args = [
-    '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`,
-    '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-gpu',
+    ...CHROME_HEADLESS_ARGS,
+    '--remote-debugging-port=0',
+    `--user-data-dir=${userDataDir}`,
     'about:blank',
   ]
   const child = spawn(found.path, args, { stdio: 'ignore' })
@@ -877,6 +903,9 @@ function printUsage() {
   console.log('  node scripts/check_prototype.mjs <prototype-dir> --browser [--widths 1440,768,390,320] [--surface landing] [--chrome <path>]')
   console.log('  node scripts/check_prototype.mjs <prototype-dir> --slop-words <a,b,c>（整体替换 P8 默认词表）')
   console.log('  node scripts/check_prototype.mjs --self-test')
+  console.log('')
+  console.log('--browser 说明：headless Chrome 固定带 --use-mock-keychain 与独立临时 --user-data-dir，')
+  console.log('本脚本不会触碰系统钥匙串（不改 macOS Keychain、不弹「找不到钥匙串」）。')
 }
 
 async function main() {

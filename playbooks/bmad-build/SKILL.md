@@ -44,7 +44,7 @@ description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 
 总则见 `bmad-squad-protocol` 的「Token 纪律」；本节点出 DEV 最容易踩的几条：
 
 - **日志 / 等待 / 段读**：按 `bmad-squad-protocol` 的 A（日志摘要化）/ B（后台 job 有界等待、不轮询）/ C（段读 ≤200 行）执行，单次工具输出目标 ≤ 40 行。
-- **视觉证据最多 1 张终图**：DEV 最多看一张关键终图，且**优先复用 TEA 已产出的证据**；不自建截图工具链（Playwright / Puppeteer 抓图、多端口探测），不反复 `read_image` 比对。
+- **视觉证据最多 1 张终图**：DEV 最多看一张关键终图，且**优先复用 TEA 已产出的证据**；不自建截图工具链（Playwright / Puppeteer 抓图、多端口探测），不反复 `read_image` 比对。浏览器证据统一走 `scripts/check_prototype.mjs --browser`（见 `persona/dev.md`）。
 - **视觉 / E2E 证据归 TEA 产出**：需要截图做判断时，先看 TEA 证据是否已有；没有就请 Lead 派 TEA 补，不自己另起一套。
 - **临时脚本只写 `/tmp`、一次性**：探测 / 截图 / 断言类脚本用完即弃，不落进仓库、不变第二套工具链。
 
