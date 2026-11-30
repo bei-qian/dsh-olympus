@@ -148,7 +148,14 @@ function selfTest() {
     const greenOk = green.status === 0;
     console.log(`  绿例（补 用户授权 行）：${greenOk ? 'PASS ✓ OK exit ' + green.status : 'FAIL ✗ exit ' + green.status + ' ' + tail(green)}`);
 
-    ok = redOk && greenOk;
+    // story-081：票内引用校验器自测联动（其内部已覆盖 有效 / 越界 / 缺文件 /
+    // --strict 阻断 / --content 标识串 五例）。红绿 fixture 仍然只看条目语义。
+    const refScript = fileURLToPath(new URL('./check_story_refs.mjs', import.meta.url));
+    const refSelf = spawnSync(process.execPath, [refScript, '--self-test'], { encoding: 'utf-8' });
+    const refOk = refSelf.status === 0;
+    console.log(`  联动例（check_story_refs --self-test）：${refOk ? 'PASS ✓' : 'FAIL ✗ exit ' + refSelf.status + ' ' + tail(refSelf)}`);
+
+    ok = redOk && greenOk && refOk;
   } finally {
     try { rmSync(tmp, { recursive: true, force: true }); } catch { /* best effort */ }
   }
@@ -169,7 +176,9 @@ function main() {
   if (args[0] === '--self-test') {
     process.exit(selfTest() ? 0 : 1);
   }
-  const dir = resolve(args[0] || 'bmad-output');
+  // `--strict`（story-081）：把票内引用违规从 WARN 升级为阻断；目录仍走位置参数。
+  const strict = args.includes('--strict');
+  const dir = resolve(args.find((a) => !a.startsWith('--')) || 'bmad-output');
   const errors = [];
   const warns = [];
 
@@ -236,6 +245,33 @@ function main() {
     const msg = `ticket ${t.id}: 移除/隐藏语义缺少「用户授权：<原话>」行`;
     if (t.status === 'todo') warns.push(msg + '（todo，仅提示）');
     else errors.push(msg);
+  }
+
+  // 票内引用校验（story-081 · retro P1）：默认 WARN——历史票据的存量违规不得把
+  // squad_validate 弄红。这里只报计数 + 首 2 条样例；完整明细跑
+  // `node scripts/check_story_refs.mjs <bmad-output> --content`。
+  // 默认带 --content（epic-028 评审）：行号合法但该行内容不符的漂移（P1 式腐烂）
+  // 也算违规；仍只 WARN，--strict 才升级为阻断。
+  const refScript = fileURLToPath(new URL('./check_story_refs.mjs', import.meta.url));
+  if (!existsSync(refScript)) {
+    warns.push('check_story_refs.mjs 缺失，跳过票内引用校验');
+  } else {
+    const r = spawnSync(process.execPath, [refScript, dir, '--content'], { encoding: 'utf8' });
+    const out = (r.stdout || '') + (r.stderr || '');
+    const m = out.match(/violations=(\d+)/);
+    if (!m) {
+      warns.push(`票内引用校验未产出计数（exit ${r.status}）`);
+    } else if (Number(m[1]) === 0) {
+      console.log('  票内引用：违规 0 条');
+    } else {
+      const byType = (out.match(/by_type: (.+)/) || [, ''])[1];
+      const head = `票内引用：违规 ${Number(m[1])} 条${byType ? `（${byType}）` : ''}`;
+      if (strict) errors.push(head + ' —— --strict 升级为阻断');
+      else warns.push(head + '（WARN，不阻断；明细见 scripts/check_story_refs.mjs）');
+      for (const l of out.split('\n').filter((x) => / · .+ → /.test(x)).slice(0, 2)) {
+        warns.push('    ' + l.trim());
+      }
+    }
   }
 
   if (warns.length) warns.forEach((w) => console.warn('  ! ' + w));

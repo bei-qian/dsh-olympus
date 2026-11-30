@@ -43,7 +43,7 @@ metadata:
 - **委派 ROI 先算账**：收益(并行省下的墙钟/返工) vs 成本(简报+复核+集成+交接损耗)，三单位度量防单一指标误导。
 - **一 writer 一 scope**：并行单元 `writeScopes` 必须不相交；禁共享 git stash/暂存区；并发数按**主机容量**封顶。
 - **no self-review as sole gate**：worker 自述只是「声明」，集成前必须独立复核决定性 claim。
-- **stop rules**：AC 含糊→停机问；scope 蔓延→停；writeScope 冲突→串行化/重切；依赖成环→停；同因失败≥2 次无新证据→停。
+- **stop rules**：AC 含糊→停机问；**writeScope 外连带改动 → 停手并报告等授权，判据见 `bmad-squad-protocol`〈委派、续跑与自述纪律〉§3**（本节只留指针，不复述判据）；writeScope 冲突→串行化/重切；依赖成环→停；同因失败≥2 次无新证据→停。
 - **反模式**：按 agent 数盲目并发、采信 worker 自述当事实、共享暂存区、无界大 unit、DAG 有环、粒度过细/过粗、把「上下文」当授权。
 
 ## 切片策略 · 纵切片与 expand-contract 序列
