@@ -113,6 +113,44 @@ git pull
 - **peerDependency `@deepseek-ai/dsh-agent-preset` 要怎么装？**
   无需手动处理，由 DSH 安装过程自行解析；**不用**把它发布到 npm。
 
+<a id="macos-keychain-popup"></a>
+
+### macOS 钥匙串弹窗（「找不到钥匙串」）
+
+**先做一件事：点「取消」，不要点「还原为默认」。**
+
+弹窗原文：
+
+- 标题：**找不到钥匙串**
+- 正文：**找不到用于储存"Chrome"的钥匙串。**
+- 按钮：左「取消」（次要）、右「还原为默认」（蓝色主按钮）
+- 图标：Chrome 彩色圆形 logo + 挂锁（即 macOS 的系统钥匙串弹窗样式，不是网页 / 站点自己的提示）
+
+**为什么不要点「还原为默认」**：这个弹窗是 Chrome 在被拒绝写入 `~/Library` 的上下文里（例如 DSH 的
+workspace-write 文件沙箱）初始化 OSCrypt / crashpad 时触发的，**不代表你的钥匙串坏了**。本机默认钥匙串
+通常本来就是正确的（指向 `login.keychain-db`），点「还原为默认」只会把一份好设置改坏。同理：**不需要**
+清理钥匙串、不需要删除 `~/Library/Keychains` 下任何文件、不需要 `kill` 任何进程。
+
+**只读诊断**（怀疑环境真坏了再跑；这些命令都只读，不改任何设置）：
+
+```bash
+security default-keychain                                        # 期望 .../Library/Keychains/login.keychain-db
+security list-keychains                                          # 期望含 login.keychain-db
+security find-generic-password -s "Chrome Safe Storage"          # 期望 keychain: login.keychain-db
+security show-keychain-info ~/Library/Keychains/login.keychain-db
+security login-keychain                                          # 期望指向 login.keychain-db（可无输出，属正常）
+ls -la ~/Library/Keychains                                       # 期望存在 login.keychain-db，且无异常新文件
+```
+
+若（且仅若）上面 `security default-keychain` **真指向别处**，才需要修正——修正由**用户自己**在自己的终端里
+完成（具体做法请用户自行查阅 `security` 的手册页确认，本仓库**不给可复制的模板命令**，避免成员 grep 抽走后
+当模板照抄）。**仓库与小队成员永不代跑任何修改钥匙串设置的命令**，也不会在脚本 / playbook / 成员默认动作里
+引入它。
+
+**本仓库脚本永不修改钥匙串**：`scripts/check_prototype.mjs --browser` 是唯一合法的浏览器验收入口，它
+固定带 `--use-mock-keychain`（macOS 上让 Chromium 用内存假钥匙串，不读写系统 Keychain）并使用独立的临时
+`--user-data-dir`，因此从源头不会触发这个弹窗，也不会改动任何钥匙串设置。
+
 ## 使用一支小队
 
 1. 新建一个会话，在 **模型/推理菜单** 里选预设 **「Olympus Squad · 调度」**（即 `squad-lead`）。

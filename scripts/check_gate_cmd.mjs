@@ -5,11 +5,14 @@
  * Pins exactly two things — nothing more:
  *   1) The ONE phase-gate command every squad member copies verbatim from the
  *      protocol (`playbooks/bmad-squad-protocol/SKILL.md`) is still valid:
- *        - scripts/squad_validate.mjs exists;
- *        - the protocol body still contains the full relative path
- *          `../../scripts/squad_validate.mjs` (the exact substring, so a scattered
- *          `scripts/squad_validate.mjs` mention in prose cannot mask a rewrite);
- *        - that validator is executable (`--help` exits 0).
+ *        - scripts/gate_report.mjs (story-083: the single gate entry) exists and is
+ *          executable (`--help` exits 0);
+ *        - scripts/squad_validate.mjs (the validator gate_report wraps) exists and is
+ *          executable (`--help` exits 0);
+ *        - the protocol body still contains BOTH full relative paths
+ *          `../../scripts/gate_report.mjs` and `../../scripts/squad_validate.mjs`
+ *          (exact substrings, so a scattered `scripts/...` mention in prose cannot
+ *          mask a rewrite).
  *   2) One pure set comparison: the `id` set parsed line-by-line from
  *      capabilities/capability-router/references/capability-index.yaml equals the
  *      frontmatter `name` set of every capabilities/<module>/SKILL.md.
@@ -28,7 +31,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const GATE_REL = '../../scripts/gate_report.mjs';
 const REL = '../../scripts/squad_validate.mjs';
+const GATE_SCRIPT = join(ROOT, 'scripts/gate_report.mjs');
 const VALIDATOR = join(ROOT, 'scripts/squad_validate.mjs');
 const PROTOCOL = join(ROOT, 'playbooks/bmad-squad-protocol/SKILL.md');
 const CAPABILITIES = join(ROOT, 'capabilities');
@@ -37,6 +42,7 @@ const INDEX = join(CAPABILITIES, 'capability-router/references/capability-index.
 const errors = [];
 
 // ---- assertion group 1: pin the copied phase-gate command --------------------
+if (!existsSync(GATE_SCRIPT)) errors.push(`missing ${GATE_REL}`);
 if (!existsSync(VALIDATOR)) errors.push(`missing ${REL}`);
 
 let protocolText = '';
@@ -44,13 +50,17 @@ if (!existsSync(PROTOCOL)) {
   errors.push(`missing protocol ${PROTOCOL}`);
 } else {
   protocolText = readFileSync(PROTOCOL, 'utf8');
-  if (!protocolText.includes(REL)) {
-    errors.push(`protocol no longer contains ${REL} (gate command drifted)`);
+  for (const rel of [GATE_REL, REL]) {
+    if (!protocolText.includes(rel)) {
+      errors.push(`protocol no longer contains ${rel} (gate command drifted)`);
+    }
   }
 }
 
-if (errors.length === 0 && spawnSync(process.execPath, [VALIDATOR, '--help']).status !== 0) {
-  errors.push(`${REL} --help exited non-zero`);
+for (const [rel, abs] of [[GATE_REL, GATE_SCRIPT], [REL, VALIDATOR]]) {
+  if (errors.length === 0 && spawnSync(process.execPath, [abs, '--help']).status !== 0) {
+    errors.push(`${rel} --help exited non-zero`);
+  }
 }
 
 // ---- assertion group 2: capability-index set equality ------------------------
@@ -103,4 +113,4 @@ if (errors.length || missingInIndex.length || staleInIndex.length) {
   process.exit(1);
 }
 
-console.log(`CHECK GATE CMD: OK (gate cmd ${REL} pinned; capability-index ${indexIds.size} ids == ${skillNames.size} SKILL.md names)`);
+console.log(`CHECK GATE CMD: OK (gate cmds ${GATE_REL} + ${REL} pinned; capability-index ${indexIds.size} ids == ${skillNames.size} SKILL.md names)`);

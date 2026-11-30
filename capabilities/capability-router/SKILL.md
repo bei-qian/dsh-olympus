@@ -33,13 +33,20 @@ metadata:
 
 ## 过程（procedure）
 1. **读索引**：载入 `capability-index.yaml`，只用 `id/domain/triggers/negative_triggers/depends_on/cost_tier/owner`。
-2. **分类信号**：判定 `task_type` / `risk_level` / `size` / `stack` / `required_validation`（枚举见 `routing-rules.md` §S1–S6）。
+2. **分类信号**：判定 `task_type` / `risk_level` / `size` / `stack` / `required_validation`，以及（可选）`surface`（枚举见 `routing-rules.md` §S1–S7）。
 3. **生成候选**：命中 `triggers` 且**未命中** `negative_triggers` 的能力进候选。
-4. **剪枝 + 补依赖**：按 `risk_level > required_validation > task_type > stack > size` 优先级剪枝；对选中项做 `depends_on` 传递闭包补全。
+4. **剪枝 + 补依赖**：按 `risk_level > required_validation > task_type > surface > stack > size` 优先级剪枝；对选中项做 `depends_on` 传递闭包补全。
 5. **产记录**：写 `selected_capabilities`（有序）与 `excluded`（每条带非空 `reason`）。
 6. **交付加载**：把记录交给对应角色/自身，按需加载被选能力的 `SKILL.md`，某步明确需要时才读其 `references/`。
 7. **重评**：范围/风险变化时重跑并更新记录。
 8. **自检**：`node scripts/validate_selection.mjs <record>` 必须 exit 0。
+
+## 技术栈 / 工程规范选择信号（指针）
+- `stack=java` → 载入 `java-guidance`（命名 / OOP / 集合 / 并发 / 异常日志 / 安全 / MySQL / 工程结构 checklist）。
+- `stack=web` + 需 style / lint / 工程规约 → 载入 `f2e-spec`。
+- `stack=web` + 需平台特性（HTML/CSS/客户端 JS what/why）→ 载入 `modern-web-guidance`。
+- `surface=landing|site`（可选第七信号 **S7**，取值 `landing | site`，缺省 = 非营销面，见 `routing-rules.md` §S7）→ **仅当营销 surface 命中时**载入 `playbooks/landing-site-guidance`（站点类型 / 节奏 / 文案 / 收尾门）；产品内 UI 不进此路。
+- `surface` 缺省 / 不适用 → 记录里不写该字段、**不载入** `landing-site-guidance`；若 brief 明确是营销面，先把 `surface: landing|site` 记进 `signals` 再载入，不在信号外另开口子。
 
 ## 决策判据 · 反模式
 - **命中 trigger 且未命中 negative 才激活**；`risk_level ∈ {high,critical}` **必须**含 `cap-security-baseline`（除非 `excluded` 带含 `risk-ack` 的理由）；`required_validation` 含 `security-test` 必选安全。

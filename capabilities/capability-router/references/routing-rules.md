@@ -4,7 +4,7 @@
 
 ---
 
-## A. 输入信号枚举（§S1–S6）
+## A. 输入信号枚举（§S1–S7）
 
 | # | 字段 | 取值 / 规则 |
 |---|---|---|
@@ -14,8 +14,9 @@
 | S4 | `size` / `complexity` | `small \| medium \| large` |
 | S5 | `required_validation` | 字符串数组，如 `[regression-test]`、`[security-test]`、`[a11y-check]` |
 | S6 | `capability dependencies` | 由所选能力的 `depends_on` **传递闭包**自动补入 |
+| S7 | `surface` | `landing \| site`；**可选**（缺省 = 非营销面）；仅当营销 surface 命中时才载入 `playbooks/landing-site-guidance`；产品内 UI 不进此路 |
 
-**判定优先级**：S3(风险) > S5(必需验证) > S1(任务类型) > S2(栈) > S4(规模)。
+**判定优先级**：S3(风险) > S5(必需验证) > S1(任务类型) > **S7(surface)** > S2(栈) > S4(规模)。
 
 ---
 
@@ -24,7 +25,8 @@
 > 校验对象是一条 selection record；`validate_selection.mjs` 违规时 **exit≠0** 并打印对应 `rule id`。
 
 ### R1-schema — schema 与枚举
-- `signals` 六字段齐全：`task_type / risk_level / size / stack / required_validation / complexity`；枚举合法（见 §A）。
+- `signals` **六字段为必填**：`task_type / risk_level / size / stack / required_validation / complexity`；枚举合法（见 §A）。
+- `surface` 为**可选第七字段**（§S7）：**不出现则不校验**；出现时其值必须 ∈ `landing | site`，否则同样按 `R1-schema` 失败。
 - `selected_capabilities` 与 `excluded[*].id` **都必须 ∈ 索引 id**；`selected` 内不得重复，`selected` 与 `excluded` 不得出现同一 id。
 - 失败 → `R1-schema`。
 
@@ -51,10 +53,12 @@
 
 ## C. 索引自身校验（加载时先做，`INDEX_*`）
 
-1. `id` 唯一且 kebab（`^[a-z0-9]+(?:-[a-z0-9]+)*$`）；`priority∈{P0,P1,P2}`、`cost_tier∈{low,medium,high}`、`activation∈{auto,risk-gated,stack-gated,manual}`。
-2. `activation: risk-gated` 必须有非空 `risk_signals`；`stack-gated` 必须有 `stack_scope`。
+1. `id` 唯一且 kebab（`^[a-z0-9]+(?:-[a-z0-9]+)*$`）；`priority∈{P0,P1,P2}`、`cost_tier∈{low,medium,high}`、`activation∈{auto,risk-gated,stack-gated,surface-gated,manual}`。
+2. `activation: risk-gated` 必须有非空 `risk_signals`；`stack-gated` 必须有 `stack_scope`；`surface-gated` 必须有 `surface_scope`，且其每个值 ∈ `landing | site`（与 §S7 同一枚举，单一真源）。
 3. 所有 `depends_on` 引用存在（无悬空）；依赖图无环（DFS）。
 4. `triggers` 与 `negative_triggers` 不重叠（同一短语不得既正又负）。
+
+> 现状：索引尚未登记任何 `surface-gated` 能力（营销面走 `playbooks/landing-site-guidance` 的载入条件，不经索引），故第 2 条的 `surface_scope` 校验当前为 no-op 守卫；一旦登记即生效。
 
 ---
 

@@ -38,6 +38,7 @@ DSH 已经自带 Agent Teams：
 ## 目录
 
 - [SETUP.md](./SETUP.md) — 安装与使用；外部用户请看 [从 GitHub 安装](./SETUP.md#从-github-下载安装到-dsh)（含如何选预设、开 Team、跑一支小队）。
+- [macOS 钥匙串弹窗（「找不到钥匙串」）](./SETUP.md#macos-keychain-popup) — 弹窗出现时点「取消」，**不要**点「还原为默认」；含只读诊断命令，本仓库脚本永不修改钥匙串。
 - [DESIGN.md](./DESIGN.md) — 概念映射、架构（v1 配置型 / v2 Host+UI）、默认 Olympus Squad 编制、运行协议、约束与里程碑。
 - [docs/GLOSSARY.md](./docs/GLOSSARY.md) — 花名 ↔ preset id ↔ 上游角色 ↔ 座位职责 ↔ 希腊词义（人读层唯一映射表；不随包分发）。
 - [ROADMAP.md](./ROADMAP.md) — 未来若干大改法：零依赖自包含 playbook（已完成）；v2 小队 Web 面板；小队评测体系（待调研）。

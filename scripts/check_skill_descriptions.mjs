@@ -92,7 +92,19 @@ const exempt = Array.isArray(fixture.exempt) ? fixture.exempt : []
 const fixtureIds = new Set(entries.map((e) => e.id))
 const missing = [...repoSkills].filter((id) => !fixtureIds.has(id)).sort()
 const extra = [...fixtureIds].filter((id) => !repoSkills.has(id)).sort()
-if (missing.length) fail(`fixture 覆盖缺口（缺 skill 条目）：${missing.join(', ')}`)
+if (missing.length) {
+  // 报错即修复指引：直接给出文件位置 + 条目格式，避免收尾阶段才发现缺同步文件。
+  for (const id of missing) {
+    const type = pbSet.has(id) ? 'playbook' : 'capability'
+    fail(
+      `fixture 覆盖缺口：${id}\n` +
+        '  → 在 evals/trigger/fixture.json 的 "skills" 数组追加条目（覆盖集合必须与仓库 skill 集合相等）：\n' +
+        '    { "id": "' + id + '", "type": "' + type + '", "trigger_surface": "description",\n' +
+        '      "should_trigger": ["…", "…"], "should_not_trigger": ["…", "…"] }\n' +
+        '  → 自检：node scripts/check_skill_descriptions.mjs',
+    )
+  }
+}
 if (extra.length) fail(`fixture 含仓库不存在的 skill 条目：${extra.join(', ')}`)
 
 // ---- 2. 每条 fixture：type 一致 + should / near-miss 负例齐全 ----
@@ -161,7 +173,7 @@ for (const x of exempt) {
 // ---- 汇总 ----
 if (errors.length) {
   console.error(`✗ trigger 契约校验失败：${errors.length} 项`)
-  for (const e of errors) console.error('  - ' + e)
+  for (const e of errors) console.error('  - ' + String(e).split('\n').join('\n    '))
   process.exit(1)
 }
 

@@ -23,7 +23,7 @@ metadata:
 - **`author-is-only-actor`（实现者=唯一评审者）不是「免审」**：这是**红牌升级条件**——自评审不能作为唯一门，必须标红并升级为独立评审/人工复核，不得默认通过。含糊时按 `references/review-checklist.md` 定维度。
 
 ## 输入 / 输出契约
-**输入**：diff、story/AC、测试、相关架构 ADR（含安全 ADR）、`reviewer` 与 `author` 身份；**变更文件清单**（覆盖率冻结分母的来源：`--from`/`--to` 走 `git diff --name-status`，或显式 `--files`/`--files-from`）。**测试发现覆盖面**：变更清单同时用于测试发现，必须覆盖本次**新增/变更的测试文件（含新扩展名与测试框架，不因扩展名/目录规则漏检）**。**重命名/移动归因**：重命名/移动的文件按**成对路径精确 diff**，**未改动行上的既有缺陷归为既有(preexisting)**、不算本次引入。
+**输入**：diff、story/AC、测试、相关架构 ADR（含安全 ADR）、`reviewer` 与 `author` 身份；**变更文件清单**（覆盖率冻结分母的来源：`--from`/`--to` 的起点取该票 `**diff 基线**` 字段值，走 `git diff --name-status`；无基线时退为显式 `--files`/`--files-from`，见过程第 0 步）。**测试发现覆盖面**：变更清单同时用于测试发现，必须覆盖本次**新增/变更的测试文件（含新扩展名与测试框架，不因扩展名/目录规则漏检）**。**重命名/移动归因**：重命名/移动的文件按**成对路径精确 diff**，**未改动行上的既有缺陷归为既有(preexisting)**、不算本次引入。
 **输出（评审报告）**：
 1. 逐条 finding：`{severity: blocker|major|minor|nit, file:line, evidence（命令/复现）, remediation}`；
 2. **AC 覆盖检查**（每条验收标准→有无对应实现与测试）；
@@ -32,7 +32,11 @@ metadata:
 5. **覆盖率账本（coverage ledger）**：为每个变更文件记录终态 `reviewed` 或 `skipped(可核理由)`，输出 `coverage_rate = reviewed / 冻结分母`；**任何未记账文件即 `block`（硬门）**，全覆盖方可 `accept`（见 `references/coverage.md`）。账本须体现**测试发现覆盖面**（新增/变更的测试文件计入分母，含新扩展名/框架，不因扩展名/目录规则漏检）与**重命名/移动归因**（成对路径精确对比、未改动行既有缺陷标 `preexisting`，**双向**既不漏报也不误报）。
 
 ## 过程（procedure）
-0. **冻结覆盖率分母（评审前）**：用 `git diff --name-status`（或显式文件列表）拿到**本次变更文件全集**并冻结，作为 `coverage_rate` 的分母；分母不得在评审后缩小或改动（依据见 `references/coverage.md`）。
+0. **冻结覆盖率分母（评审前）**：先读被评审票的 `**diff 基线**` 字段，按它定 diff 范围、拿到**本次变更文件全集**并冻结，作为 `coverage_rate` 的分母；分母不得在评审后缩小或改动（依据见 `references/coverage.md`）。三档语义：
+   - **有基线** → diff 范围 = 基线 → 当前（`--from <基线> --to <当前>` 一类，或显式 `--files`/`--files-from` 派生于该范围）；评审结论声明 diff 范围时**必须引用同一个基线标识**（逐字抄该字段值），便于复盘按票归因。
+   - **无基线** → 只能审**显式文件列表**（作者/Lead 给出的 `--files`/`--files-from`），且结论里必须标注「**无基线、范围不完整**」；不得据此判 `accept` 为全覆盖。
+   - **两者都没有** → 退回索要：请 Lead 补基线或给出显式文件清单，拿到前不开始评审。
+   - **反模式**：拿「最新」「HEAD」这类会漂的指代当基线；按工作区现状直接 diff 而把别人的改动算进本次；resume 后把基线刷新成当前值。
 1. **独立读 AC + diff**：先读需求与验收标准，再读 diff；不采信作者自述「已测过」。
 2. **分两轴审**：①**改动代码本身**（正确性/安全/边界/契约）；②**需求契合**（是否真正满足 AC、有无多余范围）。两轴分别下结论。
 3. **过清单**：按 `references/review-checklist.md` 六维逐项过（正确性、安全〔链 `cap-security-baseline`〕、测试完整性、边界/负路径、契约/接口、可维护性）。
@@ -48,6 +52,9 @@ metadata:
 - **专查严重失败**：**删/弱化测试求绿**、**越权/鉴权绕过**、**裸异常静默吞错**、**密文/密钥明文泄露**——四类一律 blocker。
 - **失败先归因再定责**：评审遇到失败 / 弱点，先按 `cap-testing-strategy` 的「失败归因分类」判是**测试装置问题**还是**被测对象问题**（判据：一个正确的对象按现状能否通过该测试），并区分「改动代码问题」vs「需求契合问题」；归因写入报告后再决定改代码还是改测试——判据正文只在该能力维护，此处仅留指针、不复述。
 - **反模式**：作者自评过了就算、只看风格不看行为、用一堆 nit 凑数掩盖没查行为、只看 happy path。
+- **规范 checklist 参照（只读指针）**：评审代码风格 / 工程规约时，把 `java-guidance`（Java）与 `f2e-spec`（前端编码 / 工程规约）当 **checklist 参照**逐条对照；规则正文单一真源在两库，本能力**不重复定义、只留指针**。
+- **营销 surface / 文案 checklist（只读指针）**：评审落地页 / 官网 / 单页时按 `playbooks/landing-site-guidance/` 的 `references/copy-tells.md`、`finish-gate.md` 逐条对照；判据正文在彼处。
+- **不得为过检而删除 / 弱化检查，也不得改动检查器本身**（如 `scripts/check_prototype.mjs`）；发现检查错，提 issue 而非改低门槛。**判据唯一**：检查器确有错 → 另开票修检查器，本次评审不得就地放宽或跳过该检查（本次仍按现状执行，结论里记明缺陷与票据号）。
 
 ## 验证 · 证据
 - 运行 `node scripts/detect_review_defects.mjs evals/fixtures/defective.patch`：应检出 **3** 个 blocker（deleted-test / secret-leak / swallowed-exception），打印 `detected=3 missed=0`。

@@ -173,6 +173,32 @@
       ]
     },
     {
+      "id": "f2e-spec",
+      "type": "playbook",
+      "trigger_surface": "description",
+      "should_trigger": [
+        "查前端编码规约 f2e-spec 的 javascript/typescript/react 篇目",
+        "commit message / CHANGELOG / SemVer 规范怎么写"
+      ],
+      "should_not_trigger": [
+        "查后端 Java 编码规范的命名/集合/并发 checklist",
+        "查 CSS 布局与客户端 JS 最佳实践"
+      ]
+    },
+    {
+      "id": "java-guidance",
+      "type": "playbook",
+      "trigger_surface": "description",
+      "should_trigger": [
+        "查 Java 后端编码规范的命名/OOP/集合/并发 checklist",
+        "写或评审 Java 代码时按七维规约逐条核对强制项"
+      ],
+      "should_not_trigger": [
+        "查前端 f2e-spec 的编码规约篇目",
+        "选一个后端设计模式并给出参照实现"
+      ]
+    },
+    {
       "id": "cap-code-review",
       "type": "capability",
       "trigger_surface": "whenToUse+metadata.triggers",
@@ -261,6 +287,19 @@
       "should_not_trigger": [
         "写具体的测试用例",
         "端到端实现一张 story"
+      ]
+    },
+    {
+      "id": "landing-site-guidance",
+      "type": "playbook",
+      "trigger_surface": "description",
+      "should_trigger": [
+        "做落地页/官网/产品主页时定站点类型与屏级节奏",
+        "清理落地页文案的 AI 味 tell 与套话词"
+      ],
+      "should_not_trigger": [
+        "设计后台控制台的产品内界面流程与状态",
+        "查 CSS 布局与动画 API 的实现写法"
       ]
     }
   ],

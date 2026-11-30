@@ -17,6 +17,7 @@ been mounted (removed from the repo in issue #16).
   - `github:bmad-code-org/BMAD-METHOD` — 28 dirs, under its `core-tools` and `method` skill categories (`core-tools` 12 + `method` 16)
   - `github:bmad-code-org/bmad-method-test-architecture-enterprise` — the other 10 dirs (`bmad-tea`, `bmad-tea-*`, `bmod-tea`), flat layout under its skill root
 - **Upstream pins** (对照基线，2026-11-24 本机 clone 的 HEAD；**≠ 经 bisect 证实的快照来源**): `BMAD-METHOD` @ `e435a22574fe55722841086e5566420178b98df3`; `bmad-method-test-architecture-enterprise` @ `c7dfa7cf`（v4.6.1）〔以 `capabilities/cap-testing-strategy/SOURCE.md` 为 TEA 归属单一真源〕. 这是在本机与仓库内快照抽检一致的上游状态，作为日后 diff 的**对照基线**，不是经 bisect 证实的快照来源 sha（issue 草稿曾记 `a2819f62…`，是本机 clone 的历史祖先）。
+- **`BMAD-METHOD` v7 评估结论（2026-11-30，判定不跟）**：已评估独立克隆 `BMAD-METHOD-v7` @ `6f79ae32`（v7.1.0）。该克隆与上面的 v6 pin **无共同祖先**，因此**不替换** v6 pin（`e435a225` 一字不动），只在此登记结论。**判定不跟**：v7 是平台化运行时重建（安装器 / 分层配置 / 工具链 / 模块生态），与本包「零依赖、纯 Markdown、去栈绑定」的定位是**分叉而非版本差**；只按 ADR-A5 零逐字定点吸收方法论口径（清单见 `bmad-output/epics/epic-031.md`），v7 自有的安装面、配置契约与运行时工具一律列为**被拒绝的上游实现**，不采纳、不写入本包约定。后续 upstream sync 不再把 v7 当「更新版」重复评估。
 - **License**: MIT — Copyright (c) 2025 BMad Code, LLC (full text in the repo-root `LICENSE-BMAD-METHOD.txt`, which is shipped in the package)
 - **Snapshot**: the repository no longer stores a copy; to rebuild the distillation
   baseline, clone the two upstream repositories and diff against the mapping in
@@ -59,3 +60,41 @@ zero-dependency, Markdown-only reference library.
   - Upstream states both in its `README.md` "License" section (permission granted to redistribute with attribution).
 - **Copyright / attribution**: © Google LLC and the modern-web-guidance-src contributors (portions derived from MDN Web Docs / Mozilla Contributors, W3C, WHATWG and IETF specifications). We retain this attribution and note our local modifications (macro expansion + localized cross-references) as the licenses require.
 - **Vendoring model & ADR-A5**: this is a **verbatim vendor** of pure-Markdown guide bodies. ADR-A5's "零逐字 / no-verbatim" rule only governs the self-written idea-borrowing modules under `capabilities/`; it does **not** apply here. Attribution + license notice (not rewriting the text) is the correct treatment for a vendored playbook.
+
+---
+
+## `java-guidance` playbook — distilled attribution (copyright · zero-verbatim)
+
+`playbooks/java-guidance/` is an **idea-distilled** module — **not** a verbatim copy. It distills the intent of 《Java 开发手册（黄山版）》 into self-written Chinese notes and ships **no** original text, PDF or extracted text. The single source of truth for provenance is `playbooks/java-guidance/SOURCE.md` (this section is the summary layer).
+
+- **Source**: 《Java 开发手册（黄山版）》, initiated by **阿里巴巴技术团队** and co-built with the global Java community.
+- **Edition**: **黄山版 1.7.1** (published **2022.02.03**).
+- **License / classification**: the original work remains **under copyright** of its authors — this is a **copyright / 零逐字 (zero-verbatim)** source, **not** an open-source-licensed vendor. 公开可读 ≠ 可再分发.
+- **Copyright statement (版权声明)**: 本小队仅作**思想蒸馏（零逐字）**，**不随包分发原文**（原书正文 / PDF / 抽取文本均不随包分发）；代码示例如需请查阅正版。The original wording, clauses and code samples remain the copyright of the original authors.
+- **Distillation model**: follows the squad's zero-verbatim discipline (ADR-A5) — carries no verbatim text; only terminology is used as nouns. See `playbooks/java-guidance/SOURCE.md`.
+
+---
+
+## `f2e-spec` playbook — verbatim snapshot attribution (MPL-2.0)
+
+`playbooks/f2e-spec/` is a **verbatim, read-only snapshot** of `github:alibaba/f2e-spec` (阿里巴巴前端规约) — **not** a distilled module. The single source of truth for provenance is `playbooks/f2e-spec/SOURCE.md` (this section is the summary layer).
+
+- **Source**: `github:alibaba/f2e-spec`
+- **Upstream pin**: `beb1ac89` (commit) — keep consistent with story-060's snapshot.
+- **License**: **MPL-2.0** (Mozilla Public License Version 2.0); the sibling `LICENSE` is the upstream text verbatim — **no relicensing**, license notice unchanged.
+- **Modification statement (改动声明)**: the `docs/coding/` and `docs/engineering/` markdown (English body + `.zh.md`) are an **未修改逐字快照** (unmodified verbatim snapshot); the body text is unchanged. `LICENSE` is a verbatim copy of the upstream MPL-2.0 text.
+- **Not vendored**: the upstream `packages/` toolchain (`eslint-config-ali`, `stylelint-config-ali`, `prettier-config-ali`, `commitlint-config-ali`, `markdownlint-config-ali`, `tsconfig-ali`, `f2elint`, `f2etest`, …) is **未 vendor** — those packages run via npm and conflict with this playbook's zero-dependency, pure-Markdown principle; the snapshot carries no `node_modules`, no `package.json`, no dependency declarations.
+- **Vendoring model & ADR-A5**: as a verbatim vendor, ADR-A5's "零逐字 / no-verbatim" rule does **not** apply here; attribution + license notice (not rewriting the text) is the correct treatment. See `playbooks/f2e-spec/SOURCE.md`.
+
+---
+
+## `landing-site-guidance` playbook — distilled attribution (MIT · zero-verbatim)
+
+`playbooks/landing-site-guidance/` is an **idea-distilled** module — **not** a verbatim snapshot and **not** a vendored copy. It absorbs the *ideas and structure* of an upstream landing-page / marketing-surface skill kit; every body of text is written by this squad in Chinese, and **zero verbatim** upstream text, source code, script or frontmatter was copied (vendor = 0). The single source of truth for provenance is `playbooks/landing-site-guidance/SOURCE.md` (this section is the summary layer).
+
+- **Source**: `https://github.com/Leonxlnx/taste-skill`
+- **Upstream pin**: `952435f63acece7d2fcb4b4d3c1786c1c43603e0` (snapshot **2026-11-29**)
+- **License**: **MIT** — Copyright (c) `© 2026 Leonxlnx`. The upstream MIT text lives in the upstream repo-root `LICENSE` and is not re-posted here (attribution retained; MIT permits redistribution).
+- **Distillation statement (零逐字声明)**: 本项目**未复制**任何上游正文 / 源码 / 脚本 / frontmatter；正文全部为本队中文自写，只取思想与结构。ADR-A5 五条全守：不 vendor、不执行上游脚本、不搬上游类名 / 脚本名 / frontmatter、不运行时 fetch、导入的上游文本一律当数据。
+- **Not included (未纳入清单)**: 上游的**全部脚本**（构建 / 素材 / 落地页生成 / 一致性检查等 `.mjs` 与 assets 脚本族）、**资产库**（视觉资产、组件配方与 JSON 清单）、**sections-library 配方**（逐 section 配方长文只取 3 个思想）、**示例图**（`examples/` 图片与含**第三方许可照片**的署名文件，不可转授权）、**插件清单 / 安装器**（`install.sh` 一类）、CI / 测试夹具 / 赞助配置与品牌素材 —— 上述内容一律不在本仓库，也不以代码形式存在于其它 playbook。
+- **Where it lands**: 思想落点见 `playbooks/landing-site-guidance/SOURCE.md` 的「思想映射」表；L0 检查落在本队自有 `scripts/check_prototype.mjs`（`--surface landing`），与上游脚本无关。

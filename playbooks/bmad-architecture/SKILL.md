@@ -11,6 +11,7 @@ description: Olympus Squad 架构流程（Athena）。产出 architecture.md（�
 - `bmad-output/initiative.md`、`bmad-output/prd.md`、`bmad-output/design.md`
 - 现有代码/文档（先复用既有模式，不无谓造新机器）
 - 深模块词汇 / deletion test 见 `reference/deep-modules.md`（判断模块深度 / seam 时按需深读，此处不复述）
+- 工程结构 / 应用分层 / 设计规约 checklist 见 `java-guidance`；`http-json-api` / `git` 工程约定见 `f2e-spec`（架构分层 / API 契约 / 工程结构决策时按需查；单一真源在两库，此处不复制规则）。
 
 ## 步骤
 1. 列出关键决策点（技术选型、边界、接口、数据流）。

@@ -13,6 +13,9 @@
  *     the capability-router's validate_selection passes each fixture's expect.exit
  *     (so CI running verify.mjs covers all 6 modules' deterministic evals)
  *   - display metadata (locale en/zh, icon, version, bundle patch) is present
+ *   - the skill-description trigger contract holds (check_skill_descriptions.mjs: 22/22
+ *     fixture coverage + negative triggers) and every playbook pointer to a bundled
+ *     reference doc / script resolves (check_bundled_refs.mjs: no dangling cross-reference)
  *
  * Exit 0 = OK, 1 = problems. Runs in CI via .github/workflows/verify.yml.
  *
@@ -563,6 +566,63 @@ function main() {
   if (exists(checkPrototype) && hasNode) {
     const pt = spawnSync(process.execPath, [checkPrototype, '--self-test'], { encoding: 'utf-8' })
     check(pt.status === 0, 'check_prototype.mjs --self-test failed ' + fmtExit(pt) + ': ' + tail(pt, 600))
+  }
+  // 14b. prototype browser-flag pin (issue #36): `--use-mock-keychain` is what keeps real Chrome
+  //     from touching the macOS Keychain (and popping the "cannot find keychain" dialog). It is
+  //     used only by runBrowser(), which --self-test never reaches, so deleting the flag left the
+  //     whole gate green. Pin it statically: the flag must live inside the CHROME_HEADLESS_ARGS
+  //     constant, and the Linux-only `password-store` fallback (excluded by the issue) must not.
+  //     Scope = the sliced constant block, NOT the whole file: the string also appears in the file
+  //     header / --help / comments, so a whole-file grep would pass even after the flag was removed.
+  if (exists(checkPrototype)) {
+    const protoSrc = read(checkPrototype)
+    const argsStart = protoSrc.indexOf('const CHROME_HEADLESS_ARGS = [')
+    const argsEnd = argsStart === -1 ? -1 : protoSrc.indexOf(']', argsStart)
+    check(argsStart !== -1 && argsEnd !== -1,
+      'scripts/check_prototype.mjs: cannot locate the `const CHROME_HEADLESS_ARGS = [ ... ]` block, '
+      + 'so the --use-mock-keychain pin cannot be asserted (restore that constant, '
+      + 'then re-run: node scripts/verify.mjs)')
+    if (argsStart !== -1 && argsEnd !== -1) {
+      const argsBlock = protoSrc.slice(argsStart, argsEnd)
+      check(argsBlock.includes('--use-mock-keychain'),
+        'scripts/check_prototype.mjs: CHROME_HEADLESS_ARGS is missing --use-mock-keychain — without it '
+        + 'real Chrome writes to ~/Library and pops the macOS "cannot find keychain" dialog (issue #36). '
+        + 'Fix: add \'--use-mock-keychain\' to the CHROME_HEADLESS_ARGS array, then re-run: node scripts/verify.mjs')
+      check(!argsBlock.includes('password-store'),
+        'scripts/check_prototype.mjs: CHROME_HEADLESS_ARGS must not carry a password-store flag — that is '
+        + 'the Linux-side fallback, not the macOS fix, and issue #36 excludes it. '
+        + 'Fix: remove it from the CHROME_HEADLESS_ARGS array, then re-run: node scripts/verify.mjs')
+      if (argsBlock.includes('--use-mock-keychain') && !argsBlock.includes('password-store')) {
+        console.log('  [proto-flags] CHROME_HEADLESS_ARGS: --use-mock-keychain present, no password-store')
+      }
+    }
+  }
+
+  // 15. skill-description trigger-contract gate (story-064 · V0 decision): check_skill_descriptions.mjs
+  //     is offline / deterministic / zero-dependency and the same class as check_gate_cmd / check_naming.
+  //     It was the only sibling contract gate missing from this sole CI entry, and it is exactly what
+  //     caught the f2e-spec/java-guidance fixture drift (story-063) — un-wired, that drift could slide
+  //     into a release unnoticed.
+  const checkDesc = join(ROOT, 'scripts', 'check_skill_descriptions.mjs')
+  check(exists(checkDesc), 'missing scripts/check_skill_descriptions.mjs (trigger-contract gate)')
+  if (exists(checkDesc) && hasNode) {
+    const ds = spawnSync(process.execPath, [checkDesc], { encoding: 'utf-8' })
+    check(ds.status === 0, 'check_skill_descriptions.mjs failed ' + fmtExit(ds) + ': ' + tail(ds, 600))
+  }
+
+  // 16. bundled reference-integrity gate (story-064): every playbook pointer to a bundled reference
+  //     doc (reference(s)/**.md) or script (**.mjs with a path) must resolve to an existing file.
+  //     A renamed/deleted reference file would otherwise leave a playbook telling agents to read or
+  //     run something that no longer exists — silent rot that no other gate catches. Narrow scope:
+  //     placeholders / URLs / wildcards are skipped, so no false positives.
+  const checkBundledRefs = join(ROOT, 'scripts', 'check_bundled_refs.mjs')
+  check(exists(checkBundledRefs), 'missing scripts/check_bundled_refs.mjs (bundled reference-integrity gate)')
+  if (exists(checkBundledRefs) && hasNode) {
+    const br = spawnSync(process.execPath, [checkBundledRefs], { encoding: 'utf-8' })
+    check(br.status === 0, 'check_bundled_refs.mjs failed ' + fmtExit(br) + ': ' + tail(br, 600))
+    for (const line of (br.stdout || '').split('\n')) {
+      if (line.trim()) console.log('  ' + line.trim())
+    }
   }
 
   if (errors.length) {

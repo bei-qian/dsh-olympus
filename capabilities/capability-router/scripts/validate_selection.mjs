@@ -14,7 +14,8 @@
  *
  * 规则（见 references/routing-rules.md §B/§C）：
  *   INDEX-*  索引自身（唯一 kebab / 枚举 / risk-gated 有 risk_signals / 依赖存在且无环 / 正负触发不重叠）
- *   R1-schema               六字段齐全 + 枚举合法 + id∈索引 + 无重复/冲突
+ *   R1-schema               六字段齐全 + 枚举合法 + id∈索引 + 无重复/冲突；
+ *                           surface 为可选第七字段（§S7），出现时须 ∈ {landing, site}，缺省不报错
  *   R2-risk-gate            risk∈{high,critical} 必选 security（或 excluded 带 risk-ack）
  *   R3-required-validation  security-test→必选 security；a11y-check→frontend-ux（未登记仅 warn）
  *   R4-excluded-reason      每条 excluded 带非空 reason；selected 未命中 trigger→warn
@@ -35,10 +36,12 @@ const ENUMS = {
   risk_level: ['low', 'medium', 'high', 'critical'],
   size: ['small', 'medium', 'large'],
   complexity: ['small', 'medium', 'large'],
+  // S7：可选第七信号，值为营销面枚举；缺省 = 非营销面（不校验）
+  surface: ['landing', 'site'],
 };
 const PRIORITIES = ['P0', 'P1', 'P2'];
 const COST_TIERS = ['low', 'medium', 'high'];
-const ACTIVATIONS = ['auto', 'risk-gated', 'stack-gated', 'manual'];
+const ACTIVATIONS = ['auto', 'risk-gated', 'stack-gated', 'surface-gated', 'manual'];
 
 // ---------- minimal YAML subset parser (index + optional YAML records) ----------
 function stripComment(line) {
@@ -145,6 +148,14 @@ function validateIndex(idx) {
     if (c.activation === 'risk-gated' && (!Array.isArray(c.risk_signals) || c.risk_signals.length === 0))
       errs.push(`INDEX-risk-signals: ${id} activation=risk-gated 缺 risk_signals`);
     if (c.activation === 'stack-gated' && !c.stack_scope) errs.push(`INDEX-stack-scope: ${id} activation=stack-gated 缺 stack_scope`);
+    // §C-2 surface-gated：需 surface_scope，且枚举与 §S7 同一真源（landing|site）；现状无登记 → no-op 守卫
+    if (c.activation === 'surface-gated') {
+      const scopes = c.surface_scope;
+      const list = Array.isArray(scopes) ? scopes : scopes === undefined || scopes === null ? [] : [scopes];
+      if (list.length === 0) errs.push(`INDEX-surface-scope: ${id} activation=surface-gated 缺 surface_scope`);
+      else for (const v of list)
+        if (!ENUMS.surface.includes(v)) errs.push(`INDEX-surface-scope: ${id} surface_scope=${JSON.stringify(v)} 非枚举值（landing|site）`);
+    }
     const t = new Set((c.triggers || []).map(String));
     for (const n of c.negative_triggers || []) if (t.has(String(n))) errs.push(`INDEX-overlap: ${id} trigger 与 negative_trigger 重叠: ${n}`);
   }
@@ -177,6 +188,9 @@ function validateRecord(rec, byId) {
     else if (!ENUMS[f].includes(s[f])) fails.push(['R1-schema', `signals.${f}=${s[f]} 非枚举值`]);
   }
   if (!Array.isArray(s.stack)) fails.push(['R1-schema', 'signals.stack 必须是数组']);
+  // S7 surface：可选；不出现不报错，出现则枚举须合法
+  if (s.surface !== undefined && s.surface !== null && !ENUMS.surface.includes(s.surface))
+    fails.push(['R1-schema', `signals.surface=${JSON.stringify(s.surface)} 非枚举值（landing|site）`]);
   if (!Array.isArray(s.required_validation)) fails.push(['R1-schema', 'signals.required_validation 必须是数组']);
   const selected = Array.isArray(rec.selected_capabilities) ? rec.selected_capabilities : [];
   const excluded = Array.isArray(rec.excluded) ? rec.excluded : [];
@@ -263,7 +277,7 @@ function main() {
 
   const { fails, warns } = validateRecord(record, byId);
   const sig = (record && record.signals) || {};
-  console.log(`  record: task_id=${record?.task_id} task_type=${sig.task_type} risk=${sig.risk_level} size=${sig.size}`);
+  console.log(`  record: task_id=${record?.task_id} task_type=${sig.task_type} risk=${sig.risk_level} size=${sig.size}${sig.surface ? ` surface=${sig.surface}` : ''}`);
   console.log(`  selected: [${(record?.selected_capabilities || []).join(', ')}]`);
   console.log(`  excluded: [${(record?.excluded || []).map((e) => e && e.id).join(', ')}]`);
   for (const [rule, msg] of warns) console.log(`  [WARN] ${rule}: ${msg}`);

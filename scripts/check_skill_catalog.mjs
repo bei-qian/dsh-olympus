@@ -19,6 +19,7 @@
  *   node scripts/check_skill_catalog.mjs --list <target> [--targets shadows/targets.json]
  *   node scripts/check_skill_catalog.mjs --assert <target> [--expect N] [--targets shadows/targets.json]
  *   node scripts/check_skill_catalog.mjs --check-files [--targets shadows/targets.json]
+ *   node scripts/check_skill_catalog.mjs --preflight <skill-path>
  *   node scripts/check_skill_catalog.mjs --self-test
  *   node scripts/check_skill_catalog.mjs --help
  *
@@ -39,7 +40,7 @@ import {
   statSync,
   existsSync,
 } from 'node:fs';
-import { join, resolve, isAbsolute, dirname, relative } from 'node:path';
+import { join, resolve, isAbsolute, dirname, relative, basename, sep } from 'node:path';
 import * as zlib from 'node:zlib';
 
 const SESSION_FILE = 'session.v4.jsonl.zstd';
@@ -424,6 +425,21 @@ function assertTrue(cond, label) {
   if (!cond) throw new Error(`self-test 断言失败: ${label}`);
 }
 
+/** 捕获 console 输出（self-test 用来断言 CLI 文本 + 退出码）。 */
+function captureConsole(fn) {
+  const out = [];
+  const origLog = console.log;
+  const origErr = console.error;
+  console.log = (...a) => out.push(a.join(' '));
+  console.error = (...a) => out.push(a.join(' '));
+  try {
+    return { code: fn(), text: out.join('\n') };
+  } finally {
+    console.log = origLog;
+    console.error = origErr;
+  }
+}
+
 function selfTest() {
   if (typeof zlib.zstdDecompressSync !== 'function' || typeof zlib.zstdCompressSync !== 'function') {
     console.error(`SELF-TEST FAIL: 需要 Node ≥ 22.15（缺少 zstd compress/decompress），当前 ${process.version}`);
@@ -560,6 +576,57 @@ function selfTest() {
     assertTrue(!r4.ok && r4.problems.some((p) => p.includes("orphan shadow 'rogue'")), '孤儿目录应红且指名 rogue');
     console.log('  [self-test] --check-files 红：orphan shadow 被指名 ✓');
 
+    // ---- (7) --preflight：存在 skill → 清单非空；不存在路径 / 缺 SKILL.md → 抛错 ----
+    const pre = join(tmp, 'preflight-repo');
+    mkdirSync(join(pre, 'playbooks', 'foo'), { recursive: true });
+    writeFileSync(join(pre, 'playbooks', 'foo', 'SKILL.md'), '---\nname: foo\ndescription: x\n---\n', 'utf-8');
+    mkdirSync(join(pre, 'evals', 'trigger'), { recursive: true });
+    writeFileSync(join(pre, 'evals', 'trigger', 'fixture.json'), JSON.stringify({ skills: [{ id: 'alpha' }] }), 'utf-8');
+    writeFileSync(join(pre, 'DESIGN.md'), 'playbooks \u5171 **10 \u4efd** `bmad-*` \u6d41\u7a0b playbook\n', 'utf-8');
+    mkdirSync(join(pre, 'persona'), { recursive: true });
+    writeFileSync(join(pre, 'persona', 'dev.md'), '- \u5148\u8bfb `playbooks/foo/SKILL.md`\n', 'utf-8');
+    writeFileSync(join(pre, 'cordis.patch.yml'), "- !!js join(base, 'playbooks/foo')\n", 'utf-8');
+    writeFileSync(join(pre, 'ATTRIBUTION.md'), '# attribution\n', 'utf-8');
+
+    const preDir = resolveSkillDir(pre, 'playbooks/foo');
+    const preRes = buildPreflight(pre, preDir);
+    assertTrue(preRes.items.length >= 5, `preflight 清单应 ≥5 项，实得 ${preRes.items.length}`);
+    const byKey = (k) => preRes.items.find((x) => x.key === k);
+    assertTrue(byKey('fixture').state === 'missing', 'preflight 应点名 fixture 契约条目缺口');
+    assertTrue(
+      byKey('wiring').now.includes('persona/dev.md') && byKey('wiring').check.includes('build_patch.mjs'),
+      'preflight 应检出 persona 引用并给出 build_patch 自检命令',
+    );
+    assertTrue(byKey('design').state === 'needs-rebuild', 'preflight 应提示 DESIGN.md 计数行未提及新 skill');
+    assertTrue(byKey('attribution').state === 'info', '无 SOURCE.md 时归属项应为信息（非必需）');
+    console.log(`  [self-test] --preflight 清单：${preRes.items.length} 项（fixture 缺口 / persona 接线 / 计数 / 归属）✓`);
+
+    // --preflight 退出码：未登记 fixture → 1（点名 fixture.json）；已登记 → 0（其余缺口只提示）
+    const unreg = captureConsole(() => runPreflight(pre, 'playbooks/foo'));
+    assertTrue(unreg.code === 1, `未登记 fixture 的 skill 应退出 1，实得 ${unreg.code}`);
+    assertTrue(unreg.text.includes('evals/trigger/fixture.json'), '未登记时应点名 evals/trigger/fixture.json');
+    writeFileSync(
+      join(pre, 'evals', 'trigger', 'fixture.json'),
+      JSON.stringify({ skills: [{ id: 'foo', type: 'playbook' }] }),
+      'utf-8',
+    );
+    const reg = captureConsole(() => runPreflight(pre, 'playbooks/foo'));
+    assertTrue(reg.code === 0, `已登记 fixture 的 skill 应退出 0，实得 ${reg.code}`);
+    console.log('  [self-test] --preflight 退出码：未登记 → 1（点名 fixture.json）/ 已登记 → 0 ✓');
+
+    const throws = (fn) => {
+      try {
+        fn();
+        return false;
+      } catch {
+        return true;
+      }
+    };
+    assertTrue(throws(() => resolveSkillDir(pre, join(tmp, 'nope'))), 'preflight 对不存在路径应报错');
+    mkdirSync(join(pre, 'playbooks', 'empty'), { recursive: true });
+    assertTrue(throws(() => resolveSkillDir(pre, 'playbooks/empty')), 'preflight 对缺 SKILL.md 的目录应报错');
+    console.log('  [self-test] --preflight 红：不存在路径 / 缺 SKILL.md 均拒绝 ✓');
+
     console.log(
       'SELF-TEST OK（合成 zstd + 临时 shadows 目录离线自证：目录抽取 / --assert 红绿 / ' +
         'check-files 绿 + 删占位·去 disable-model-invocation·接线不足·孤儿 四类红均指名目标；未触碰真实会话）',
@@ -578,6 +645,202 @@ function selfTest() {
 }
 
 // --------------------------------------------------------------------------
+// 新增/改动 skill 的连带规则前置提示（--preflight，只读）
+// --------------------------------------------------------------------------
+const SKILL_GROUPS = ['playbooks', 'capabilities'];
+const LEVEL_LABEL = { required: '必需', conditional: '条件', optional: '可选' };
+const STATE_LABEL = {
+  ok: '✓ 已就绪',
+  missing: '✗ 缺口',
+  unreadable: '✗ 读取失败',
+  'needs-rebuild': '! 需重建',
+  info: '· 信息',
+};
+
+function readTextSafe(file) {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+function listMarkdown(dir, root) {
+  const abs = join(root, dir);
+  if (!existsSync(abs)) return [];
+  return readdirSync(abs, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.md'))
+    .map((e) => ({ rel: `${dir}/${e.name}`, text: readTextSafe(join(abs, e.name)) }))
+    .sort((a, b) => a.rel.localeCompare(b.rel));
+}
+
+/** 解析 <skill-path>：绝对路径直接用；相对路径先按 cwd、再按仓库根解析。 */
+function resolveSkillDir(root, arg) {
+  if (!arg) throw new Error('--preflight 需要一个 <skill-path>（如 playbooks/<name>）');
+  const p = isAbsolute(arg)
+    ? resolve(arg)
+    : existsSync(resolve(arg))
+      ? resolve(arg)
+      : resolve(root, arg);
+  if (!existsSync(p)) throw new Error(`skill 路径不存在：${arg}（解析为 ${p}）`);
+  if (!statSync(p).isDirectory()) throw new Error(`skill 路径不是目录：${p}`);
+  if (!existsSync(join(p, 'SKILL.md'))) throw new Error(`不是 skill 目录（缺 SKILL.md）：${p}`);
+  return p;
+}
+
+function fixtureState(root, name) {
+  const file = join(root, 'evals', 'trigger', 'fixture.json');
+  if (!existsSync(file)) return { state: 'missing', now: '文件不存在' };
+  try {
+    const j = JSON.parse(readTextSafe(file));
+    const hit = (Array.isArray(j.skills) ? j.skills : []).some((x) => x && x.id === name);
+    return hit ? { state: 'ok', now: '已有条目' } : { state: 'missing', now: '缺 skill 条目' };
+  } catch (e) {
+    return { state: 'unreadable', now: '解析失败：' + e.message };
+  }
+}
+
+/** 构建「新增/改动该 skill 还需同步哪些文件」清单（纯读，无副作用）。 */
+function buildPreflight(root, skillAbs) {
+  const name = basename(skillAbs);
+  const relSkill = relative(root, skillAbs).split(sep).join('/');
+  const parts = relSkill.split('/');
+  const group = parts[0];
+  const inGroup = SKILL_GROUPS.includes(group) && parts.length === 2;
+  const type = group === 'capabilities' ? 'capability' : 'playbook';
+  const items = [];
+
+  // 1) trigger 契约条目（fixture 覆盖集合必须与仓库 skill 集合相等）
+  const fx = fixtureState(root, name);
+  items.push({
+    key: 'fixture',
+    level: inGroup ? 'required' : 'optional',
+    title: 'evals/trigger/fixture.json · trigger 契约条目',
+    state: fx.state,
+    now: fx.now,
+    action:
+      '在 "skills" 数组追加：{ "id": "' + name + '", "type": "' + type +
+      '", "trigger_surface": "description", "should_trigger": ["…", "…"], ' +
+      '"should_not_trigger": ["…", "…"] }（负例必填）',
+    check: 'node scripts/check_skill_descriptions.mjs',
+  });
+
+  // 2) persona / preset 接线 → cordis.patch.yml 需重建
+  const personaHits = listMarkdown('persona', root)
+    .filter((f) => f.text.includes(name))
+    .map((f) => f.rel);
+  const patchHit = readTextSafe(join(root, 'cordis.patch.yml')).includes(name);
+  const wired = personaHits.length > 0 || patchHit;
+  const hitFiles = [...personaHits, ...(patchHit ? ['cordis.patch.yml'] : [])];
+  items.push({
+    key: 'wiring',
+    level: 'conditional',
+    title: 'cordis.patch.yml / persona/*.md · 被 persona 或 preset 引用时需重建 patch',
+    state: 'info',
+    now: wired
+      ? `已被引用：${hitFiles.join(', ')}（改过 persona/preset 后须重建 patch）`
+      : '未在 persona/*.md 或 cordis.patch.yml 中引用（要接线时才需要）',
+    action: '改 persona/*.md 或 preset 后重建 patch，并核对生成物与仓库版一致',
+    check: 'node scripts/build_patch.mjs --out /tmp/cordis.patch.preview.yml && diff -u cordis.patch.yml /tmp/cordis.patch.preview.yml',
+  });
+
+  // 3) DESIGN.md / 文档计数（仓库有硬计数与清单时需同步）
+  const designLines = readTextSafe(join(root, 'DESIGN.md'))
+    .split('\n')
+    .map((line, i) => ({ n: i + 1, line }))
+    .filter((x) => x.line.includes(name) || /共\s*\*\*\d+\s*份/.test(x.line))
+    .slice(0, 6);
+  const designHit = designLines.some((x) => x.line.includes(name));
+  items.push({
+    key: 'design',
+    level: 'conditional',
+    title: 'DESIGN.md · 文档计数 / skill 清单',
+    state: designHit ? 'ok' : designLines.length ? 'needs-rebuild' : 'info',
+    now: designLines.length
+      ? designHit
+        ? `已提及（L${designLines.find((x) => x.line.includes(name)).n}）`
+        : `未提及；相关计数/清单行：${designLines.map((x) => 'L' + x.n).join(', ')}`
+      : 'DESIGN.md 无该 skill 提及、也无硬计数行',
+    action: '若仓库文档有硬计数或列举清单，同步数量与条目（人工核对）',
+    check: `grep -n "${name}" DESIGN.md`,
+  });
+
+  // 4) ATTRIBUTION.md（吸收型参照库：有 SOURCE.md 则必须有归属条目）
+  const absorbed = existsSync(join(skillAbs, 'SOURCE.md'));
+  const attrHit = readTextSafe(join(root, 'ATTRIBUTION.md')).includes(name);
+  items.push({
+    key: 'attribution',
+    level: absorbed ? 'required' : 'conditional',
+    title: 'ATTRIBUTION.md · 归属 / 上游来源（吸收型参照库）',
+    state: absorbed ? (attrHit ? 'ok' : 'missing') : 'info',
+    now: absorbed
+      ? attrHit
+        ? '有 SOURCE.md 且 ATTRIBUTION.md 已登记'
+        : '有 SOURCE.md 但 ATTRIBUTION.md 未登记'
+      : '无 SOURCE.md（非吸收型参照库），无需归属条目',
+    action: '吸收型参照库须登记：许可 / 上游 pin / vendor=0 说明，单一真源在 SOURCE.md',
+    check: `grep -n "${name}" ATTRIBUTION.md`,
+  });
+
+  // 5) 能力路由登记（可选，按 skill 性质决定）
+  const routerHit = readTextSafe(join(root, 'capabilities', 'capability-router', 'references', 'routing-rules.md')).includes(name);
+  items.push({
+    key: 'router',
+    level: 'optional',
+    title: 'capabilities/capability-router · 能力路由登记（可选）',
+    state: routerHit ? 'ok' : 'info',
+    now: routerHit ? 'routing-rules.md 已提及' : 'routing-rules.md 未提及（由使用者按需登记）',
+    action: '若该 skill 应被能力路由选中，在 routing-rules.md 补一行指针',
+    check: 'node scripts/check_gate_cmd.mjs',
+  });
+
+  return { name, relSkill, items };
+}
+
+function printPreflight(r) {
+  console.log(`preflight · ${r.name}（${r.relSkill}）—— 新增/改动该 skill 还需同步：`);
+  let pending = 0;
+  for (const it of r.items) {
+    if (it.state === 'missing' || it.state === 'unreadable' || it.state === 'needs-rebuild') pending++;
+    console.log('');
+    console.log(`[${LEVEL_LABEL[it.level]}] ${it.title}`);
+    console.log(`  现状：${STATE_LABEL[it.state]} · ${it.now}`);
+    console.log(`  做：${it.action}`);
+    console.log(`  自检：${it.check}`);
+  }
+  console.log('');
+  console.log(
+    `共 ${r.items.length} 项，缺口/待处理 ${pending} 项。本命令只读、不改文件；硬门禁只看 fixture 条目（缺条目退出 1），其余缺口仅提示；完整门禁请跑 node scripts/verify.mjs`,
+  );
+}
+
+/**
+ * --preflight 入口：解析路径 → 打印清单 → 判 trigger 契约。
+ * 退出码：0 = 路径可读且 fixture 已登记（persona / DESIGN / ATTRIBUTION / router 缺口只提示）；
+ *         1 = 路径或解析错误，或该 skill 缺 evals/trigger/fixture.json 条目。
+ */
+function runPreflight(root, target) {
+  let dir;
+  try {
+    dir = resolveSkillDir(root, target);
+  } catch (e) {
+    console.error('preflight 错误: ' + e.message);
+    return 1;
+  }
+  const r = buildPreflight(root, dir);
+  printPreflight(r);
+  const fx = r.items.find((it) => it.key === 'fixture');
+  if (fx && fx.level === 'required' && fx.state !== 'ok') {
+    console.error('');
+    console.error(`PREFLIGHT FAIL: ${r.relSkill} 未登记进 evals/trigger/fixture.json（${fx.now}）。`);
+    console.error('  应补 fixture.json 条目（模板）：');
+    console.error(`  ${fx.action}`);
+    return 1;
+  }
+  return 0;
+}
+
+// --------------------------------------------------------------------------
 // CLI
 // --------------------------------------------------------------------------
 function usage() {
@@ -587,6 +850,7 @@ function usage() {
   node scripts/check_skill_catalog.mjs --list <target> [--targets shadows/targets.json]
   node scripts/check_skill_catalog.mjs --assert <target> [--expect N] [--targets shadows/targets.json]
   node scripts/check_skill_catalog.mjs --check-files [--targets shadows/targets.json]
+  node scripts/check_skill_catalog.mjs --preflight <skill-path>
   node scripts/check_skill_catalog.mjs --self-test
   node scripts/check_skill_catalog.mjs --help
 
@@ -599,6 +863,15 @@ function usage() {
   --check-files      离线结构自检（进 CI）：targets.json schema / 每个 active 目标的 SKILL.md
                      frontmatter 契约 / 无孤儿 / cordis.patch.yml 中 'shadows') 出现 ×8。
                      全过打印 OK: N targets shadowed, shadows wired ×8 退出 0；否则退出 1 并指名目标。
+  --preflight <path> 新增/改动某个 skill 的「开工前提示」（只读，不改任何文件）：
+                       列出还要同步哪些文件 + 每条的自检命令。覆盖：
+                         · evals/trigger/fixture.json（trigger 契约条目，必备 + 条目模板）
+                         · cordis.patch.yml / persona/*.md（被引用 → 需 build_patch.mjs 重建）
+                         · DESIGN.md（文档硬计数 / skill 清单）
+                         · ATTRIBUTION.md（有 SOURCE.md 的吸收型参照库须登记归属）
+                         · capability-router 路由登记（可选）
+                       <path> = skill 目录（须含 SKILL.md），相对路径先按 cwd、再按仓库根解析。
+                       退出码：缺 evals/trigger/fixture.json 条目 → 1（打印缺口 + 条目模板）；其余连带项仅提示 → 0。
   --self-test        合成 zstd + 临时 shadows 目录，红/绿各验一次；离线、不联网。
   --help, -h         打印本帮助。
 
@@ -606,7 +879,7 @@ function usage() {
   --expect N          --assert 期望的目录条数（默认 20）。
   --targets <path>    targets.json 路径（默认 <repo>/shadows/targets.json）。
 
-退出码: 0 = 通过 / 自测通过；1 = 校验失败 / 用法错误 / 路径或解析错误 / self-test 失败。`);
+退出码: 0 = 通过 / 自测通过 / preflight 已登记；1 = 校验失败 / preflight 缺 fixture 条目 / 用法错误 / 路径或解析错误 / self-test 失败。`);
 }
 
 function main(argv) {
@@ -624,6 +897,9 @@ function main(argv) {
       mode = 'self-test';
     } else if (a === '--check-files') {
       mode = 'check-files';
+    } else if (a === '--preflight') {
+      mode = 'preflight';
+      target = argv[++i];
     } else if (a === '--list') {
       mode = 'list';
       target = argv[++i];
@@ -646,10 +922,13 @@ function main(argv) {
   }
 
   if (mode === null) {
-    console.error('缺少模式（--list / --assert / --check-files / --self-test）；用 --help 查看用法。');
+    console.error('缺少模式（--list / --assert / --check-files / --preflight / --self-test）；用 --help 查看用法。');
     return 1;
   }
   if (mode === 'self-test') return selfTest();
+
+  // --preflight：只读提示 + fixture 契约硬门禁，不依赖 targets.json / zstd
+  if (mode === 'preflight') return runPreflight(ROOT, target);
 
   const targetsPath = resolveTargetsPath(targetsArg);
 

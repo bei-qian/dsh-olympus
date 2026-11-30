@@ -14,15 +14,17 @@ description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 
 - 后端设计规范速查表：`dsh-olympus/playbooks/bmad-build/reference/README.md`（43 条意图 / 何时用 / **何时别用** / 权衡 / 路径一页摘要）；动手实现某模式时再深读 `reference/<类别>/<pattern>.md`。
 
 ## 步骤
-1. 读 story 与相关代码；确认范围，不擅自扩大。
-2. 实现改动 + 写必要测试（沿用项目现有框架 / 风格）。
-3. 实际跑测试 / 构建，确认通过；复核最终 diff。
-4. 回填 story 文件的 `## 实现` 与 `## 验证`（写清命令与结果）。
-5. 更新 `bmad-output/index.md` 该 story 的 status（进行中 → done/review）。
+1. **动手前锚基线**：把本次工作的起算版本标识写进该 story 的 `**diff 基线**` 字段——取**完整、逐字、来自版本控制**的标识（checkpoint / commit sha），格式形如 `dsh-olympus checkpoint \`<sha>\`（所有 diff 对照此）`；写不进就找 Lead 代取，仍取不到写 `TODO(待 Lead 补)`。**resume 时保留原值、不刷新成当前值**——刷新等于丢掉原始改动面，评审与复盘都按这条基线归因。
+2. 读 story 与相关代码；确认范围，不擅自扩大。
+3. 实现改动 + 写必要测试（沿用项目现有框架 / 风格）。
+4. 实际跑测试 / 构建，确认通过；复核最终 diff。
+5. 回填 story 文件的 `## 实现` 与 `## 验证`（写清命令与结果）。
+6. 把 `bmad-output/index.md` 该 story 的 status 从 `in_progress` 推到 `in_review`（已构建 / 待评审）——这是实现者能写到的最高一档。**`done` 由 Lead 在验收后给，实现者不得自封**；测试 / 构建 / 门禁全绿只够进 `in_review`（权责表见 `bmad-squad-protocol` 的「状态权责」节）。
 
 ## 规则
-- **前端实现**（HTML/CSS/客户端 JS）前，先按分类查 `modern-web-guidance` 技能相关篇目（`guides/<category>/<slug>.md`）。
-- **后端实现**前，先按本 SKILL 的「**后端设计规范**」过原则层与决策表；深读某模式时按 `reference/<类别>/<pattern>.md` 打开全文（索引见 `reference/README.md`）。
+- **前端任务入口**：前端实现（HTML/CSS/客户端 JS）前，先查 `f2e-spec`（编码 / 工程规约 checklist：风格 / lint / TS / React / Node / Git / 文档排版 / API 约定）与 `modern-web-guidance`（平台特性 what/why，按分类查 `guides/<category>/<slug>.md`）。
+  - 做 **marketing surface**（落地页 / 官网 / 产品主页 / 单页活动页）时，先读 `playbooks/landing-site-guidance/SKILL.md`（站点类型 / 节奏 / 文案 / 性能 / 收尾门在其 `references/`）；产品内 UI 仍走 `bmad-ux`。
+- **后端 Java 任务入口**：后端实现前，先按 `java-guidance` 的 checklist 过命名 / OOP / 集合 / 并发 / 异常日志 / 安全 / MySQL / 工程结构，再按本 SKILL 的「**后端设计规范**」过原则层与决策表；深读某模式时按 `reference/<类别>/<pattern>.md` 打开全文（索引见 `reference/README.md`）。
 - 要改现有调用方预期、或需多模块协调重设计：**停下报告 Lead**，不要硬做。
 - 发布决策由人做（merge / 发布不擅自执行）。
 - 不碰别人票据范围内的文件。
@@ -43,7 +45,7 @@ description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 
 总则见 `bmad-squad-protocol` 的「Token 纪律」；本节点出 DEV 最容易踩的几条：
 
 - **日志 / 等待 / 段读**：按 `bmad-squad-protocol` 的 A（日志摘要化）/ B（后台 job 有界等待、不轮询）/ C（段读 ≤200 行）执行，单次工具输出目标 ≤ 40 行。
-- **视觉证据最多 1 张终图**：DEV 最多看一张关键终图，且**优先复用 TEA 已产出的证据**；不自建截图工具链（Playwright / Puppeteer 抓图、多端口探测），不反复 `read_image` 比对。
+- **视觉证据最多 1 张终图**：DEV 最多看一张关键终图，且**优先复用 TEA 已产出的证据**；不自建截图工具链（Playwright / Puppeteer 抓图、多端口探测），不反复 `read_image` 比对。浏览器证据统一走 `scripts/check_prototype.mjs --browser`（见 `persona/dev.md`）。
 - **视觉 / E2E 证据归 TEA 产出**：需要截图做判断时，先看 TEA 证据是否已有；没有就请 Lead 派 TEA 补，不自己另起一套。
 - **临时脚本只写 `/tmp`、一次性**：探测 / 截图 / 断言类脚本用完即弃，不落进仓库、不变第二套工具链。
 
