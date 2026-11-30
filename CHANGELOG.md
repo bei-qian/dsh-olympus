@@ -1,12 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.2.5 — 2026-11-27
 
+本节日期 `2026-11-27` 是 epic-021 那批发版日（历史事实，不随补打 `v0.2.5` tag 改动）；其下按倒序并入同批待推送提交里的改动——原 `## Unreleased` 段已归入本节，不再单列。
+
+- **epic-031 / story-089~092、095 · 吸收 BMAD v7 方法论口径 + 注入防火墙负路径（零逐字，v6 pin 不动）**：本轮把「谁有权给 `done`」「diff 从哪个基线起算」两处口径从惯例升为硬规则，并补上游注入的负路径与 v7 的战略结论；五张 story 各落到具体文件——
+  - **story-089 · 票据状态权责分离**：`done` 只能由人给，实现者最高写到 `in_review`；`bmad-squad-protocol` 新增「状态权责」表；`bmad-build` 第 6 步不再授权写 `done`；`squad_validate` 新增「done 缺验收语境授权行」WARN（含 markdown 加粗形态识别 + 移除类授权不冒充验收确认）。
+  - **story-090 · 开工基线锚**：story 模板加 `diff 基线` 字段，`bmad-build` 新增「动手前锚基线」步（resume 不覆盖），`cap-code-review` 第 0 步消费基线做 diff 范围（无基线时降级并声明「范围不完整」）。
+  - **story-091 · 注入防火墙负路径**：`bmad-upstream-sync` 新增「上游 agent 指令文件自动注入」负路径（注入即数据、不执行、登记；优先用 `git show <sha>:<path>` 降低触发概率）。
+  - **story-092 · v7 战略口径落档**：`ATTRIBUTION.md` 记「已评估 BMAD-METHOD v7.1.0，判定不跟（平台化重建 vs 零依赖纯 Markdown，分叉非版本差）」，v6 pin 保持不动；TEA pin 更新至 `b19840e4`（v4.7.0），注明 9 提交 0 吸收。
+  - **story-095 · 存量 `done` 票历史豁免**：`scripts/legacy-done-exemptions.json` 显式豁免名单（72 个 id），让 story-089 的新检查只约束规则生效后的票；名单外仍会 WARN，名单陈旧会自曝。
+- **epic-032 / story-093~094 · epic-030 评审 follow-up：空/非法 `--widths` 不再静默判绿**：`scripts/check_prototype.mjs` 的 `--widths` 解析后无有效档位（如 `--widths abc`）时，旧实现 `for (const width of widths)` 循环体一次都不执行 ⇒ R2 / R3 **从未实测**，却因零 finding 输出 `PROTOTYPE CHECK: OK` 判绿；现把结论抽成 `widthsVerdict()`，在启动 Chrome **之前**判定：无有效档位 → `--widths ✗` + `PROTOTYPE CHECK: FAIL` + exit 1（不打印任何 ✓），部分非法（`--widths 1440,abc`）→ 合法档照跑、非法档显式记 FAIL 而不静默丢弃（story-093）。另清理脚本头 2 处过期注释，无行为变化（story-094）。
 - **issue [#36](https://github.com/bei-qian/dsh-olympus/issues/36) · 真实 Chrome 验收触发 macOS「找不到钥匙串」弹窗（方案 B：文档 + 硬规则 + flag 收敛）**：`scripts/check_prototype.mjs` 把 headless 启动 flag 收敛为模块级常量 `CHROME_HEADLESS_ARGS`（`runBrowser()` 只做拼接），并补 **`--use-mock-keychain`**——macOS 上让 Chromium 用内存假钥匙串、不触碰系统 Keychain，配合独立临时 `--user-data-dir` 从源头消掉弹窗（不加 `--password-store=basic`：那是 Linux 侧开关）；文件头与 `--help` 均声明「本脚本不会触碰系统钥匙串」。`SETUP.md` 新增「macOS 钥匙串弹窗」排障节（弹窗原文 / 点「取消」不要点「还原为默认」/ 只读诊断命令 / 本仓库脚本永不修改钥匙串），`README.md` 目录加一跳指针。`persona/squad-lead.md`、`persona/dev.md`、`persona/tea.md`（仅这三个角色有 shell）各加一条硬规则：浏览器验收证据只用 `check_prototype.mjs --browser`，不得裸起真实 Chrome，也不得在沙箱内跑不带 `--use-mock-keychain` 的验收命令；`playbooks/bmad-ux/SKILL.md` 运行时证据条款补「本项由 Lead/dev/tea 代跑（ux 无 shell）」。**环境侧无需任何改动**（本机钥匙串健康，本 issue 不是修钥匙串，而是防止验收动作触发系统弹窗）。**F-AC1 = SKIPPED（本机 `--browser` 受 DSH workspace-write 沙箱限制无法闭环；存量问题，另票跟进）**：`check_prototype.mjs <原型目录> --browser` 在本机于到达渲染进程前即失败（子进程 `SIGTRAP`，Chrome stderr 反复 `sandbox initialization failed: Operation not permitted`），**HEAD 版同样失败**（存量问题，非本次改动引入），故「macOS 不出现钥匙串对话框」这条 AC 本机**无法实测闭环**。已取得的**弱证据**及其边界：① 实参已抓——运行时 argv 里确实带 `--use-mock-keychain`；② 本机 Chrome 二进制认识该开关；③ 运行期间未观察到弹窗。**不得**把上述弱证据写成实测结论。「mock keychain 消除钥匙串交互」的因果亦**未完全证实**：stderr 关键词计数在本机无区分力（带 / 不带该 flag 的四组对照均为 0 命中）。
 - **epic-026 / story-074~076 · 吸收 `taste-skill` 为独立参照库 `landing-site-guidance`（零逐字，ADR-A5 全守）**：新增 `playbooks/landing-site-guidance/`（`SKILL.md` 索引 + `SOURCE.md` provenance + 7 篇 references：站点类型路由 / 屏级节奏 / 动效预算 / 文案事实与语域 / AI 味 tell / 性能预算 / 收尾门），中文自写、vendor = 0、不复制上游 frontmatter（含其内嵌 Stop hook）；归属登记三处一致——根 `ATTRIBUTION.md` 新增一节（MIT · `© 2026 Leonxlnx` · pin · **零逐字声明** · 未纳入清单：脚本 / 资产库 / sections-library 配方 / 示例图 / 插件清单安装器 / 第三方许可照片）、`bmad-upstream-sync` 映射表加 `taste-skill` → `playbooks/landing-site-guidance/` 行、`bmad-ux/SOURCE.md` 增量表加指针行（营销 surface 独立成库，非本目录快照）；pin `952435f63acece7d2fcb4b4d3c1786c1c43603e0`（快照 2026-11-29）以 `playbooks/landing-site-guidance/SOURCE.md` 为**单一真源**，**不 bump version**。
 - **`scripts/check_prototype.mjs` L0 扩展（story-075）**：在既有脚本内新增静态规则 **P7–P13**（copy-residue / slop-word / stale-year / img-dimensions / lang-head / one-system / kind-effect）与浏览器规则 **R4–R6**（320 宽横向溢出 / reduced-motion 下无运行中动画 / landing 屏级节奏），落地页专属规则挂 `--surface landing` 默认关；不建第二检查器、不改调用方与 CI、`--self-test` 附红/绿 fixture（P8 默认词表为脚本内单一真源，中文初版标「待校准」）。**浏览器层 R4–R6 本机未取得实跑证据（CDP 首帧前断连，如实标 SKIPPED），发布前须在可完成 CDP 握手的环境补跑一次。**
-
-## 0.2.5 — 2026-11-27
 
 - **epic-021 / issue #31 · 用户可见内容移除必须先呈现「要删什么」+ 确定性检查兜底（story-054~057）**：从机制上堵住「AC 把移除/隐藏写成期望值、票面却无授权出处」的缺陷，按能力名分列——
   - `cap-requirements-grilling`：选项呈现（`label` 写用户可感知结果，移除/隐藏机制不得只进 `description`）；决策记录新增 `mechanism` 字段 + 复述回引 / 单向一致；must-ask 新增「移除/隐藏既有用户可见内容（独立成题）」与「先证前提」门控（含新增 eval 07/08/09）。
