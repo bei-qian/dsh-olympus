@@ -32,7 +32,7 @@
       "subagent": true
     },
     "analyst": {
-      "bash": false,
+      "bash": true,
       "jobs": false,
       "web": true,
       "fs": { "write": null, "edit": null, "applyPatch": null },

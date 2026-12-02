@@ -182,7 +182,7 @@ ls -la ~/Library/Keychains                                       # 期望存在 
 - **成员共享同一工作区**：多人并行写同一批文件会互相覆盖；让负责人在任务上登记写入范围，或改为串行。
 - **零依赖 playbook（默认启用）**：成员预设 `skill-filesystem.customSkillDirs` 指向插件内 `playbooks/`，
   每个角色一份自包含 `SKILL.md`，固定写到工作区 `bmad-output/`（`index.md` 当票据真相）；**不需要** Python/uv/`_bmad`。
-  **校验器** `scripts/squad_validate.mjs`（Node，零依赖）在每个阶段门由 **Lead** 执行（dev/tea 可自行执行）：
+  **校验器** `scripts/squad_validate.mjs`（Node，零依赖）在每个阶段门由 **Lead** 执行（有 shell 的成员 dev / tea / analyst 可自行执行）：
   `node scripts/squad_validate.mjs ./bmad-output`，退出码 0/1 决定能否继续。
   需要上游原文时请 clone `bmad-code-org/BMAD-METHOD` / `bmad-code-org/bmad-method-test-architecture-enterprise`（见 `ATTRIBUTION.md`）；仓库不再保留副本。
   来源与许可见 `ATTRIBUTION.md`（MIT © 2025 BMad Code, LLC）。

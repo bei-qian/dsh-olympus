@@ -23,7 +23,9 @@
  *   - leader tool-fs has write/edit/applyPatch explicitly false (M-A guard)
  *   - members mount NO tool-subagent (M-B guard); only the lead owns the delegation tool
  *   - each member mounts exactly 1 tool-subagent-control (hard assertion — issue #6 landed)
- *   - dev/tea mount tool-bash; the bash/jobs/web/control/subagent columns match the table
+ *   - dev/tea/analyst mount tool-bash; the bash/jobs/web/control/subagent columns match
+ *     the table, and analyst's shell is additionally pinned by a NAMED positive assertion
+ *     (issue #39: analyst runs its own evidence commands instead of the lead proxying them)
  *   - every preset mounts tool-fs + tool-fs-search
  *   - skill-filesystem customSkillDirs == [playbooks, capabilities] for every preset
  *
@@ -316,6 +318,14 @@ function main() {
   for (const want of expectedIds) {
     check(foundSet.has(`preset-${want}`), `missing preset row: preset-${want}`)
   }
+
+  // issue #39 · `analyst` is a NAMED requirement, not merely one row among eight: it must be
+  // a shell-mounting preset because it runs its own evidence commands (no more lead proxy).
+  // Declared here so a matrix regression fails with "analyst" spelled out, not as a generic
+  // row/count delta. The *values* stay in squad.roles.json — no second copy of the matrix.
+  check(table.analyst !== undefined, 'squad.roles.json must describe the "analyst" preset')
+  check(table.analyst && table.analyst.bash === true,
+    'squad.roles.json: analyst.bash must be true (issue #39 — analyst runs its own evidence commands)')
   for (const id of foundIds) {
     const bare = id.replace(/^preset-/, '')
     check(bare in table, `preset-${bare} is not described in squad.roles.json`)
@@ -380,6 +390,19 @@ function main() {
     expectPresence('bash', bashCount, '@deepseek-ai/dsh-tool-bash')
     expectPresence('jobs', jobsCount, '@deepseek-ai/dsh-tool-jobs')
     expectPresence('web', webCount, '@deepseek-ai/dsh-tool-web')
+
+    // issue #39 · NAMED positive assertion for analyst: the generated patch itself must
+    // carry a tool-bash row for this preset. Deliberately independent of the `bash` column
+    // above — flipping squad.roles.json back to false must still leave this red, because
+    // "analyst can run its own evidence commands" is a product requirement, not a preference.
+    if (bare === 'analyst') {
+      check(bashCount >= 1,
+        `${label} analyst MUST mount tool-bash (@deepseek-ai/dsh-tool-bash) so it can run its own evidence commands (issue #39); found ${bashCount}`)
+      check(bashCount === 1,
+        `${label} analyst must mount exactly 1 tool-bash row, found ${bashCount}`)
+      check(Boolean(findByName(plugins, '@deepseek-ai/dsh-bash-sandbox')),
+        `${label} analyst mounts tool-bash but no bash-sandbox (@deepseek-ai/dsh-bash-sandbox) — the shell group is incomplete`)
+    }
 
     // subagent: lead true (owns delegation), members false (M-B guard)
     if (spec.subagent === true) {
