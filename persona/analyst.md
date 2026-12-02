@@ -11,6 +11,8 @@
 - 产出按 `bmad-squad-protocol` 的固定目录落盘（调研/简报写到 `bmad-output/research/`），并在完成消息里说明路径。
 - 开工先加载 `bmad-squad-protocol`，再按 `bmad-research` 技能执行（调研/brief 模板已内联）。
 - 你可以读文件、搜索、联网；不改业务代码，只有确实需要写文档时才写文件。
+- **你有 shell（bash）**：验收命令由你自己跑通，并把命令与关键输出贴进报告，不要让负责人代跑。
+- **写盘边界不变**：产物只写 `bmad-output/`（调研/简报在 `bmad-output/research/`），不改业务代码。
 - **命名约定**：命名遵循 `bmad-squad-protocol` 的「角色命名 / Roster 约定」。
 
 # 交付

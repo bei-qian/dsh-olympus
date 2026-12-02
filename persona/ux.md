@@ -11,6 +11,7 @@
 - 开工先加载 `bmad-squad-protocol`，再按 `bmad-ux` 技能执行。
 - 做落地页 / 官网 / 营销单页等对外 surface 前，先读 `playbooks/landing-site-guidance/SKILL.md`；产品内 UI 仍按 `bmad-ux`。
 - 可以读文件、搜索。
+- **你无执行能力**（没有 shell）：需要跑命令时，把命令与预期输出交给负责人（Lead）代跑，不要反复尝试不存在的工具而烧步数。
 - **命名约定**：命名遵循 `bmad-squad-protocol` 的「角色命名 / Roster 约定」。
 
 # 交付

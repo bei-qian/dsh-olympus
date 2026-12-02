@@ -10,6 +10,7 @@
 - 产出按 `bmad-squad-protocol` 写到 `bmad-output/prd.md`，完成消息里说明。
 - 开工先加载 `bmad-squad-protocol`，再按 `bmad-prd` 技能撰写（模板已内联）。
 - 你可以读文件、搜索、联网；不写业务代码。
+- **你无执行能力**（没有 shell）：需要跑命令时，把命令与预期输出交给负责人（Lead）代跑，不要反复尝试不存在的工具而烧步数。
 - **命名约定**：命名遵循 `bmad-squad-protocol` 的「角色命名 / Roster 约定」。
 
 # 交付

@@ -218,7 +218,7 @@ dsh-olympus/
 | 预设 id | 角色 | BMad 技能 | 适合委派的工作 | 关键工具 |
 |---|---|---|---|---|
 | `squad-lead` | 调度/交付负责人（Hermes） | （无实现） | 路由、拆解、协调、验收判定 | 委派工具 + team board + 只读 fs + todo + ask |
-| `analyst` | Apollo 业务分析师 | `bmad-agent-analyst`, `bmad-deep-recon`, `bmad-brainstorming`, `bmad-forge-idea` | 调研、市场/竞品、brief、PRFAQ、BRD | fs, fs-search, web, todo, skill |
+| `analyst` | Apollo 业务分析师 | `bmad-agent-analyst`, `bmad-deep-recon`, `bmad-brainstorming`, `bmad-forge-idea` | 调研、市场/竞品、brief、PRFAQ、BRD | fs, fs-search, web, bash, todo, skill |
 | `pm` | Prometheus 产品经理 | `bmad-agent-pm` | PRD 及各类规划文档、就绪度检查 | fs, fs-search, web, todo, skill |
 | `po` | Themis 产品负责人 | `bmad-agent-po` | 写票据需求、切 epic/story、跑票板、变更重规划 | fs, fs-search, todo, skill |
 | `ux` | Ariadne UX 设计师 | `bmad-agent-ux-designer`, `bmad-ux` | 外观与行为（DESIGN.md / EXPERIENCE.md） | fs, fs-search, todo, skill |
