@@ -14,11 +14,14 @@
  *      - 空洞理由 fixture（08，skipped 理由为 n/a/later/skip）→ 视同未记账 exit≠0；
  *      - **负向对照**：删掉一条 reviewed 记账 / 清空 skipped 理由后仍须 exit≠0，
  *        证明覆盖率门非恒过（记账被删/弱化时会失败）。
+ *      - 工作树变更全集（10，M-1 假绿回归）：临时 git 仓内构造「零已提交差异 + 未提交改动
+ *        + 未跟踪文件」，断言 `--from HEAD` 分母不再为 0、只审子集必须 exit≠0，
+ *        且历史两点对比不混入工作树、extraneous 在给了变更全集时升级为失败。
  *
  * 用法： node scripts/run_evals.mjs
  * 退出码：0 = 全部通过；1 = 有失败。
  */
-import { readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -72,6 +75,40 @@ function runDetect(fixtureFile, wantDetected, wantBlockers, mustRules) {
     if (!summary.rule_ids.includes(r)) fail(`${fixtureFile}: 漏检规则 ${r}`);
   }
   return summary;
+}
+
+
+/** 在临时目录里按 fixture 描述搭一个 git 仓（供 10 的「工作树进分母」回归用）。 */
+function buildTmpRepo(spec, dir) {
+  const git = (args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+  const writeFile = (rel, content) => {
+    const abs = join(dir, rel);
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, content);
+  };
+  const init = git(['init', '-q']);
+  if (init.status !== 0) throw new Error(`git init 失败: ${init.stderr}`);
+  git(['config', 'user.email', 'eval@example.com']);
+  git(['config', 'user.name', 'eval']);
+  const shas = [];
+  (spec.commits || []).forEach((commit, idx) => {
+    for (const [rel, content] of Object.entries(commit.files || {})) writeFile(rel, content);
+    git(['add', '-A']);
+    const c = git(['commit', '-q', '-m', `c${idx + 1}`]);
+    if (c.status !== 0) throw new Error(`git commit 失败: ${c.stderr}`);
+    shas.push(git(['rev-parse', 'HEAD']).stdout.trim());
+  });
+  // 未提交改动（已跟踪文件的工作树修改）
+  for (const [rel, content] of Object.entries(spec.working_tree || {})) writeFile(rel, content);
+  // 未跟踪文件（从未 git add）
+  for (const rel of spec.untracked || []) writeFile(rel, '// untracked\n');
+  return shas;
+}
+
+/** 在指定 cwd 里跑 review_coverage.mjs（10 的仓内断言用）。 */
+function runCoverageCliIn(cwd, args) {
+  const r = spawnSync(process.execPath, [COVERAGE_CLI, ...args], { cwd, encoding: 'utf8' });
+  return { code: r.status === null ? -1 : r.status, out: `${r.stdout || ''}${r.stderr || ''}` };
 }
 
 function main() {
@@ -143,6 +180,29 @@ function main() {
     ok(`08 coverage-trivial-reason: exit=${r.code} (expect ≠0) 列出未记账 [${d8.expect.expected_unaccounted.join(',')}]`);
   }
 
+  // 09 boundary: 分母构造可审计 —— 被移出分母的文件必须带 reason+source 声明；仍在分母内的排除项换终态 excluded
+  const d9 = byName['09-boundary-coverage-excluded.json'];
+  if (d9) {
+    const baseArgs = ['--ledger', join(ROOT, d9.input.ledger), '--files', ...d9.input.files];
+    const auditArgs = [...baseArgs, '--changed-universe', join(ROOT, d9.input.changed_universe)];
+    const r = runCoverageCli(auditArgs);
+    if (r.code !== 0) fail(`09 coverage-excluded 应 exit 0，实际 ${r.code}\n${r.out}`);
+    const rate = parseRate(r.out);
+    if (Number.isNaN(rate) || Math.abs(rate - d9.expect.expected_coverage_rate) > 0.001) {
+      fail(`09 coverage_rate=${rate} != expected ${d9.expect.expected_coverage_rate}（排除项不得被从分母里抹掉）`);
+    }
+    if (!r.out.includes(`total=${d9.expect.expected_total}`)) {
+      fail(`09 分母应为 ${d9.expect.expected_total}（含 excluded 项），实际输出未见 total=${d9.expect.expected_total}\n${r.out}`);
+    }
+    for (const e of d9.expect.expected_excluded) {
+      if (!r.out.includes(`[excluded]  ${e}`)) fail(`09 未按 excluded 记账 ${e}\n${r.out}`);
+    }
+    for (const e of d9.expect.expected_denominator_exclusion) {
+      if (!r.out.includes(`[not-in-denominator]  ${e}`)) fail(`09 未列出被移出分母的文件及其依据 ${e}\n${r.out}`);
+    }
+    ok(`09 denominator-auditable: exit=${r.code} coverage_rate=${rate} total=${d9.expect.expected_total} changed=${d9.expect.expected_changed_total}（1 项带依据移出分母）`);
+  }
+
   // 负向对照：证明覆盖率门非恒过——删/弱化记账后必须失败。
   // 以 07 的全覆盖账本为基线（上面已证其 exit 0），做两种破坏后必须 exit≠0。
   if (d7) {
@@ -166,6 +226,144 @@ function main() {
       else ok(`负向对照B 清空理由: exit=${rB.code}（应≠0，门非恒过）`);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+
+  // 负向对照C：删掉 excluded 记账 → 该文件退回未记账，必须 exit≠0（排除不是免记账）。
+  // 负向对照D：删掉分母排除声明 → 该文件「静默离开分母」，必须 exit≠0（未进分母 ≠ 不存在）。
+  if (d9) {
+    const goodEx = JSON.parse(readFileSync(join(ROOT, d9.input.ledger), 'utf8'));
+    const tmp = mkdtempSync(join(tmpdir(), 'cov-eval-ex-'));
+    try {
+      const dropExcluded = { ...goodEx, excluded: [] };
+      const pathC = join(tmp, 'drop-excluded.json');
+      writeFileSync(pathC, JSON.stringify(dropExcluded));
+      const rC = runCoverageCli(['--ledger', pathC, '--files', ...d9.input.files]);
+      if (rC.code === 0) fail('负向对照C 失败：删掉 excluded 记账后仍 exit 0（排除项被静默丢弃也判过）');
+      else if (!rC.out.includes(d9.expect.expected_excluded[0])) fail(`负向对照C 未列出 ${d9.expect.expected_excluded[0]}\n${rC.out}`);
+      else ok(`负向对照C 删 excluded 记账: exit=${rC.code}（应≠0，排除项不记账即阻断）`);
+
+      // D1：整段删除分母排除声明
+      const noDecl = { ...goodEx, denominator_exclusions: [] };
+      const pathD = join(tmp, 'no-denominator-decl.json');
+      writeFileSync(pathD, JSON.stringify(noDecl));
+      const rD = runCoverageCli(['--ledger', pathD, '--files', ...d9.input.files, '--changed-universe', join(ROOT, d9.input.changed_universe)]);
+      if (rD.code === 0) fail('负向对照D 失败：删掉分母排除声明后仍 exit 0（文件静默离开分母却判过 → 覆盖率虚高）');
+      else if (!rD.out.includes('[UNDECLARED]')) fail(`负向对照D 未输出 [UNDECLARED]\n${rD.out}`);
+      else ok(`负向对照D 删分母排除声明: exit=${rD.code}（应≠0，未进分母须有依据）`);
+
+      // D2：声明还在但缺 source（出处）→ 仍不可审计
+      const noSource = { ...goodEx, denominator_exclusions: (goodEx.denominator_exclusions || []).map((e) => ({ ...e, source: '' })) };
+      const pathE = join(tmp, 'decl-no-source.json');
+      writeFileSync(pathE, JSON.stringify(noSource));
+      const rE = runCoverageCli(['--ledger', pathE, '--files', ...d9.input.files, '--changed-universe', join(ROOT, d9.input.changed_universe)]);
+      if (rE.code === 0) fail('负向对照E 失败：分母排除声明缺 source 后仍 exit 0（依据不可核却判过）');
+      else ok(`负向对照E 声明缺出处: exit=${rE.code}（应≠0，依据须可核）`);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+
+  // 10 regression: 工作树变更进分母（M-1 假绿回归）。临时 git 仓内构造
+  //   「HEAD 之后只有未提交改动 + 未跟踪文件」= 靶心场景；旧行为下分母 0 → 100% PASS。
+  const d10 = byName['10-regression-working-tree-universe.json'];
+  if (d10) {
+    const tmp = mkdtempSync(join(tmpdir(), 'cov-eval-wt-'));
+    // 账本必须放在仓**外**：写在仓内会自己变成未跟踪文件，污染被测的分母。
+    const ledgerDir = mkdtempSync(join(tmpdir(), 'cov-eval-wt-ledger-'));
+    try {
+      const shas = buildTmpRepo(d10.input, tmp);
+      const full = { reviewed: Object.keys(d10.input.working_tree || {}).concat(d10.input.untracked || []) };
+      const fullPath = join(ledgerDir, 'ledger-full.json');
+      writeFileSync(fullPath, JSON.stringify(full));
+
+      // ① 全记账 → 分母必须是工作树那 2 个文件（不是 0），且 exit 0
+      const rFull = runCoverageCliIn(tmp, ['--from', 'HEAD', '--ledger', fullPath]);
+      const expFull = d10.expect.case_full;
+      if (rFull.code !== expFull.exit) fail(`10 case_full 应 exit ${expFull.exit}，实际 ${rFull.code}\n${rFull.out}`);
+      if (!rFull.out.includes(`total=${expFull.total}`)) {
+        fail(`10 case_full 分母应为 ${expFull.total}（工作树改动必须进分母；0 即假绿回归），实际未见 total=${expFull.total}\n${rFull.out}`);
+      }
+      const rateFull = parseRate(rFull.out);
+      if (Number.isNaN(rateFull) || Math.abs(rateFull - expFull.coverage_rate) > 0.001) {
+        fail(`10 case_full coverage_rate=${rateFull} != expected ${expFull.coverage_rate}`);
+      }
+      ok(`10 case_full: exit=${rFull.code} total=${expFull.total} coverage_rate=${rateFull}（--from HEAD 分母不再为 0）`);
+
+      // ② 负向对照：只审一个文件 → 必须 exit≠0 且列出漏审文件（证明门非恒过）
+      const subsetPath = join(ledgerDir, 'ledger-subset.json');
+      writeFileSync(subsetPath, JSON.stringify({ reviewed: [Object.keys(d10.input.working_tree)[0]] }));
+      const rSub = runCoverageCliIn(tmp, ['--from', 'HEAD', '--ledger', subsetPath]);
+      if (rSub.code === 0) fail(`10 case_subset 失败：只审子集仍 exit 0（假绿未消除）\n${rSub.out}`);
+      for (const u of d10.expect.case_subset.unaccounted) {
+        if (!rSub.out.includes(u)) fail(`10 case_subset 未列出漏审文件 ${u}\n${rSub.out}`);
+      }
+      ok(`10 case_subset: exit=${rSub.code} (expect ≠0) 列出漏审 [${d10.expect.case_subset.unaccounted.join(',')}]`);
+
+      // ③ 历史两点对比（--to 指向历史提交 c2）→ 不得混入当前工作树
+      const hist = d10.expect.case_historical;
+      const rHist = runCoverageCliIn(tmp, ['--from', shas[0], '--to', shas[1], '--files', 'src/a.js']);
+      if (!rHist.out.includes(`total=${hist.total}`)) {
+        fail(`10 case_historical 分母应为 ${hist.total}（只含该区间提交改动），实际未见 total=${hist.total}\n${rHist.out}`);
+      }
+      for (const f of hist.must_exclude) {
+        if (new RegExp(`^\\s+\\[(reviewed|MISSING|excluded|skipped)\\s*\\]\\s+${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm').test(rHist.out)) {
+          fail(`10 case_historical 把工作树文件 ${f} 混进了历史对比（历史归因被污染）\n${rHist.out}`);
+        }
+      }
+      ok(`10 case_historical: total=${hist.total} 未混入工作树 [${hist.must_exclude.join(',')}]`);
+
+      // ④ 给了变更全集时，账本引用全集外文件 → 升级为失败（extraneous 不再只是 WARN）
+      const ghostPath = join(ledgerDir, 'ledger-ghost.json');
+      writeFileSync(ghostPath, JSON.stringify({ reviewed: [...full.reviewed, d10.expect.case_extraneous_fatal.ghost] }));
+      const rGhost = runCoverageCliIn(tmp, ['--from', 'HEAD', '--ledger', ghostPath]);
+      if (rGhost.code === 0) fail(`10 case_extraneous_fatal 失败：给了变更全集却把全集外账本条目当 WARN 放过\n${rGhost.out}`);
+      else if (!rGhost.out.includes(d10.expect.case_extraneous_fatal.ghost)) fail(`10 未列出 extraneous 文件\n${rGhost.out}`);
+      else ok(`10 case_extraneous_fatal: exit=${rGhost.code} (expect ≠0) 全集外账本条目判失败`);
+
+      // ⑤ 只用 --files 手写分母时，extraneous 仍只 WARN（不破坏既有合法用法）
+      const rFilesOnly = runCoverageCliIn(tmp, ['--files', ...full.reviewed, '--ledger', ghostPath]);
+      if (rFilesOnly.code !== d10.expect.case_extraneous_files_only.exit) {
+        fail(`10 case_extraneous_files_only 应 exit ${d10.expect.case_extraneous_files_only.exit}（手写分母场景 extraneous 不该致败），实际 ${rFilesOnly.code}\n${rFilesOnly.out}`);
+      } else ok(`10 case_extraneous_files_only: exit=${rFilesOnly.code} 手写分母 extraneous 仍只 WARN`);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+      rmSync(ledgerDir, { recursive: true, force: true });
+    }
+  }
+
+  // 11 regression: 空变更全集（给了来源但 0 文件）不得把 extraneous 退回 WARN（m-1）。
+  //   旧行为：collectChangedUniverse 空集返回 null → Boolean(null)=false → 幽灵账本静默 PASS 0/0。
+  //   新行为：来源已给即返回 [] → 分母审计与 [EXTRANEOUS] 升级照常生效；空分母+空账本仍合法 PASS。
+  const d11 = byName['11-regression-empty-universe-ghost-ledger.json'];
+  if (d11) {
+    const tmp = mkdtempSync(join(tmpdir(), 'cov-eval-empty-'));
+    const ledgerDir = mkdtempSync(join(tmpdir(), 'cov-eval-empty-ledger-'));
+    try {
+      buildTmpRepo(d11.input, tmp);
+
+      // ① 干净树 + --from HEAD + 幽灵账本 → 必须 exit≠0 且输出 [EXTRANEOUS]
+      const ghostPath = join(ledgerDir, 'ledger-ghost.json');
+      writeFileSync(ghostPath, JSON.stringify({ reviewed: [d11.expect.case_ghost.ghost] }));
+      const rGhost = runCoverageCliIn(tmp, ['--from', 'HEAD', '--ledger', ghostPath]);
+      if (rGhost.code !== d11.expect.case_ghost.exit) {
+        fail(`11 case_ghost 应 exit ${d11.expect.case_ghost.exit}（空变更全集仍须审计账本），实际 ${rGhost.code}\n${rGhost.out}`);
+      } else if (!rGhost.out.includes(d11.expect.case_ghost.must_include) || !rGhost.out.includes(d11.expect.case_ghost.ghost)) {
+        fail(`11 case_ghost 未输出 [EXTRANEOUS] ${d11.expect.case_ghost.ghost}\n${rGhost.out}`);
+      } else ok(`11 case_ghost: exit=${rGhost.code} (expect ≠0) 空变更全集下幽灵账本判失败`);
+
+      // ② 不得矫枉过正：空分母 + 空账本仍是合法的 vacuous 全覆盖 → exit 0、total=0
+      const emptyPath = join(ledgerDir, 'ledger-empty.json');
+      writeFileSync(emptyPath, JSON.stringify({}));
+      const rEmpty = runCoverageCliIn(tmp, ['--from', 'HEAD', '--ledger', emptyPath]);
+      if (rEmpty.code !== d11.expect.case_empty.exit) {
+        fail(`11 case_empty 应 exit ${d11.expect.case_empty.exit}（空分母是合法输入），实际 ${rEmpty.code}\n${rEmpty.out}`);
+      } else if (!rEmpty.out.includes(`total=${d11.expect.case_empty.total}`)) {
+        fail(`11 case_empty 分母应为 ${d11.expect.case_empty.total}\n${rEmpty.out}`);
+      } else ok(`11 case_empty: exit=${rEmpty.code} total=${d11.expect.case_empty.total} 空分母仍合法 PASS`);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+      rmSync(ledgerDir, { recursive: true, force: true });
     }
   }
 

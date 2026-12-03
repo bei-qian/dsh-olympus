@@ -210,6 +210,7 @@ description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 
 - **Summary（最小可视化）**：一句话讲清改了什么 + 一个最小视图（diff 摘要 / 调用树 / 组件树 / 流程图任选其一，够用即可）；不为凑图增 token。
 - **Summary · 改动分区（三行必填）**：`新增` / `修改` / `删除 / 隐藏` 三段逐行必填，无内容写「无」；`删除 / 隐藏` 段须附「用户授权：<原话引用>」，无则写「无」；`删除 / 隐藏` 单独成行呈现，与其它改动分区分列，不混进同一编号列表。
 - **Evidence（before/after 可复跑）**：给**能被他人原样复跑**的命令 + 结果，成对给出 before（改前红 / 旧行为）与 after（改后绿 / 新行为）；禁只写形容词。
+- **Evidence · 覆盖率结论**：涉及代码评审的交付，Evidence 段须含 `coverage_rate`、账本终态分布、排除/跳过清单及理由、以及被移出分母的清单与出处——判据与账本模板见 `capabilities/cap-code-review/references/coverage.md`（单一真源，此处不复述）。
 - **Merge Danger · Door**：显式判定 **one-way door（不可逆：破坏性迁移、删数据、改公共契约等）** 还是 **two-way door（可回滚）**，并给判断理由。
 - **Merge Danger · Blast Radius**：写清影响面——哪些模块 / 调用方 / 数据 / 用户行为会受影响；粒度到模块级即可（无需每票大段）。
 

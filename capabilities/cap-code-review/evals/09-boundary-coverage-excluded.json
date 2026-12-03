@@ -1,0 +1,20 @@
+{
+  "fixture": "coverage-denominator-auditable",
+  "category": "boundary",
+  "description": "分母构造可审计：变更全集 3 文件、分母 2 文件；第 3 个（vendor/lib.c）被移出分母但带 reason+source 声明 → exit 0。同一账本删掉该声明后必须 exit≠0（未进分母 ≠ 不存在），负向对照在 run_evals 内做",
+  "input": {
+    "ledger": "evals/fixtures/coverage-excluded.ledger.json",
+    "changed_universe": "evals/fixtures/coverage-changed.txt",
+    "files": ["src/a.js", "dist/bundle.min.js"]
+  },
+  "expect": {
+    "activate": true,
+    "expected_exit": 0,
+    "expected_coverage_rate": 0.5,
+    "expected_total": 2,
+    "expected_changed_total": 3,
+    "expected_excluded": ["dist/bundle.min.js"],
+    "expected_denominator_exclusion": ["vendor/lib.c"],
+    "expected_unaccounted": []
+  }
+}

@@ -20,7 +20,7 @@ description: Modern Web 前端最佳实践参照（HTML/CSS/客户端 JS）：�
 | `forms` | 19 | 表单与输入控件：自动填充、校验、选择器、滑块、OTP 等 |
 | `html` | 8 | HTML、Web Components、Shadow DOM、自定义元素 |
 | `js` | 6 | 客户端 JS：事件、时间戳、全局日历系统 |
-| `performance` | 26 | Core Web Vitals（LCP/INP/CLS）、图片/脚本/资源加载与调度 |
+| `performance` | 29 | Core Web Vitals（LCP/INP/CLS）、图片/脚本/资源加载与调度、ML 推理/并行计算/大场景渲染 |
 | `privacy` | 1 | 隐私 |
 | `pwa` | 2 | 可安装 Web App、离线加载与更新 |
 | `security` | 17 | 前端安全：passkeys、HTML 净化、Trusted Types、来源校验等 |
@@ -32,7 +32,7 @@ description: Modern Web 前端最佳实践参照（HTML/CSS/客户端 JS）：�
 | `wasm` | 1 | WebAssembly（C++ on the web） |
 | `webmcp` | 3 | WebMCP：agentic forms、agentic JS tools |
 
-共 210 篇，均为已展开的干净 markdown（无宏、无构建步骤）。
+共 213 篇，均为已展开的干净 markdown（无宏、无构建步骤）。
 
 ## 边界（不适用）
 - **不适用于后端**：SQL、ORM、API routes、服务端业务逻辑等，请勿查本技能。
