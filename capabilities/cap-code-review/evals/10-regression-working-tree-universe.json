@@ -1,0 +1,23 @@
+{
+  "fixture": "working-tree-in-changed-universe",
+  "category": "regression",
+  "description": "锁住 M-1（假绿）：`--from HEAD` 时工作树改动（已暂存/未暂存/未跟踪）必须进入变更全集与分母。旧行为下 `merge-base HEAD HEAD` = HEAD → `git diff HEAD HEAD` 为空 → 分母 0 → 0/0 = 100% PASS（假绿）。本用例在临时 git 仓内构造：HEAD 之后只有未提交改动 + 未跟踪文件（零已提交差异），断言 ① 分母=2 且全记账 → exit 0；② 只审 1 个 → exit 1 并列出漏审文件（负向对照，证明门非恒过）；③ 历史两点 `--from c1 --to c2`（c2≠HEAD）不得混入工作树（分母只含该区间的提交改动）；④ 给了变更全集时账本引用全集外文件 → exit 1（extraneous 升级）；⑤ 只用 --files 手写分母时 extraneous 仍只 WARN → exit 0（不破坏既有合法用法）",
+  "input": {
+    "repo": "tmp-git",
+    "commits": [
+      { "files": { "src/a.js": "// a v1\n", "src/b.js": "// b v1\n" } },
+      { "files": { "src/a.js": "// a v2\n" } },
+      { "files": { "docs/x.md": "# x\n" } }
+    ],
+    "working_tree": { "src/b.js": "// b v2 (uncommitted)\n" },
+    "untracked": ["src/c.js"]
+  },
+  "expect": {
+    "activate": true,
+    "case_full": { "exit": 0, "total": 2, "coverage_rate": 1 },
+    "case_subset": { "exit": 1, "unaccounted": ["src/c.js"] },
+    "case_historical": { "from": "c1", "to": "c2", "total": 1, "must_exclude": ["src/b.js", "src/c.js"] },
+    "case_extraneous_fatal": { "exit": 1, "ghost": "src/ghost.js" },
+    "case_extraneous_files_only": { "exit": 0, "ghost": "src/ghost.js" }
+  }
+}

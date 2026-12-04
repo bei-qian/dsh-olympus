@@ -1,0 +1,18 @@
+{
+  "fixture": "empty-changed-universe-vs-ghost-ledger",
+  "category": "regression",
+  "description": "锁住 M-1 修复后的 m-1 边界（同类假绿）：干净工作树 + `--from HEAD` → 变更全集为**空集**。旧行为下 `collectChangedUniverse` 对空集返回 `null`，与「未给来源」混为一谈，`Boolean(null) === false` → `extraneous` 退回 WARN → 分母 0 / 0-0 / PASS / exit 0（幽灵账本静默过关）。修复后「来源已给但为空」返回 `[]`，分母审计与 `[EXTRANEOUS]` 升级照常生效。同时锁定不得矫枉过正：**空分母 + 空账本**仍是合法的 vacuous 全覆盖（exit 0）。",
+  "input": {
+    "repo": "tmp-git-clean",
+    "commits": [
+      { "files": { "a.txt": "a\n" } }
+    ],
+    "working_tree": {},
+    "untracked": []
+  },
+  "expect": {
+    "activate": true,
+    "case_ghost": { "exit": 1, "ghost": "ghost.txt", "must_include": "EXTRANEOUS" },
+    "case_empty": { "exit": 0, "total": 0, "coverage_rate": 1 }
+  }
+}

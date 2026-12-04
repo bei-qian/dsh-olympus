@@ -1,0 +1,54 @@
+{
+  "fixture": "coverage-rate-precision",
+  "category": "regression",
+  "description": "锁住 coverage_rate 的精度语义（story-108 复核 N-5）。机读行 `coverage_rate=` 只输出 `toFixed(4)`，于是 `0.99999` 与 `1` 渲染成同一个字符串 `1.0000`——**精度类变异在输出层不可分辨**，`Math.abs(rate - 1) > 0.001` 与严格字符串比较都放过它。本票**不改输出契约**（机读行格式是稳定性约定，仓内无解析方；变粗会破 07/09/10 的容差断言，故不改），改为在**导出值**上以 `===` 严格断言：① 空分母必须**严格等于** 1（不是 0.99999 之类的近似 1），且 total / reviewed 同时锁住；② 非平凡分母必须严格等于 reviewed/total（2/3），防止任何四舍五入或常数化漂移；③ 人类可读行 `= reviewed 0/0` 一并锁住，使读者可不受 4 位小数限制地手工验算。理由与替代证据见 story-108「补修」节。",
+  "input": {
+    "denominator_empty": [],
+    "ledger_empty": {},
+    "denominator_3": [
+      "a.txt",
+      "b.txt",
+      "c.txt"
+    ],
+    "ledger_2": {
+      "reviewed": [
+        "a.txt",
+        "b.txt"
+      ]
+    },
+    "ratio": {
+      "numerator": 2,
+      "denominator": 3
+    },
+    "clean_repo": {
+      "repo": "tmp-git-rate-precision",
+      "commits": [
+        {
+          "files": {
+            "a.txt": "a\n"
+          }
+        }
+      ],
+      "working_tree": {},
+      "untracked": []
+    }
+  },
+  "expect": {
+    "activate": true,
+    "case_empty": {
+      "exit": 0,
+      "coverage_rate": 1,
+      "total": 0,
+      "reviewed": 0,
+      "human_line": "= reviewed 0/0"
+    },
+    "case_ratio": {
+      "total": 3,
+      "reviewed": 2
+    },
+    "case_binding": {
+      "exit": 1,
+      "digits": 4
+    }
+  }
+}

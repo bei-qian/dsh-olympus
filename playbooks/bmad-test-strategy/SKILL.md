@@ -49,6 +49,7 @@ description: Olympus Squad 测试流程（Argus）。按风险产出测试策略
 - [ ] 高风险 AC 覆盖：要么有对应测试，要么在覆盖排除登记表写明具体理由（登记表随报告）
 - [ ] 证据时效：实跑证据绑定所测版本 / 提交摘要（含被测材料 hash），材料变更后旧证据标 stale
 - [ ] 弱化机制检查：无「删测试 / 放宽断言 / 重试掩盖 / 弱隔离冒充隔离」换来的绿；若有则记 open item 并说明
+- [ ] AC 粒度：一条 AC 只承载一个可观察响应（判据与自检见 `cap-testing-strategy/references/ac-granularity.md`）
 - [ ] 不可测 AC 显式处理：AC 标注可测/不可测；不可测项保留清单 + 具体理由，**默认 halt**，仅显式受控降级才 `skip-and-report` 并上报被跳过数量；完成前校验每个可测 AC 恰有一个可执行测试（细节见 `cap-testing-strategy` 的 `SKILL.md` 与 `references/test-design.md`）
 
 ## 缺陷登记与报告分层（A2，口径以 `cap-testing-strategy` 正文为准）

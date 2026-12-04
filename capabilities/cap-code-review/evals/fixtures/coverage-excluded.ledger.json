@@ -1,0 +1,19 @@
+{
+  "schema": "cap-code-review/coverage-ledger/v1",
+  "reviewed": ["src/a.js"],
+  "excluded": [
+    {
+      "path": "dist/bundle.min.js",
+      "reason": "构建产物，源文件 src/a.js 已审；产物由构建再生成，无手工编辑（可核：diff 仅压缩后字节变动）"
+    }
+  ],
+  "denominator_exclusions": [
+    {
+      "path": "vendor/lib.c",
+      "reason": "vendored 第三方源码，本轮零改动；比对上游 commit 一致（可核：diff 该文件为空）",
+      "source": "diff 基线 → 变更全集中的 vendored 路径，按 include-rules 排除"
+    }
+  ],
+  "skipped": [],
+  "denominator": ["src/a.js", "dist/bundle.min.js"]
+}

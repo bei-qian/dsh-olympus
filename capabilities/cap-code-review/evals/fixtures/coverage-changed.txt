@@ -1,0 +1,4 @@
+# 变更全集（分母构造的起点）——evals/fixtures/coverage-excluded 用
+src/a.js
+dist/bundle.min.js
+vendor/lib.c

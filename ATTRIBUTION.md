@@ -17,7 +17,7 @@ been mounted (removed from the repo in issue #16).
   - `github:bmad-code-org/BMAD-METHOD` — 28 dirs, under its `core-tools` and `method` skill categories (`core-tools` 12 + `method` 16)
   - `github:bmad-code-org/bmad-method-test-architecture-enterprise` — the other 10 dirs (`bmad-tea`, `bmad-tea-*`, `bmod-tea`), flat layout under its skill root
 - **Upstream pins** (对照基线，2026-11-24 本机 clone 的 HEAD；**≠ 经 bisect 证实的快照来源**): `BMAD-METHOD` @ `e435a22574fe55722841086e5566420178b98df3`; `bmad-method-test-architecture-enterprise` @ `c7dfa7cf`（v4.6.1）〔以 `capabilities/cap-testing-strategy/SOURCE.md` 为 TEA 归属单一真源〕. 这是在本机与仓库内快照抽检一致的上游状态，作为日后 diff 的**对照基线**，不是经 bisect 证实的快照来源 sha（issue 草稿曾记 `a2819f62…`，是本机 clone 的历史祖先）。
-- **`BMAD-METHOD` v7 评估结论（2026-11-30，判定不跟）**：已评估独立克隆 `BMAD-METHOD-v7` @ `6f79ae32`（v7.1.0）。该克隆与上面的 v6 pin **无共同祖先**，因此**不替换** v6 pin（`e435a225` 一字不动），只在此登记结论。**判定不跟**：v7 是平台化运行时重建（安装器 / 分层配置 / 工具链 / 模块生态），与本包「零依赖、纯 Markdown、去栈绑定」的定位是**分叉而非版本差**；只按 ADR-A5 零逐字定点吸收方法论口径（清单见 `bmad-output/epics/epic-031.md`），v7 自有的安装面、配置契约与运行时工具一律列为**被拒绝的上游实现**，不采纳、不写入本包约定。后续 upstream sync 不再把 v7 当「更新版」重复评估。
+- **`BMAD-METHOD` v7 评估结论（2026-11-30，判定不跟）**：已评估独立克隆 `BMAD-METHOD-v7` @ `6f79ae32`（v7.1.0）。该克隆与上面的 v6 pin **无共同祖先**，因此**不替换** v6 pin（`e435a225` 一字不动），只在此登记结论。**判定不跟**：v7 是平台化运行时重建（安装器 / 分层配置 / 工具链 / 模块生态），与本包「零依赖、纯 Markdown、去栈绑定」的定位是**分叉而非版本差**；只按 ADR-A5 零逐字定点吸收方法论口径（清单见 `bmad-output/epics/epic-031.md`），v7 自有的安装面、配置契约与运行时工具一律列为**被拒绝的上游实现**，不采纳、不写入本包约定。后续 upstream sync 不再把 v7 当「更新版」重复评估。**分叉事实补充（2026-12-03 复核，story-104）**：本地 v6 克隆 `BMAD-METHOD` 的 `HEAD` 仍是 `e435a225`，与 `origin/main` @ `6f79ae32` 的关系为 `git rev-list --left-right --count HEAD...origin/main` → **ahead 2374 / behind 2485**，即**已与上游分叉、不可 ff**；处置按 `bmad-upstream-sync` 协议**停下记录**：**不 reset、不强推、不改历史，上面第 19 行的 v6 pin 一个字符都不改**。
 - **License**: MIT — Copyright (c) 2025 BMad Code, LLC (full text in the repo-root `LICENSE-BMAD-METHOD.txt`, which is shipped in the package)
 - **Snapshot**: the repository no longer stores a copy; to rebuild the distillation
   baseline, clone the two upstream repositories and diff against the mapping in
@@ -53,7 +53,7 @@ the pattern `(local: guides/<category>/<slug>.md)`). The result is shipped in th
 zero-dependency, Markdown-only reference library.
 
 - **Source**: `github:GoogleChrome/modern-web-guidance-src` (the upstream `guides/` content)
-- **Upstream pin**: `888035b5` (commit `888035b5f606f5366e6c9226e6782ce49af83a6f`) — same snapshot refreshed by story-019; keep the two in sync.
+- **Upstream pin**: `71efb738` (commit `71efb7380e26b597abf26551895052120bb28826`) — refreshed by story-102 (supersedes the previous pin `888035b5`, which was the story-019 snapshot).
 - **License** (two distinct upstream licenses apply — reproduce both notices):
   - **Guide / documentation content under upstream `guides/`** — the material actually vendored here — is licensed **CC-BY 4.0** (Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/). This is the applicable license for the vendored guide bodies.
   - **Software code** of the upstream repository is licensed **Apache-2.0**; the full Apache-2.0 text is the upstream repo-root `LICENSE` (https://github.com/GoogleChrome/modern-web-guidance-src/blob/main/LICENSE). Any runnable code samples embedded in guides are covered by Apache-2.0 per upstream.
