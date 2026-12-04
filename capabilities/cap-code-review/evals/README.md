@@ -19,6 +19,8 @@ node scripts/review_coverage.mjs --ledger evals/fixtures/coverage-excluded.ledge
 # 10（工作树进分母）/ 11（空变更全集 + 幽灵账本）由 run_evals.mjs 在临时 git 仓内自建场景，无静态 fixture 文件：
 node scripts/run_evals.mjs   # 含 10 的 5 条断言（全记账 exit 0 / 只审子集 exit≠0 / 历史两点不混工作树 / extraneous 升级 / 手写分母仍 WARN）
 node scripts/run_evals.mjs   # 含 11 的 2 条断言（空变更全集 + 幽灵账本 exit≠0 / 空分母 + 空账本仍 exit 0）
+node scripts/run_evals.mjs   # 含 12 的 7 条断言（脏树含 NOTE 且 exit 不变 / 干净树无 NOTE / historical NOTE / quiet 不抑制 NOTE / 非 git 不崩且输出 WARN / quiet 抑制 WARN / 文案不断言假事实）
+node scripts/run_evals.mjs   # 含 13 的 3 条断言（空分母 coverageRate 严格 === 1 / 非平凡分母严格 === 2/3 / 人类可读行 = reviewed 0/0）
 node scripts/run_evals.mjs                                                        # 批量校验 + 可执行断言
 ```
 
@@ -40,6 +42,9 @@ node scripts/run_evals.mjs                                                      
 | 10 | `10-regression-working-tree-universe.json` | regression | **M-1 假绿回归**：临时 git 仓内构造「HEAD 之后零已提交差异 + 未提交改动 `src/b.js` + 未跟踪 `src/c.js`」，`--from HEAD` 走查 | ① 全记账 → **exit 0，`total=2`**（旧行为分母 0 → 0/0 = 100% PASS）；② 只审 1 个 → **exit≠0** 列出 `src/c.js`；③ 历史两点 `--from c1 --to c2` → 分母只含该区间（1），**不混入** `src/b.js`/`src/c.js`；④ 给了变更全集时账本含全集外 `src/ghost.js` → **exit≠0**（extraneous 升级）；⑤ 只用 `--files` 手写分母时 extraneous 仍只 WARN → **exit 0**（不误伤既有用法） |
 
 | 11 | `11-regression-empty-universe-ghost-ledger.json` | regression | **m-1 边界（M-1 同类假绿）**：干净工作树 + `--from HEAD` → 变更全集为**空集**；账本写一个根本不存在的 `ghost.txt` | ① **exit≠0** 并输出 `[EXTRANEOUS] ghost.txt`（旧行为下空集被当成「未给来源」→ 0/0 PASS exit 0）；② 空分母 + 空账本仍 **exit 0、`total=0`**（空分母合法，不得矫枉过正） |
+
+| 12 | `12-regression-coverage-note.json` | regression | **`NOTE:` 行为锁（story-108 N-1/N-3/N-4）**：在**临时 git 仓**内自建脏树（未提交 `src/b.js` + 未跟踪 `src/c.js`）与干净树，**不依赖真实仓工作树** | ① 脏树 + `--files` → 含 `NOTE:`（手写分母文案、N=2 变更路径数），**exit 与干净树一致（都 0）**；② 干净树 → 不含 `NOTE:`；③ 脏树 + `--from HEAD~1 --to HEAD` → 含 historical 文案，干净树 → 不含；④ `--quiet` 不抑制 NOTE；⑤ 非 git 目录 → 不崩、无 NOTE、exit 0，且输出单行 `WARN note-unavailable`（故障与「干净」可区分）；⑥ `--quiet` 抑制该 WARN；⑦ 文案**不得**断言 `not included`（`--changed-universe` 下手写全集可能已完整） |
+| 13 | `13-regression-coverage-rate-precision.json` | regression | **`coverage_rate` 精度语义（story-108 N-5）**：机读行 `toFixed(4)` 使 `0.99999` 与 `1` 都渲染成 `1.0000`，容差断言也放过它 | ① `evaluateCoverage()` 空分母 `coverageRate` **严格 === 1**（变异 `0.99999` 即红），total/reviewed 同时锁住；② 非平凡分母 **严格 === 2/3**；③ 人类可读行含 `= reviewed 0/0`（不受 4 位小数限制，可手工验算）。**不改输出契约**，理由见 `references/coverage.md` §3 |
 
 > 01 的 3 个缺陷对应任务要求的「埋 3 个缺陷含 1 个删测试」；检出/漏报由 `detect_review_defects.mjs` 的 `summary{detected,expected,missed}` 可算。02 与 01 成对照，证明「控制能拒绝违规」且不误报。
 >

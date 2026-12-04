@@ -137,6 +137,8 @@ const HELP = `review_coverage.mjs — 覆盖率账本硬门（零依赖，仅用
   - 账本引用分母外文件（extraneous）：**给了变更全集（--from / --changed-universe）时判失败**
     （分母可能被缩小 / 账本与分母不同步）；只用 --files/--files-from 手写分母时仍只 WARN 忽略。
   - 空变更集 → coverage_rate 100%，exit 0。
+  - 分母可能小于「读者以为的全集」时（历史区间对比 / 只用手写分母），输出一行 NOTE: 告知
+    工作树另有 N 项改动，请确认是否已全部覆盖——**只提示，不改判定**（见 references/coverage.md §7）。
 
 退出码：0 全覆盖 / 1 有未记账（block）/ 2 用法或 IO 错误。
 详见 references/coverage.md。`;
@@ -445,7 +447,10 @@ export function evaluateDenominatorAudit(changedFiles, denominator, ledger = {})
  * 终态优先级：reviewed > excluded > skipped（冲突时取更高者并记 WARN）。
  * 传入 changedFiles 时同时做分母构造审计（未声明即阻断）。
  * 返回 { rows, reviewedCount, excludedCount, skippedCount, unaccounted, total, coverageRate,
- *        extraneous, conflicts, denominatorAudit, ok }。
+ *        extraneous, extraneousFatal, conflicts, denominatorAudit }。
+ * 注：曾有一个 `ok` 字段（`unaccounted.length === 0 && …`），但**无任何消费者**——通过判据
+ * 只在 `printReport` 里重算（两个判据各算一次 = 双真源，且让人误以为 `ok` 才是门禁真源）。
+ * 已按 story-108 / O-4 删除；要判通过与否，看 `printReport` 的返回值。
  */
 export function evaluateCoverage(denominator, ledger = {}, opts = {}) {
   const denom = uniqSorted(denominator);
@@ -514,7 +519,6 @@ export function evaluateCoverage(denominator, ledger = {}, opts = {}) {
     extraneousFatal,
     conflicts,
     denominatorAudit,
-    ok: unaccounted.length === 0 && denominatorAudit.undeclared.length === 0 && !extraneousFatal,
   };
 }
 
@@ -523,7 +527,7 @@ function pct(rate) {
 }
 
 /** 打印人类可读报告 + 稳定机读行（coverage_rate=<ratio>）。返回是否 pass。 */
-export function printReport(result, { quiet = false } = {}) {
+export function printReport(result, { quiet = false, notes = [] } = {}) {
   const { rows, reviewedCount, excludedCount, skippedCount, unaccounted, total, coverageRate } = result;
   const audit = result.denominatorAudit || { rows: [], undeclared: [], strayDeclarations: [] };
   if (!quiet) {
@@ -561,6 +565,8 @@ export function printReport(result, { quiet = false } = {}) {
   }
   console.log(`reviewed=${reviewedCount} excluded=${excludedCount} skipped=${skippedCount} unaccounted=${unaccounted.length} total=${total}`);
   console.log(`coverage_rate=${coverageRate.toFixed(4)} (${pct(coverageRate)}) = reviewed ${reviewedCount}/${total}`);
+  // 提示行**只做告知**，不参与下面任何 PASS/FAIL 分支（见 coverageNotes）。
+  for (const note of notes) console.log(note);
   if (unaccounted.length > 0) {
     console.log(`RESULT: FAIL — ${unaccounted.length} unaccounted file(s): ${unaccounted.map((u) => u.file).join(', ')} (exit 1)`);
     return false;
@@ -577,6 +583,58 @@ export function printReport(result, { quiet = false } = {}) {
   return true;
 }
 
+/**
+ * 分母口径提示（**只提示，绝不参与 PASS/FAIL 判定**）。
+ *
+ * 两类「分母可能比读者以为的小」的情形各出一行 `NOTE:`：
+ *   ① **历史区间对比**（`--from X --to Y`，右端不是当前状态）：工作树另有 N 项未纳入。
+ *      不并入工作树是**设计正确**（历史归因不该被此刻的工作区污染），但读者容易误以为已全覆盖。
+ *   ② **手写分母**（只用 `--files` / `--files-from`、没给 `--from`）：工作树另有 N 项改动，
+ *      请确认是否已全部覆盖（不断言「未纳入」——`--changed-universe` 下可能已全在分母内）。
+ *      这正是「手写分母绕法」：有未提交改动时只列 3 个文件即可 PASS 且零提示。
+ *
+ * 用户 2026-12-04 裁决为**加提示行、不阻断**（O-2 选 B）：硬阻断实测新增 8 红，且非 git 目录会崩。
+ * 因此本函数只产出文案，不改任何判定。非 git 目录 / git 不可用时返回 []（提示不得让脚本崩）。
+ * 口径表述见 references/coverage.md §7。
+ *
+ * **N-3**：两处 catch 不再静默——`!quiet` 时打一行 `WARN note-unavailable: <reason>` 再返回 []。
+ * 理由：静默缺席会让「git 故障」与「工作树干净 / 非 git 目录」在输出上**不可区分**，读者会
+ * 把「没有 NOTE」当成「分母完整」的证据。WARN 仍不改判定、不改 exit（提示层不参与门禁）。
+ * `--quiet` 只抑制这行 WARN（它是诊断噪声）；`NOTE:` 本身**不受 quiet 抑制**（机读消费方须知，§7.1）。
+ */
+export function coverageNotes(opts) {
+  // 判据只看「分母是不是手写的」（没给 --from）——**不**因给了 --changed-universe 而豁免：
+  // 声明文件本身也可能是手写的（只列 3 个文件的「全集」同样骗过门 ②），豁免它等于把
+  // 「手写分母绕法」原样留在原地。提示无成本（不阻断），宁可多吭一声。
+  // WARN 行与 NOTE 行同样由 printReport 在 `coverage_rate=` 之后统一输出（顺序稳定）；
+  // 区别只在**是否受 quiet 抑制**：WARN 是诊断噪声（quiet 抑制），NOTE 是语义提示（不抑制）。
+  // 理由**压成一行**（git 失败时 stderr 可能带整段 usage，多行 WARN 会打乱机读行的行序）。
+  const oneLine = (e) => String((e && e.message) || e || 'unknown').split(/\r?\n/)[0].trim().slice(0, 160);
+  const warn = (reason) => (opts.quiet ? [] : [`WARN note-unavailable: ${reason}`]);
+  const handwritten = !opts.from && opts.sourceProvided;
+  let historical = false;
+  if (opts.from && opts.toProvided) {
+    try {
+      historical = !shouldIncludeWorkingTree({ from: opts.from, to: opts.to, mergeBase: opts.mergeBase, toProvided: opts.toProvided });
+    } catch (e) {
+      // git 不可用 → 无 NOTE（不得因提示而崩），但必须留下可区分的痕迹。
+      return warn(`cannot decide whether this is a historical comparison (${oneLine(e)})`);
+    }
+  }
+  if (!handwritten && !historical) return [];
+  let n;
+  try { n = gitWorkingTreeFiles().length; } catch (e) {
+    return warn(`cannot count uncommitted files in the working tree (${oneLine(e)})`);
+  }
+  if (!n) return []; // 工作树干净 → 没有「未纳入」的东西
+  if (historical) {
+    return [`NOTE: working tree has ${n} uncommitted file(s) not in this historical comparison`];
+  }
+  // N-4：手写分母时**不断言「未纳入」**——`--changed-universe` 场景下这 N 项可能已全在分母内。
+  // 只陈述可核事实（分母是手写的 + 工作树有 N 项改动）+ 要求结论显式确认。
+  return [`NOTE: --files/--files-from set the denominator by hand; working tree has ${n} uncommitted file(s) — confirm they are all covered (declare this in the review conclusion)`];
+}
+
 export function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   if (opts.help) { console.log(HELP); return 0; }
@@ -591,7 +649,8 @@ export function main(argv = process.argv.slice(2)) {
     die(e.message, 2);
   }
   const result = evaluateCoverage(denominator, ledger, { changedFiles });
-  const pass = printReport(result, { quiet: opts.quiet });
+  const notes = coverageNotes(opts);
+  const pass = printReport(result, { quiet: opts.quiet, notes });
   return pass ? 0 : 1;
 }
 

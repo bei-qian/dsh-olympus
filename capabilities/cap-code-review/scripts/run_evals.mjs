@@ -27,6 +27,12 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { scanText, evaluateReviewMeta } from './detect_review_defects.mjs';
+// 13（N-5）需要**进程内**严格断言 coverageRate：机读行只给 4 位小数，
+// `0.99999` 与 `1` 在 `coverage_rate=` 上渲染成同一个字符串（"1.0000"），
+// 故精度类变异只能在导出值上以 `===` 拦截（不改输出契约，见 coverage.md §3）。
+// 12（M-2）需要**进程内**调用 coverageNotes()：第一个 catch（shouldIncludeWorkingTree 抛错）
+// 从 CLI 不可达——collectDenominator 会先 die 2，CLI 到不了那里。
+import { evaluateCoverage, coverageNotes } from './review_coverage.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -360,10 +366,194 @@ function main() {
         fail(`11 case_empty 应 exit ${d11.expect.case_empty.exit}（空分母是合法输入），实际 ${rEmpty.code}\n${rEmpty.out}`);
       } else if (!rEmpty.out.includes(`total=${d11.expect.case_empty.total}`)) {
         fail(`11 case_empty 分母应为 ${d11.expect.case_empty.total}\n${rEmpty.out}`);
-      } else ok(`11 case_empty: exit=${rEmpty.code} total=${d11.expect.case_empty.total} 空分母仍合法 PASS`);
+      } else if (parseRate(rEmpty.out) !== d11.expect.case_empty.coverage_rate) {
+        // m-3：fixture 声明了 coverage_rate:1 却从未断言（红侧有断言、绿侧只有 total）。
+        // 空分母下 rate 被改成 0 时，exit 与 total 都不变 → 旧断言集全绿放过该变异。
+        fail(`11 case_empty coverage_rate 应为 ${d11.expect.case_empty.coverage_rate}（空分母 = vacuous 100%），实际 ${parseRate(rEmpty.out)}\n${rEmpty.out}`);
+      } else ok(`11 case_empty: exit=${rEmpty.code} total=${d11.expect.case_empty.total} coverage_rate=${parseRate(rEmpty.out)} 空分母仍合法 PASS`);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
       rmSync(ledgerDir, { recursive: true, force: true });
+    }
+  }
+
+  // 12 regression: `NOTE:` 提示行为锁（story-108 复核 N-1 / N-3 / N-4）。
+  //   **必须在自建临时 git 仓里跑**：真实仓本身带着未提交改动，「干净树不含 NOTE」在真实仓上必红。
+  const d12 = byName['12-regression-coverage-note.json'];
+  if (d12) {
+    const tmpDirty = mkdtempSync(join(tmpdir(), 'cov-eval-note-dirty-'));
+    const tmpClean = mkdtempSync(join(tmpdir(), 'cov-eval-note-clean-'));
+    const tmpNoGit = mkdtempSync(join(tmpdir(), 'cov-eval-note-nogit-'));
+    const ledgerDir = mkdtempSync(join(tmpdir(), 'cov-eval-note-ledger-'));
+    try {
+      buildTmpRepo(d12.input.dirty, tmpDirty);
+      buildTmpRepo(d12.input.clean, tmpClean);
+      // 账本放仓外：写在仓内会自己变成未跟踪文件，污染被测的「工作树 N 项」。
+      const ledgerPath = join(ledgerDir, 'ledger.json');
+      writeFileSync(ledgerPath, JSON.stringify({ reviewed: ['src/a.js'] }));
+      const filesArgs = ['--files', 'src/a.js', '--ledger', ledgerPath];
+      const hand = d12.expect.case_handwritten;
+
+      // ① 脏树 + --files → 含 NOTE（手写分母文案 + N = 变更路径数），且 exit 与干净树一致
+      const rDirty = runCoverageCliIn(tmpDirty, filesArgs);
+      const rClean = runCoverageCliIn(tmpClean, filesArgs);
+      if (rDirty.code !== hand.exit) {
+        fail(`12 case_handwritten(dirty) 应 exit ${hand.exit}，实际 ${rDirty.code}\n${rDirty.out}`);
+      } else if (rClean.code !== hand.exit) {
+        fail(`12 case_handwritten(clean) 应 exit ${hand.exit}，实际 ${rClean.code}\n${rClean.out}`);
+      } else if (rDirty.code !== rClean.code) {
+        fail(`12 NOTE 改变了退出码：脏树 exit=${rDirty.code} vs 干净树 exit=${rClean.code}（NOTE 不得参与判定）`);
+      } else if (!rDirty.out.includes('NOTE:')) {
+        fail(`12 case_handwritten 脏树未输出 NOTE:（手写分母提示回归）\n${rDirty.out}`);
+      } else {
+        const missing = hand.note_must_include.filter((s) => !rDirty.out.includes(s));
+        if (missing.length) fail(`12 case_handwritten NOTE 文案缺 [${missing.join(' | ')}]\n${rDirty.out}`);
+        else if (rDirty.out.includes(hand.note_must_not_include)) {
+          // N-4：手写全集其实完整时文案不得断言假事实（--changed-universe 下 N 项可能已全在分母内）。
+          fail(`12 case_handwritten NOTE 断言了假事实「${hand.note_must_not_include}」（分母可能已覆盖全部 N 项）\n${rDirty.out}`);
+        } else ok(`12 case_handwritten(dirty): exit=${rDirty.code} 含 NOTE + N=${hand.working_tree_n}，未断言假事实`);
+      }
+
+      // ② 干净树 + 同样参数 → 不含 NOTE
+      if (rClean.out.includes('NOTE:')) fail(`12 case_handwritten(clean) 干净树不该输出 NOTE\n${rClean.out}`);
+      else ok(`12 case_handwritten(clean): exit=${rClean.code} 无 NOTE（与脏树退出码一致）`);
+
+      // ③ 历史区间对比：脏树 → 含 historical 文案；干净树 → 不含
+      const hist = d12.expect.case_historical;
+      const histArgs = ['--from', 'HEAD~1', '--to', 'HEAD', '--files', 'src/a.js', '--ledger', ledgerPath];
+      const rHistDirty = runCoverageCliIn(tmpDirty, histArgs);
+      const rHistClean = runCoverageCliIn(tmpClean, histArgs);
+      if (rHistDirty.code !== hist.exit) {
+        fail(`12 case_historical(dirty) 应 exit ${hist.exit}，实际 ${rHistDirty.code}\n${rHistDirty.out}`);
+      } else {
+        const missing = hist.note_must_include.filter((s) => !rHistDirty.out.includes(s));
+        if (missing.length) fail(`12 case_historical 脏树 NOTE 文案缺 [${missing.join(' | ')}]\n${rHistDirty.out}`);
+        else ok(`12 case_historical(dirty): exit=${rHistDirty.code} 含 historical NOTE`);
+      }
+      if (rHistClean.out.includes('NOTE:')) fail(`12 case_historical(clean) 干净树不该输出 NOTE\n${rHistClean.out}`);
+      else ok(`12 case_historical(clean): exit=${rHistClean.code} 无 NOTE`);
+
+      // ④ --quiet 不抑制 NOTE（§7.1 明示：机读消费方须知）
+      const rQuiet = runCoverageCliIn(tmpDirty, ['--quiet', ...filesArgs]);
+      if (!rQuiet.out.includes('NOTE:')) fail(`12 --quiet 抑制了 NOTE（§7.1 声明 quiet 不影响 NOTE）\n${rQuiet.out}`);
+      else ok(`12 --quiet: exit=${rQuiet.code} NOTE 未被抑制`);
+
+      // ⑤ 非 git 目录：不崩、无 NOTE、exit 正常，且输出 WARN note-unavailable（N-3：故障与「干净」可区分）
+      const noGit = d12.expect.case_nogit;
+      const ngLedger = join(ledgerDir, 'ledger-nogit.json');
+      writeFileSync(ngLedger, JSON.stringify({ reviewed: ['a.txt'] }));
+      const ngArgs = ['--files', 'a.txt', '--ledger', ngLedger];
+      const rNoGit = runCoverageCliIn(tmpNoGit, ngArgs);
+      if (rNoGit.code !== noGit.exit) {
+        fail(`12 case_nogit 非 git 目录应 exit ${noGit.exit}（不得因提示而崩），实际 ${rNoGit.code}\n${rNoGit.out}`);
+      } else if (rNoGit.out.includes('NOTE:')) {
+        fail(`12 case_nogit 非 git 目录不该输出 NOTE\n${rNoGit.out}`);
+      } else if (!rNoGit.out.includes(noGit.warn_must_include)) {
+        fail(`12 case_nogit 未输出「${noGit.warn_must_include}」（git 故障与「工作树干净」在输出上不可区分）\n${rNoGit.out}`);
+      } else ok(`12 case_nogit: exit=${rNoGit.code} 无 NOTE + 输出 WARN note-unavailable（不崩）`);
+
+      // ⑥ --quiet 抑制 WARN（诊断噪声），仍无 NOTE
+      const rNoGitQuiet = runCoverageCliIn(tmpNoGit, ['--quiet', ...ngArgs]);
+      if (rNoGitQuiet.code !== noGit.exit) {
+        fail(`12 case_nogit(--quiet) 应 exit ${noGit.exit}，实际 ${rNoGitQuiet.code}\n${rNoGitQuiet.out}`);
+      } else if (rNoGitQuiet.out.includes('WARN note-unavailable')) {
+        fail(`12 --quiet 未抑制 WARN note-unavailable（诊断噪声应被 quiet 抑制）\n${rNoGitQuiet.out}`);
+      } else ok(`12 case_nogit(--quiet): exit=${rNoGitQuiet.code} WARN 已抑制`);
+
+      // ⑦ 进程内断言（M-2）：第一个 catch（shouldIncludeWorkingTree 抛错）从 CLI 不可达
+      //    （collectDenominator 会先 die 2），此前只有手工进程内调用证明，改回静默也全绿。
+      //    这里直接注入「会抛错」的 opts（--from 不存在的 ref + --to HEAD → merge-base 抛错），
+      //    断言不抛、返回一行 WARN note-unavailable；quiet 时返回 [] 且仍不抛。
+      const inproc = d12.expect.case_inprocess;
+      const prevCwd = process.cwd();
+      const badOpts = {
+        from: inproc.from, to: 'HEAD', toProvided: true, mergeBase: true, sourceProvided: true,
+      };
+      let notesThrew = null;
+      let notesOut = null;
+      let notesQuiet = null;
+      try {
+        process.chdir(tmpDirty); // 真实 git 仓内跑，保证 merge-base 真的会被调用
+        try { notesOut = coverageNotes(badOpts); } catch (err) { notesThrew = err; }
+        try { notesQuiet = coverageNotes({ ...badOpts, quiet: true }); } catch (err) { notesThrew = err; }
+      } finally {
+        process.chdir(prevCwd);
+      }
+      if (notesThrew) {
+        fail(`12 case_inprocess coverageNotes 抛错（提示层不得让脚本崩）：${notesThrew && notesThrew.message}`);
+      } else if (!Array.isArray(notesOut) || notesOut.length !== 1) {
+        fail(`12 case_inprocess 应返回恰好 1 行 WARN（shouldIncludeWorkingTree 抛错分支），实际 ${JSON.stringify(notesOut)}`);
+      } else if (!notesOut[0].includes(inproc.warn_must_include)) {
+        fail(`12 case_inprocess 未输出「${inproc.warn_must_include}」：${notesOut[0]}`);
+      } else if (!notesOut[0].includes(inproc.warn_must_include_reason)) {
+        fail(`12 case_inprocess WARN 未说明是哪一类判定失败（应含「${inproc.warn_must_include_reason}」）：${notesOut[0]}`);
+      } else if (!Array.isArray(notesQuiet) || notesQuiet.length !== 0) {
+        fail(`12 case_inprocess(--quiet) 应返回 []（诊断噪声被抑制）且不抛，实际 ${JSON.stringify(notesQuiet)}`);
+      } else {
+        ok(`12 case_inprocess: 第一个 catch 不抛且返回 1 行 WARN（quiet 下 []）`);
+      }
+    } finally {
+      for (const d of [tmpDirty, tmpClean, tmpNoGit, ledgerDir]) rmSync(d, { recursive: true, force: true });
+    }
+  }
+
+  // 13 regression: coverage_rate 精度语义（story-108 复核 N-5）。
+  //   机读行只有 toFixed(4)：0.99999 与 1 都渲染成 "1.0000"，容差断言也放过它。
+  //   本票**不改输出契约**（机读行格式是稳定性约定，仓内无解析方；变粗会破 07/09/10 容差），
+  //   改在**导出值**上以 === 严格断言 + 锁人类可读行。
+  const d13 = byName['13-regression-coverage-rate-precision.json'];
+  if (d13) {
+    const tmpRate = mkdtempSync(join(tmpdir(), 'cov-eval-rate-'));
+    const rateLedgerDir = mkdtempSync(join(tmpdir(), 'cov-eval-rate-ledger-'));
+    try {
+      const e = d13.expect.case_empty;
+      const rEmpty = evaluateCoverage(d13.input.denominator_empty, d13.input.ledger_empty, {});
+      if (rEmpty.coverageRate !== e.coverage_rate) {
+        fail(`13 case_empty coverageRate 必须严格 === ${e.coverage_rate}（空分母 vacuous 100%），实际 ${rEmpty.coverageRate}`
+          + '（近似 1 的取值如 0.99999 在 toFixed(4) 下渲染成 1.0000，输出层不可分辨）');
+      } else if (rEmpty.total !== e.total || rEmpty.reviewedCount !== e.reviewed) {
+        fail(`13 case_empty 应为 total=${e.total} reviewed=${e.reviewed}，实际 total=${rEmpty.total} reviewed=${rEmpty.reviewedCount}`);
+      } else ok(`13 case_empty: coverageRate === ${e.coverage_rate} 严格成立（total=${e.total} reviewed=${e.reviewed}）`);
+
+      const ratio = d13.input.ratio;
+      const rRatio = evaluateCoverage(d13.input.denominator_3, d13.input.ledger_2, {});
+      const expectRatio = ratio.numerator / ratio.denominator;
+      if (rRatio.coverageRate !== expectRatio) {
+        fail(`13 case_ratio coverageRate 必须严格 === ${expectRatio}（${ratio.numerator}/${ratio.denominator}），实际 ${rRatio.coverageRate}`);
+      } else if (rRatio.total !== d13.expect.case_ratio.total || rRatio.reviewedCount !== d13.expect.case_ratio.reviewed) {
+        fail(`13 case_ratio 应为 total=${d13.expect.case_ratio.total} reviewed=${d13.expect.case_ratio.reviewed}，实际 total=${rRatio.total} reviewed=${rRatio.reviewedCount}`);
+      } else ok(`13 case_ratio: coverageRate === ${expectRatio} 严格成立`);
+
+      // 人类可读行（不受 4 位小数限制）在空分母下必须可手工验算
+      buildTmpRepo(d13.input.clean_repo, tmpRate);
+      const emptyLedger = join(rateLedgerDir, 'ledger-empty.json');
+      writeFileSync(emptyLedger, JSON.stringify({}));
+      const rHuman = runCoverageCliIn(tmpRate, ['--files', '--ledger', emptyLedger]);
+      if (rHuman.code !== e.exit) fail(`13 case_empty CLI 应 exit ${e.exit}，实际 ${rHuman.code}\n${rHuman.out}`);
+      else if (!rHuman.out.includes(e.human_line)) fail(`13 人类可读行缺「${e.human_line}」\n${rHuman.out}`);
+      else ok(`13 case_empty CLI: exit=${rHuman.code} 人类可读行含「${e.human_line}」`);
+
+      // N-2：导出值 ↔ 打印值**绑定**断言。今天 printReport 解构同一个 result，无第二计算路径
+      // （已核，不是自欺）；但若将来给 printReport 加局部重算 / 偏移，精度断言与人类可读行都不动，
+      // eval-13 察觉不到。这里用**非平凡分母**（2/3 → 0.6667）做对照：CLI 打印的
+      // `coverage_rate=` 必须**逐字符等于** evaluateCoverage(...).coverageRate.toFixed(4)。
+      const bind = d13.expect.case_binding;
+      const bindLedger = join(rateLedgerDir, 'ledger-binding.json');
+      writeFileSync(bindLedger, JSON.stringify(d13.input.ledger_2));
+      const rBind = runCoverageCliIn(tmpRate, ['--files', ...d13.input.denominator_3, '--ledger', bindLedger]);
+      const printedRate = (rBind.out.match(/coverage_rate=([0-9.]+)/) || [])[1];
+      const exportedRate = rRatio.coverageRate.toFixed(bind.digits);
+      if (printedRate === undefined) {
+        fail(`13 case_binding CLI 未打印 coverage_rate=\n${rBind.out}`);
+      } else if (printedRate !== exportedRate) {
+        fail(`13 case_binding 打印值 ${printedRate} ≠ 导出值 evaluateCoverage().coverageRate.toFixed(4)=${exportedRate}`
+          + '（printReport 单独重算/偏移，导出值未同步——导出值↔打印值绑定断裂）');
+      } else if (rBind.code !== bind.exit) {
+        fail(`13 case_binding 应 exit ${bind.exit}（c.txt 未记账），实际 ${rBind.code}\n${rBind.out}`);
+      } else ok(`13 case_binding: CLI 打印 coverage_rate=${printedRate} === 导出值 toFixed(4)（绑定成立）`);
+    } finally {
+      rmSync(tmpRate, { recursive: true, force: true });
+      rmSync(rateLedgerDir, { recursive: true, force: true });
     }
   }
 

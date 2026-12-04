@@ -109,6 +109,7 @@ coverage_rate = reviewed 数 / 冻结分母文件数
 - **被移出分母的文件不进分母、也不进分子**：它靠 `denominator_exclusions` 的**理由 + 出处**单独成立。所以 `coverage_rate` 只描述「分母内的完成度」，**不能单独用来宣称「全都看过了」**——必须连同 §4 的审计结论一起读（分母内 100% + 有 N 项带依据移出分母，才是完整的账）。
 - 空分母 → `rate = 1.0`。
 - 脚本同时打印人类可读 `coverage_rate=0.6667 (66.67%) = reviewed 2/3`，以及稳定机读行 `coverage_rate=<ratio>` 便于 CI 解析。
+- **机读行精度边界（4 位小数）**：`coverage_rate=` 按 `toFixed(4)` 渲染，故 `0.99999` 与 `1` **在输出层不可分辨**（都是 `1.0000`），容差比较（`|rate-1| > 0.001`）同样放过它。这是**输出契约的固有精度上限**，本能力**不为此改格式**（机读行格式是稳定性约定，仓内无解析方；**变粗**会破 07/09/10 的 `> 0.001` 容差断言，故不改）。取而代之：`evaluateCoverage()` 返回的 `coverageRate` **精确值**必须严格满足定义——空分母**严格等于** `1`、非平凡分母**严格等于** `reviewed/total`——由 `run_evals.mjs` 的 eval 13 以 `===` 锁定；人类可读行 `= reviewed 0/0` 同时可手工验算。要区分更细的差异，请用人类可读行的分子/分母，不要读 4 位小数。
 
 ---
 
@@ -224,9 +225,37 @@ node scripts/review_coverage.mjs --help   # 完整口径与 schema
 | 只给 `--files`（无变更全集） | 不做门 ②；结论须声明「分母未经审计」 | 不阻断，但不得宣称全变更集全覆盖 |
 | 账本引用分母外文件 | 有变更全集（含**空集**）→ `[EXTRANEOUS]`；只 `--files` → WARN 并忽略 | 前者 exit 1，后者不单独致败 |
 | 移出声明既不在变更全集也不在分母 | WARN `stray-declaration` | 不单独致败（提示核对） |
+| 历史区间对比（`--from X --to Y`，右端非当前状态）且工作树有 N 项改动 | 输出 `NOTE: working tree has N uncommitted file(s) not in this historical comparison` | **不改判定**；结论须声明工作树未纳入 |
+| 只用手写分母（`--files` / `--files-from`，无 `--from`）且工作树有 N 项改动 | 输出 `NOTE: --files/--files-from set the denominator by hand; working tree has N uncommitted file(s) — confirm they are all covered …` | **不改判定**；结论须声明分母未经审计 |
+| 工作树干净 / 非 git 目录 / git 不可用 | 不输出 `NOTE:` | 提示缺席，判定照旧 |
+| git 故障导致 NOTE 无法判定 | 输出 `WARN note-unavailable: <reason>`（单行） | **不改判定**；故障与「工作树干净」在输出上可区分 |
 | 同一文件多处记账（reviewed/excluded/skipped） | 取高者（reviewed > excluded > skipped）+ WARN | 按高者计 |
 | 账本 JSON 非法 / 读不到 | 用法错误 | exit 2 |
 | `--from` ref 非法 / git 失败 | 用法错误 | exit 2 |
+
+### 7.1 `NOTE:` 提示行口径（**只提示，不阻断**）
+
+分母可能小于「读者以为的全集」时，脚本在 `coverage_rate=` 行之后、`RESULT:` 行之前输出一行 `NOTE:`。两种触发：
+
+1. **历史区间对比**：`--from X --to Y` 且右端不是当前状态（如 `--from HEAD~1 --to HEAD`）。此时**不并入**工作树是**设计正确**的（历史归因不该被此刻的工作区污染），但读者容易误以为「这一段历史 + 工作区」都已覆盖。
+2. **手写分母**：只用 `--files` / `--files-from`、没给 `--from`。这就是「**手写分母绕法**」——有未提交改动时只列 3 个文件就能 `PASS` 且原本零提示。
+
+**为什么是提示而不是硬门**：硬阻断（非 0 未提交改动即 FAIL）实测**新增 8 红**，且在**非 git 目录下直接崩**——已否决（story-108 / O-2 选 B）。故本机制只补「不沉默」，不新增门、不改 `PASS/FAIL` 判定；`NOTE:` 的缺席与存在都不影响退出码。
+
+**义务不因此减轻**：`NOTE:` 只解决「脚本不吭声」，不解决「结论是否诚实」。命中提示时，评审结论**仍必须**自行声明「分母为手写列表 / 本次未纳入工作树 N 项」，并**不得**据此宣称「全变更集全覆盖」（同 §4 门 ② 的声明义务）。反过来说，`NOTE:` 缺席也不等于分母完整——工作树干净只是必要条件之一。
+
+**N 的口径（易误读）**：N = **变更路径数** = `gitWorkingTreeFiles().length`，即 `git diff --name-status --no-renames HEAD` 的 tracked 路径 **加上** `git ls-files --others --exclude-standard` 的未跟踪路径。它与**覆盖率分母**同一口径（未纳入的是**文件**，不是状态行），因此：
+
+- **含未跟踪文件**（`git status` 里 `??` 的那些也算）；
+- **rename 计为两个路径**（`--no-renames` 把 `R old -> new` 拆成 delete + add）；
+- 尊重 `.gitignore`（被忽略的构建产物不算变更）；
+- **≠ `git status --porcelain` 的行数**——后者按「一条状态」计数，一个未跟踪目录只占 1 行，一个 rename 只占 1 行。实测：1 个未跟踪目录（3 个文件）→ porcelain 1 行 / N=3；1 rename + 1 modify → porcelain 2 行 / N=3。
+
+**文案不断言假事实**：手写分母的 `NOTE:` 只说两件**可核**的事——「分母是手写的」+「工作树有 N 项改动」，然后要求结论确认是否已全部覆盖。它**不**说这 N 项「未纳入」，因为 `--changed-universe` 场景下这 N 项**可能已全部在分母内**（手写全集其实完整时属于误报）。要判断到底纳没纳入，看分母清单与 `total=`，不要只看 NOTE。
+
+**`--quiet` 与 NOTE 的关系**：`--quiet` 只抑制人类可读的报告正文与 `WARN note-unavailable` 诊断行，**不抑制 `NOTE:`**——NOTE 是语义提示（分母口径），机读消费方必须知道它的存在，否则会把「没看到 NOTE」误当「分母完整」。因此 `--quiet` 下的输出仍是「机读行 + NOTE + RESULT」，解析方按行首前缀区分（`reviewed=` / `coverage_rate=` / `NOTE:` / `WARN ` / `RESULT:`）。
+
+**故障可见性**：`NOTE` 无法判定时（git 不可用、非 git 目录、`git diff`/`ls-files` 失败）脚本**不再静默**：`!quiet` 时输出一行 `WARN note-unavailable: <reason>`（reason 压成单行、截断到 160 字符），然后照常给出判定与退出码。这样「git 故障」与「工作树干净」在输出上**可区分**——前者有 WARN、后者两者皆无。**WARN 同样不改判定、不改 exit**。
 
 ---
 

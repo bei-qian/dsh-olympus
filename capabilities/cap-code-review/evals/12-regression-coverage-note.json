@@ -1,0 +1,47 @@
+{
+  "fixture": "coverage-note-lock",
+  "category": "regression",
+  "description": "锁住 O-1/O-2 的 `NOTE:` 提示行为（story-108 复核 N-1）+ 故障可见性（N-3）+ 文案不假事实（N-4）。此前 11 个 fixture 与 run_evals 完全不涉及 NOTE，行为零自动化锁，下次重构（把 notes 挪进判定 / 改 handwritten 判据 / 回退 catch）会静默回归。本用例在**临时 git 仓**内自建脏树与干净树，**不依赖真实仓的工作树状态**（真实仓本身有未提交改动，「干净树不含 NOTE」跑在真实仓上必红）：① 脏树 + `--files` → 含 NOTE（手写分母文案，n=2 变更路径数），且 exit 与干净树一致（都是 0，NOTE 不得把 0 变 1）；② 干净树 + 同样参数 → 不含 NOTE；③ 脏树 + `--from HEAD~1 --to HEAD`（历史区间）→ 含 historical 文案，干净树 → 不含；④ `--quiet` 不抑制 NOTE（§7.1）；⑤ 非 git 目录 → 不崩、无 NOTE、exit 正常，且输出 `WARN note-unavailable`（故障与「工作树干净」在输出上可区分，N-3）；⑥ `--quiet` 抑制该 WARN；⑦ 手写分母文案**不得**断言 `not included`（N-4：`--changed-universe` 下 N 项可能已全在分母内）。",
+  "input": {
+    "dirty": {
+      "repo": "tmp-git-note-dirty",
+      "commits": [
+        { "files": { "src/a.js": "// a v1\n", "src/b.js": "// b v1\n" } },
+        { "files": { "src/a.js": "// a v2\n" } }
+      ],
+      "working_tree": { "src/b.js": "// b v2 (uncommitted)\n" },
+      "untracked": ["src/c.js"]
+    },
+    "clean": {
+      "repo": "tmp-git-note-clean",
+      "commits": [
+        { "files": { "src/a.js": "// a v1\n", "src/b.js": "// b v1\n" } },
+        { "files": { "src/a.js": "// a v2\n" } }
+      ],
+      "working_tree": {},
+      "untracked": []
+    }
+  },
+  "expect": {
+    "activate": true,
+    "case_handwritten": {
+      "exit": 0,
+      "working_tree_n": 2,
+      "note_must_include": ["set the denominator by hand", "working tree has 2 uncommitted file(s)"],
+      "note_must_not_include": "not included"
+    },
+    "case_historical": {
+      "exit": 0,
+      "note_must_include": ["not in this historical comparison", "working tree has 2 uncommitted file(s)"]
+    },
+    "case_nogit": {
+      "exit": 0,
+      "warn_must_include": "WARN note-unavailable"
+    },
+    "case_inprocess": {
+      "from": "no-such-ref-for-eval-12",
+      "warn_must_include": "WARN note-unavailable",
+      "warn_must_include_reason": "cannot decide whether this is a historical comparison"
+    }
+  }
+}
