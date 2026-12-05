@@ -7,6 +7,8 @@
 | 来源 | 上游路径 | 许可 | 借鉴的**思想**（非逐字） | 采用方式 |
 |---|---|---|---|---|
 | grilling（productivity skill） | `skills/skills/productivity/grilling/SKILL.md` | MIT | 「设计树 / 逐轮 frontier / 事实归 agent、决策归用户 / frontier 空即停」的访谈骨架 | adapt（访谈原理，全部自有中文措辞重写） |
+| `BMAD-METHOD` @ `c978bf85`（v7.2.0，提交 `8065f252`） | 上游 EARS / 句式标准正文 | **MIT** | **触发形态归不进 = 还没想清楚**（A10 指针）：需求落不进任何触发形态时不往下拆，回 `bmad-prd` 补判。本模块只留一行指针，句式判据正文归 `bmad-prd` | pointer（仅指针，**零逐字**；采纳 2026-12-04） |
+| `BMAD-METHOD` @ `c978bf85`（v7.2.0，提交 `4439c81b`） | 上游 `facilitate` / 模板侧「协作式教练姿态」 | **MIT** | **门控答「问不问」，赌注答「问多狠」**（A15 指针）：本模块的门控只管该不该问，推回力度归 `bmad-research`。本模块只留一行指针，赌注判据正文归 `bmad-research` | pointer（仅指针，**零逐字**；采纳 2026-12-04） |
 
 > 说明：上游 `grilling/SKILL.md` 仅用于**阅读与思想提炼**。本模块的 `SKILL.md`、`references/grilling-procedure.md`、`scripts/run_evals.mjs`、`evals/*` 均为**本项目自写**，未复制上游正文、代码或格式模板，不含任何逐字片段。本模块在上游骨架之上**新增**了「必须问 vs 可假设」门控与负路径（简单明确任务不过度提问），这是上游没有、本队自补的判据。
 

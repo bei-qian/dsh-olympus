@@ -19,6 +19,9 @@ description: Olympus Squad 票据流程（Themis）。把 initiative/PRD 切成 
    - `bmad-output/epics/epic-<nnn>.md`
    - `bmad-output/stories/story-<nnn>.md`
 5. **更新 `bmad-output/index.md`**：新增/修改对应行，状态从 `todo` 起。
+- 写需求 / AC 的编号时：编号与 2–5 词短标签**逐字沿用** PRD 原编号，见 `bmad-prd/SKILL.md`〈编号即引用契约〉。
+- 切 epic 时：回指它补的是哪个**持久能力**，见 `bmad-prd/SKILL.md`〈持久能力 ↔ 交付切片（能力矩阵）〉。
+- 写需求 / 约束条文时：受控语言（一词一义、点名主体）见 `playbooks/authoring-for-agents/SKILL.md`。
 
 ## 纵切片规则（tracer-bullet）
 

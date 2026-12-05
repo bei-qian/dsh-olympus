@@ -625,6 +625,71 @@ function main() {
     }
   }
 
+  // 17. upstream v7.2.0 absorbed ideas (A10–A15 · story-113): the six prose ideas landed by
+  //     story-110/111/112 are human-read evidence only. Nothing in CI would notice if a later
+  //     edit deleted that prose, so this gate would stay green over a hollow playbook — the same
+  //     F1 failure mode story-027 fixed for the eval corpus (a check that is not load-bearing).
+  //     Zero-dependency: read the four target docs and assert each idea's key judgement tokens are
+  //     still literally present. A missing token names the idea + the file + the token, so the
+  //     failure is actionable without diffing the docs.
+  //
+  //     Strength limit — accepted, not a pending defect (review-epic-037.md major, disposition:
+  //     accept the ceiling + register it explicitly here). What this assertion proves is that the
+  //     wording is still there, NOT that the wording is still correct or complete. If someone keeps
+  //     the keywords but hollows out the explanatory prose around them, this gate stays green. That
+  //     is the inherent ceiling of a grep-style assertion and it cannot be removed by adding more
+  //     tokens — more tokens only widen the keyword net, they still cannot judge whether the prose
+  //     between them still carries the idea. So treat this block as a regression guardrail (it
+  //     catches silent deletion) and keep judging the quality of the substance through independent
+  //     review; do not read a green line here as "the idea is still fully stated".
+  const requireTokens = (idea, relPath, tokens) => {
+    const abs = join(ROOT, relPath)
+    if (!exists(abs)) {
+      check(false, `story-113 ${idea}: missing ${relPath} — cannot assert ${pyList(tokens)}. `
+        + 'Restore the file (or re-scope this assertion), then re-run: node scripts/verify.mjs')
+      return
+    }
+    const text = read(abs)
+    const missing = tokens.filter((t) => !text.includes(t))
+    check(missing.length === 0,
+      `story-113 ${idea}: ${relPath} no longer states ${pyList(missing)} — that wording is the only `
+      + 'carrier of this idea, so deleting it silently hollows the playbook while every other gate '
+      + 'stays green. Fix: restore the wording (if the idea legitimately moved, move this assertion '
+      + 'with it), then re-run: node scripts/verify.mjs')
+  }
+
+  // A10 需求句式：先判触发形态（判形态在前、选句式在后）
+  requireTokens('A10 触发形态', 'playbooks/bmad-prd/SKILL.md',
+    ['触发形态', '非期望条件', '判不出形态'])
+  // A11 受控语言：技术条文 vs 叙事文档（写作规范单一真源）
+  requireTokens('A11 受控语言', 'playbooks/authoring-for-agents/SKILL.md',
+    ['一词一义', '点名谁在做', '一句一个要求', '可核对的边界', '叙事文档豁免', '自然人声'])
+  // A11 AC 层指针（Q2：受控语言只进写作规范；AC 粒度另有判据，两者对象不同）
+  requireTokens('A11 AC 层指针', 'playbooks/authoring-for-agents/SKILL.md',
+    ['ac-granularity', '不互相替代'])
+  // A12 编号即引用契约（稳定编号 + 短标签，跨文档逐字沿用）
+  requireTokens('A12 编号契约', 'playbooks/bmad-prd/SKILL.md',
+    ['逐字沿用', '2–5 词短标签', '短标签', '废弃的号不复用'])
+  // A13 持久能力 ↔ 交付切片（能力矩阵：是功能不是能力）
+  requireTokens('A13 能力矩阵', 'playbooks/bmad-prd/SKILL.md',
+    ['持久能力', '交付切片', '能力矩阵', '功能不是能力'])
+  // A14 检查器分级（可判定项判红、启发式退出码保持 0、严格模式才升级）
+  requireTokens('A14 检查器分级', 'playbooks/authoring-for-agents/SKILL.md',
+    ['可判定的判红阻断', '退出码保持 0', '严格模式'])
+  // A15 推回力度按赌注缩放（先判赌注，再决定问多狠）
+  requireTokens('A15 赌注缩放', 'playbooks/bmad-research/SKILL.md',
+    ['低赌注', '高赌注', '先判赌注'])
+  // 指针组：单一真源 + 指针、不复制规则（访谈门控 ↔ 赌注缩放；架构 ↔ 受控语言）
+  requireTokens('指针·cap-requirements-grilling', 'capabilities/cap-requirements-grilling/SKILL.md',
+    ['问不问', '问多狠'])
+  requireTokens('指针·bmad-architecture', 'playbooks/bmad-architecture/SKILL.md',
+    ['authoring-for-agents'])
+  // 归属组：上游 v7.2.0 pin 必须留在 ATTRIBUTION.md，否则「已复核至」的结论失去出处
+  requireTokens('归属·ATTRIBUTION', 'ATTRIBUTION.md', ['c978bf85'])
+  console.log('  CHECK ABSORBED IDEAS: OK (A10–A15 judgement tokens + 2 pointers + attribution pin '
+    + 'still present in bmad-prd / authoring-for-agents / bmad-research / bmad-architecture / '
+    + 'cap-requirements-grilling / ATTRIBUTION)')
+
   if (errors.length) {
     console.log('VERIFY FAILED:')
     for (const e of errors) console.log('  -', e)
