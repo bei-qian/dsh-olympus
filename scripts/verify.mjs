@@ -395,7 +395,7 @@ function main() {
   }
   check(exists(join(ROOT, 'icon.svg')), 'missing icon.svg')
   const pkg = JSON.parse(read(join(ROOT, 'package.json')))
-  check(pkg.version === '0.2.5', `unexpected version ${pkg.version} (expected 0.2.5)`)
+  check(pkg.version === '0.2.6', `unexpected version ${pkg.version} (expected 0.2.6)`)
   check(Boolean(pkg && pkg.dsh && pkg.dsh.bundle && pkg.dsh.bundle.patch),
     'package.json missing dsh.bundle.patch')
 
