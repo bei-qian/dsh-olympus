@@ -4,8 +4,8 @@
 
 ## 1. 先读（本步内读完，不要提前读后面的 step）
 
-- `bmad-output/initiative.md`、`bmad-output/prd.md`（若存在）
-- `bmad-output/index.md`
+- 薄 `bmad-output/initiative.md`、`bmad-output/prd.md`（若存在；epic 级则读 `bmad-output/epics/epic-<slug>/` 内对应文档）
+- 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（legacy 扁平 `index.md` 老票行仍可读）
 - 参照库索引：`playbooks/bmad-ux/reference/README.md`
 
 ## 2. 对齐用户与关键场景
@@ -47,4 +47,4 @@
 
 ## 5. 交给下一步
 
-本步结论（场景清单 + 要读的参照篇目 + 边界判定）带进 `step-02-write-design-md.md`；若本次只补行为侧，直接进 `step-03-write-experience-md.md`（本步产出的两份设计文件是 `bmad-output/design.md` 与 `bmad-output/experience.md`）。
+本步结论（场景清单 + 要读的参照篇目 + 边界判定）带进 `step-02-write-design-md.md`；若本次只补行为侧，直接进 `step-03-write-experience-md.md`（本步产出的两份设计文件是 `bmad-output/design.md` / `bmad-output/experience.md`，epic 级则落 `bmad-output/epics/epic-<slug>/` 按需）。

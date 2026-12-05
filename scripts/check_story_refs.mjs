@@ -221,6 +221,24 @@ function headProbe(head) {
 function runCheck({ root, content = false }) {
   const scanRoot = root ? (existsSync(join(root, 'bmad-output')) ? join(root, 'bmad-output') : root) : defaultRoot();
   const bases = [WORKSPACE_ROOT, REPO_ROOT, resolve(scanRoot, '..'), scanRoot];
+  // 方案 B：epics/epic-<slug>/stories/ 也作为相对解析基（容器内 story 常以 stories/story-x.md 引用）。
+  // 旧 tasks/ 层已随方案 B 去掉（task 层并入 story「实现/验证」节），不再单列候选；
+  // 存量 tasks/ 仍能经通用 scanRoot 相对解析命中（legacy 只读保留）。
+  try {
+    const epicsDir = join(scanRoot, 'epics');
+    if (existsSync(epicsDir)) {
+      for (const e of readdirSync(epicsDir, { withFileTypes: true })) {
+        if (e.isDirectory()) bases.push(join(epicsDir, e.name));
+      }
+    }
+  } catch (e) {
+    // 只吞「epics 目录不存在」这一预期情形（existsSync 通过后被并发删除的 ENOENT 竞态）；
+    // 其它真实错误（EACCES / EIO / ENOTDIR …）不得静默：打到 stderr 形成 WARN，避免掩盖故障
+    // 导致容器路径解析基悄悄缺项、引用校验假绿。
+    if (e.code !== 'ENOENT') {
+      console.error(`WARN check_story_refs: 读取 ${join(scanRoot, 'epics')} 失败（${e.code || e.message}），容器路径解析基可能不全`);
+    }
+  }
   const violations = [];
   let checked = 0;
   let files = 0;
@@ -423,6 +441,23 @@ function selfTest() {
     assertCase('用例5 --content + 裸行号继承路径 → 标识串不符检出且 exit 1',
       contentRun.status === 1 && /CONTENT_MISMATCH · .*ok\.md:3 → scripts\/target\.mjs:2-3（期望 2-3 行段 含 R9）/.test(contentRun.stdout),
       `status=${contentRun.status} out=${contentRun.stdout.trim().split('\n').slice(0, 2).join(' | ')}`);
+
+    // 用例6（story-123 方案 B）：容器内 story（epics/epic-<slug>/stories/）被引用时正确解析；
+    // 越界→OUT_OF_RANGE（证明目标已解析）、缺失→MISSING，均仅 WARN 不硬错（exit 0）。
+    mkdirSync(join(tmp, 'bmad-output', 'epics', 'epic-1', 'stories'), { recursive: true });
+    writeFileSync(join(tmp, 'bmad-output', 'epics', 'epic-1', 'stories', 'epic-story.md'), [
+      '# 容器 story',
+      '',
+      '越界引用：`scripts/target.mjs:99`',
+      '缺失引用：`scripts/__absent_container__.mjs:1`',
+      '',
+    ].join('\n'));
+    const contRun = run(['--root', tmp]);
+    assertCase('用例6 容器内 story 引用正确解析（越界→OUT_OF_RANGE、缺失→MISSING，WARN exit 0）',
+      contRun.status === 0 &&
+      /OUT_OF_RANGE · .*epic-story\.md:3 → scripts\/target\.mjs:99/.test(contRun.stdout) &&
+      /MISSING · .*epic-story\.md:4 → scripts\/__absent_container__\.mjs:1/.test(contRun.stdout),
+      `status=${contRun.status} out=${contRun.stdout.trim().split('\n').slice(0, 3).join(' | ')}`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

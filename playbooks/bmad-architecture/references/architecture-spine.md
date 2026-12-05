@@ -4,7 +4,7 @@
 
 ## 1. 先读
 
-- `bmad-output/initiative.md`、`bmad-output/prd.md`、`bmad-output/design.md`
+- 薄 `bmad-output/initiative.md`、`bmad-output/prd.md`、`bmad-output/design.md`（initiative 级；epic 级读 `bmad-output/epics/epic-<slug>/` 内对应文档）
 - 现有代码 / 文档（先复用既有模式，不无谓造新机器）
 - 深模块词汇 / deletion test 见 `reference/deep-modules.md`（判断模块深度 / seam 时按需深读，此处不复述）
 - 工程结构 / 应用分层 / 设计规约 checklist 见 `java-guidance`；`http-json-api` / `git` 工程约定见 `f2e-spec`（架构分层 / API 契约 / 工程结构决策时按需查；单一真源在两库，此处不复制规则）。
@@ -14,7 +14,7 @@
 1. 列出关键决策点（技术选型、边界、接口、数据流）。
 2. 每个决策给背景 / 选项 / 选择 / 后果（ADR 形式，可多条）。
 3. 覆盖边界情况、失败模式、测试与验收的架构含义。
-4. 落盘 `bmad-output/architecture.md`。
+4. initiative 级落盘 `bmad-output/architecture.md`；epic 级落对应 epic 目录 `bmad-output/epics/epic-<slug>/architecture.md`（按需）。
 
 ## 3. 安全与非功能风险分析（认证 / 授权 / 密钥 / 敏感数据）
 

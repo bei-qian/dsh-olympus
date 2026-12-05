@@ -12,10 +12,10 @@
 ## 术语（GLOSSARY）纪律（指针）
 
 - 访谈 / 调研遇到模糊或过载术语时用一句话消歧：**一个术语只允许一个含义，先澄清再记录**，别把歧义带进 brief / PRD。
-- 定案的术语条目落到 `bmad-output/` 的**产物 / 指针**（如 `bmad-output/research/glossary.md`）；**术语表非票据真相**（票据状态只在 `index.md` / `initiative.md`，术语表不载实现细节、不进 `index.md` 票行）。
+- 定案的术语条目落到 `bmad-output/` 的**产物 / 指针**（如 `bmad-output/research/glossary.md`）；**术语表非票据真相**（票据状态只在**本 epic 小索引 / 顶层薄 `index.md`（活跃聚合）**，术语表不载实现细节、不进票行）。
 - glossary 纪律正文与 ADR 三条触发的**单一真源见 `bmad-architecture/SKILL.md`〈术语与 ADR 纪律〉**，此处不复述。
 
 ## 收尾
 
-- 若调研引出新工作，提示 Lead 让 Themis 建票据（不要自建 `index.md` 行）。
+- 若调研引出新工作，提示 Lead 让 Themis 建票据（不要自建小索引行）。
 - 交付后按 `bmad-squad-protocol` 阶段门跑校验器（你按固定位置写对即可，并对照本技能 SKILL.md 的完成判据自检）。

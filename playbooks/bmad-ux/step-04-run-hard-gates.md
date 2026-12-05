@@ -1,6 +1,6 @@
 # step-04 · 跑硬 gate 并收尾
 
-**本步产出**：`bmad-output/design.md` 与 `bmad-output/experience.md`（硬 gate 全绿后的终稿）。
+**本步产出**：`bmad-output/design.md` 与 `bmad-output/experience.md`（initiative 级；epic 级落 `bmad-output/epics/epic-<slug>/` 按需）（硬 gate 全绿后的终稿）。
 
 ## 1. 三组硬 gate 逐条过
 
@@ -25,7 +25,7 @@
 
 ## 3. 收尾
 
-- 产出固定写 `bmad-output/design.md` 与 `bmad-output/experience.md`（见 `bmad-squad-protocol`）。
+- 产出固定写 initiative 级 `bmad-output/design.md` 与 `bmad-output/experience.md`，epic 级落对应 epic 目录 `bmad-output/epics/epic-<slug>/`（按需）（见 `bmad-squad-protocol`）。
 - 按 `bmad-squad-protocol` 阶段门跑校验器（退出码 0 才过）：`node scripts/squad_validate.mjs`。
 - 在两份文件末尾写一行读取路径证据：`读取路径: workflow.md → step-01,step-02,step-03,step-04`（按实际读到的 step 写；只跑了部分 step 就照实写）。
 - 报告 Lead：产出了什么、硬 gate 结果、哪些项豁免及理由、剩余风险。

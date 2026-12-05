@@ -18,7 +18,7 @@
 
 **产出**：已吸收的能力正文 + pin/归属登记 + 全绿门禁票据 + 发版 tag。
 
-`bmad-output/index.md` 中本次吸收的票据行与状态已回填。
+本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` 中本次吸收的票据行与状态已回填；新 initiative / epic 走容器小索引，legacy 老票仍写 legacy 行（并存口径，绝不双写）。
 
 ## 收尾
 
@@ -33,7 +33,7 @@
 
 ## 完成判据
 
-- [ ] 吸收票据已在 `bmad-output/index.md` 落行，`file` 指向真实存在的文件。
+- [ ] 吸收票据已在本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` 落行，`file` 指向真实存在的文件。
 - [ ] `node scripts/verify.mjs` exit 0。
 - [ ] `scripts/run_evals.mjs` exit 0；`node scripts/squad_validate.mjs ../bmad-output` OK。
 - [ ] 评审者 ≠ 实现者，评审结论已记录。

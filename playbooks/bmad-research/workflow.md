@@ -19,8 +19,8 @@
 
 ## 共用前置（两条路由都要读）
 
-- `bmad-output/initiative.md`（目标与范围）
-- `bmad-output/index.md`（已有票据，避免重复）
+- 薄 `bmad-output/initiative.md`（目标与范围 + 活跃 epic 指针）
+- 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（已有票据，避免重复；legacy 扁平 `index.md` 老票行仍可读）
 - 写作纪律见 `references/research-discipline.md`（推回力度按赌注缩放、术语消歧、超大举措 scoping）。
 
 ## 产出清单

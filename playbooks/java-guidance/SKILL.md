@@ -41,7 +41,7 @@ description: Java 后端编码规范参照（《Java 开发手册》黄山版零
 - 交付前至少过一遍本次改动涉及的维度；跨维度高频项（命名/格式、异常日志、安全、MySQL、工程结构）一次过完再报完成。
 
 ## 本技能产出写到哪
-- 本技能不产出文档，它是参照：结论写进被改票的「验证」段（`bmad-output/stories/` 或 `bmad-output/tasks/`），并注明引用了哪几篇 `references/`。
+- 本技能不产出文档，它是参照：结论写进被改票的「验证」段（本 epic 目录 `bmad-output/epics/epic-<slug>/stories/story-<slug>.md`，或 legacy `bmad-output/stories/`），并注明引用了哪几篇 `references/`。
 ## 完成判据
 - [ ] 本次改动涉及的每个维度都读过对应 `references/<topic>.md` 正文，不是只看速览表。
 - [ ] 各篇末尾的「强制项 checklist（本维度）」已逐条勾选，未过项写明理由。

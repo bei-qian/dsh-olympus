@@ -4,7 +4,7 @@
 
 ## 先读
 
-- `bmad-output/initiative.md`（目标与范围）、`bmad-output/index.md`（已有票据，避免重复）。
+- 薄 `bmad-output/initiative.md`（目标与范围）、本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（已有票据，避免重复；legacy 扁平 `index.md` 仍可读）。
 - `references/research-discipline.md`：推回力度按赌注缩放、术语消歧纪律。
 - `references/brief-template.md`：Brief 模板（原内联，直接照此结构写）。
 - 举措「超过一个会话装不下」时，另读 `references/large-initiative-scoping.md`。
@@ -21,8 +21,8 @@
 
 ## 边界
 
-- 不写 PRD 正文、不切票据、不改 `index.md` → 分别归 `bmad-prd` / `bmad-tickets`。
-- 不把决策记录当第二真相源：票据状态只在 `index.md`。
+- 不写 PRD 正文、不切票据、不改本 epic 小索引 → 分别归 `bmad-prd` / `bmad-tickets`。
+- 不把决策记录当第二真相源：票据状态只在本 epic 小索引。
 
 ## 完成判据
 
@@ -30,4 +30,4 @@
 - [ ] 每条证据带来源链接，事实与假设分开。
 - [ ] 不确定点已显式列出，没有含糊带过。
 - [ ] 交付物含一行 `读取路径: workflow.md → step-01 (+ references/…)`。
-- [ ] 若调研引出新工作，已提示 Lead 让 Themis 建票据（不自建 `index.md` 行）。
+- [ ] 若调研引出新工作，已提示 Lead 让 Themis 建票据（不自建小索引行）。

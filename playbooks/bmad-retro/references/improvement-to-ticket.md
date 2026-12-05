@@ -8,16 +8,16 @@
 
 ## 转 ticket 规则
 
-- 机械检查 / 标准 / 清理类改动**各开一条 ticket**（story 或 task 行）。
-- 每条 ticket 写清 writeScopes 与验收标准（含五要素里的「如何验证能拦截」）。
-- 改进项状态**只在 `index.md`** 记录；复盘记录本身只是 `bmad-output/` 下的产物 / 指针，**不作为票据真源**。
+- 机械检查 / 标准 / 清理类改动**各开一条 story**（落对应 epic 目录）或写本 epic 小索引行；**禁止再落独立 `task-0xx` 票据行（去 task 层）**。
+- 每条 story 写清 writeScopes 与验收标准（含五要素里的「如何验证能拦截」）。
+- 改进项状态**只在本 epic 小索引**记录；复盘记录本身只是 `bmad-output/` 下的产物 / 指针，**不作为票据真源**。
 
-## `index.md` 表行格式（`type` 可为 `story` 或 `task`）
+## 本 epic 小索引行格式（`type` 为 `story`；不再产 `task-0xx` 行）
 
 ```
-| task-0xx | task | retro 改进：给 verify.mjs 补 X 检查（拦截 Y 类错误） | todo | tasks/task-0xx.md |
+| story-<slug> | story | retro 改进：给 verify.mjs 补 X 检查（拦截 Y 类错误） | todo | epics/epic-<slug>/stories/story-<slug>.md |
 ```
 
 - `id` / `type` / `title` / `status` / `file` 五列顺序固定，`file` 相对 `bmad-output/` 且文件必须真实存在。
 - `status` ∈ `todo | in_progress | in_review | done | blocked`。
-- 转 ticket 的落盘与校验口径归 `bmad-squad-protocol`（票据真相）与 `bmad-tickets`（切票），本技能只负责把改进项写清、写对。
+- 转 story / 小索引行的落盘与校验口径归 `bmad-squad-protocol`（票据真相）与 `bmad-tickets`（切票），本技能只负责把改进项写清、写对。

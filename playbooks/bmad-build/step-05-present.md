@@ -1,6 +1,6 @@
 # step-05 · 交报告并推票据状态
 
-**本步产出**：`bmad-output/index.md` 的该 story 行 status → `in_review`。
+**本步产出**：本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` 的该 story 行 status → `in_review`。
 
 ## 1. 写交付报告
 
@@ -10,7 +10,7 @@
 
 ## 2. 推票据状态（实现者能写到的最高一档）
 
-把 `bmad-output/index.md` 该 story 的 status 从 `in_progress` 推到 `in_review`（已构建 / 待评审）——这是实现者能写到的最高一档。
+把本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` 该 story 的 status 从 `in_progress` 推到 `in_review`（已构建 / 待评审）——这是实现者能写到的最高一档；顶层 `bmad-output/index.md` 只做活跃集聚合，不在此写新票行。
 
 **`done` 由 Lead 在验收后给，实现者不得自封**；测试 / 构建 / 门禁全绿只够进 `in_review`（权责表见 `bmad-squad-protocol` 的「状态权责」节）。
 

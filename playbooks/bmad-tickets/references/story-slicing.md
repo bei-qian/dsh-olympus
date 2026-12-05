@@ -31,6 +31,10 @@
 ## 阻塞边 → 依赖字段
 
 - 每张 story 明确「哪些 story 必须先完成」，这些**阻塞边**统一写进 story 的 **`前置 / blocked_by`** 字段（无前置写 `无` 并注明「可立即开工」）；字段为空等价于无前置、可立即开工。
-- **不引入外部 tracker、不新增第二真相源**：依赖关系只落在这个字段 + `index.md` 票据行里，不另建依赖清单文件、不同步到外部 issue 系统。依赖图由这些字段派生（`cap-task-coordination/scripts/check_dag.mjs` 可校验无环）。
+- **不引入外部 tracker、不新增第二真相源**：依赖关系只落在这个字段 + **本 epic 小索引行**（`epics/epic-<slug>/index.md`）里，不另建依赖清单文件、不同步到外部 issue 系统。依赖图由这些字段派生（`cap-task-coordination/scripts/check_dag.mjs` 可校验无环）。
 - **取 frontier 派活**：所有前置都 `done` 的 story 即为「就绪前沿」，可开工；纯线性链就是从前往后逐张做。
 - 若 story 模板/现有票据已用「前置 / blocked_by」表达依赖，**复用它**，不另造「依赖」重复字段。
+
+## 去 task 层：实现 / 验证内联 story（不再单列 task 票）
+
+方案 B 去掉独立 task 层：task 尺度的拆解**不单列 task 票据**，而是内联进所属 story 的「实现 / 验证」节（纯 Markdown 清单）。票据层只产出 epic 与 story 两种票；**不要写出 `task-<slug>` 票行**。历史遗留 `tasks/` 目录只读保留、不再新增（复用它当第二真相会让老票与新票双写漂移）。

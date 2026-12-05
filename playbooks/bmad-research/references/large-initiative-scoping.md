@@ -17,9 +17,9 @@
 
 ## 落点与不重复：
 
-- 决策记录是 `bmad-output/` 下的**产物 / 指针**（如 `bmad-output/research/scoping-<举措>.md`，或 initiative 的「决策记录 / 未定」小节），**不是第二真相源**；票据状态 / 依赖仍只在 `index.md`（需要转成 ticket 时由 Themis 建行）。
+- 决策记录是 `bmad-output/` 下的**产物 / 指针**（如 `bmad-output/research/scoping-<举措>.md`，或 initiative 的「决策记录 / 未定」小节），**不是第二真相源**；票据状态 / 依赖仍只在**本 epic 小索引（+ 顶层薄聚合）**（需转 story 票时由 Themis 写本 epic 小索引行）。
 - **与 initiative 协作不重复**：initiative 的常规目标 / 范围 / 开放问题仍按原样由 Themis 维护；本节只在「超大举措」时**补充** destination / fog / frontier，**不复制** initiative 既有小节。
-- **不引入外部 tracker / map 票机制**：只借「destination / fog of war / frontier / 一次解一个决策」的框架，决策落成本仓库的 `bmad-output/` 产物 / 指针与 `index.md` 票据依赖，**不搬**外部 issue-map / map 票 / 外部 tracker。
+- **不引入外部 tracker / map 票机制**：只借「destination / fog of war / frontier / 一次解一个决策」的框架，决策落成本仓库的 `bmad-output/` 产物 / 指针与**本 epic 小索引**的票据依赖，**不搬**外部 issue-map / map 票 / 外部 tracker。
 
 ## 与常规调研 / grilling 的边界
 

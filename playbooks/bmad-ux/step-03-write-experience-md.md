@@ -1,6 +1,6 @@
 # step-03 · 写 experience.md（行为）
 
-**本步产出**：`bmad-output/experience.md`。
+**本步产出**：`bmad-output/experience.md`（initiative 级）；epic 级落 `bmad-output/epics/epic-<slug>/experience.md`（按需）。
 
 ## 1. 骨架与硬 gate 清单
 
@@ -29,7 +29,7 @@
 **结论留存为 primary source**：
 
 - 原型跑完，把**结论**（问题 / 关键原型要点 / 得到的答案或决策 / 遗留不确定）写成 `bmad-output/` 下的**结论产物或指针**（如 `research/proto-<问题>.md`，或 architecture / design 文档对应小节）；后续**引用这份结论**，而不是反复重造原型。
-- **结论非票据真相**：结论产物是证据 / 指针，**不新增第二真相源**；票据状态 / 范围 / 依赖仍只在 `bmad-output/index.md` / `bmad-output/initiative.md`，结论不承载票据状态字段。
+- **结论非票据真相**：结论产物是证据 / 指针，**不新增第二真相源**；票据状态 / 范围 / 依赖仍只在本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` / `bmad-output/initiative.md`，结论不承载票据状态字段。
 
 **与 UX 原型模板去重（关键）**：
 
@@ -53,4 +53,4 @@
 
 ## 5. 交给下一步
 
-`bmad-output/experience.md` 落盘后进 `step-04-run-hard-gates.md`：跑全部硬 gate 并收尾。
+experience.md（initiative 级 `bmad-output/experience.md` 或 epic 级 `bmad-output/epics/epic-<slug>/experience.md`）落盘后进 `step-04-run-hard-gates.md`：跑全部硬 gate 并收尾。

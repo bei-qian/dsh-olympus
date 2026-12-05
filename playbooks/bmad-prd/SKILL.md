@@ -36,12 +36,12 @@ description: Olympus Squad PRD 流程（Prometheus）。把已确认的想法/�
 
 ## 本技能产出写到哪
 
-- `bmad-output/prd.md`：**覆盖更新**，不新建副本、不建目录；骨架见 `references/prd-template.md`。
+- **initiative 级**：`bmad-output/prd.md`（**覆盖更新**，不新建副本）；**epic 级**：落对应 epic 目录 `bmad-output/epics/epic-<slug>/prd.md`（按需）。骨架见 `references/prd-template.md`。
 - 术语条目按需增设「术语」节（产物 / 指针，非票据真相）；完整 glossary 纪律见 `bmad-architecture/references/adr-and-glossary.md`。
 
 ## 完成判据
 
-- [ ] `bmad-output/prd.md` 存在，骨架各节齐全或显式标「无 / 待定」；目标可度量，范围含「不包含」。
+- [ ] 对应层级 PRD 存在（initiative 级 `bmad-output/prd.md` 或 epic 级 `bmad-output/epics/epic-<slug>/prd.md`），骨架各节齐全或显式标「无 / 待定」；目标可度量，范围含「不包含」。
 - [ ] 每条需求先判触发形态再落笔（六形态含「非期望条件」出现时，见 `references/prd-quality-criteria.md`）；判不出形态的已退回 `cap-requirements-grilling`。
 - [ ] 凡会被引用的条目都有「短前缀-数字」编号 + 2–5 词短标签，下游逐字沿用；新增号从最大号往上续，废弃的号不复用。
 - [ ] 能力矩阵已填：持久能力编号稳定、交付切片可独立验收，且至少一条一对多或多对一；做完即完结的是功能不是能力，已挪进切片栏。

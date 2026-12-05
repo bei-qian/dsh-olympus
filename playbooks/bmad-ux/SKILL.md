@@ -29,13 +29,13 @@ description: Olympus Squad UX 流程（Ariadne）。产出 design.md（外观：
 
 ## 本技能产出写到哪
 
-- `bmad-output/design.md` —— 外观：9 段式骨架 + token 契约 + 状态覆盖 / 反 AI 味硬 gate 勾选。
-- `bmad-output/experience.md` —— 行为：主流程 + 状态矩阵 + 边界失败态 + 无障碍 + 平台约束与降级 + 原型交付硬 gate 勾选。
+- `bmad-output/design.md`（initiative 级）或对应 epic 目录 `bmad-output/epics/epic-<slug>/design.md`（epic 级，按需）—— 外观：9 段式骨架 + token 契约 + 状态覆盖 / 反 AI 味硬 gate 勾选。
+- `bmad-output/experience.md`（initiative 级）或对应 epic 目录 `bmad-output/epics/epic-<slug>/experience.md`（epic 级，按需）—— 行为：主流程 + 状态矩阵 + 边界失败态 + 无障碍 + 平台约束与降级 + 原型交付硬 gate 勾选。
 
 ## 完成判据
 
-- [ ] `bmad-output/design.md` 九段齐全，颜色 / 排版 / 布局落成 token 并标四层归属（A1-identity / A1-structure / A2 / B-slot）。
-- [ ] `bmad-output/experience.md` 的主流程、屏幕与状态、边界与失败态、无障碍、平台约束与降级五段齐全。
+- [ ] 对应层级 `design.md`（initiative 级或 epic 目录）九段齐全，颜色 / 排版 / 布局落成 token 并标四层归属（A1-identity / A1-structure / A2 / B-slot）。
+- [ ] 对应层级 `experience.md`（initiative 级或 epic 目录）的主流程、屏幕与状态、边界与失败态、无障碍、平台约束与降级五段齐全。
 - [ ] 两份文件的硬 gate 勾选项逐条勾上；未勾项写明理由，不留空。
 - [ ] 不确定的审美 / 方向已列 ≥2 选项（含利弊）交 Lead 或用户拍板，未擅自重设计。
 - [ ] 一次性逻辑原型的结论已留存在 `bmad-output/` 产物或指针里，原型本体不入库。

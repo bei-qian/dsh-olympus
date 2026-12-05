@@ -12,14 +12,14 @@
 | 计划已定：要读 story / 架构 / PRD 与相关代码，并为后端选定设计模式 | `step-02-read-context.md` | 上下文结论 + 选定的模式（或「不引入模式」的判定） |
 | 上下文已读齐：要写实现与测试（红→绿→重构，每轮一次；循环内不重读其它 step） | `step-03-implement.md` | 改动代码 + 测试（loop: 本步内循环） |
 | 实现完成：要实跑测试 / 构建、复核最终 diff、回填 story | `step-04-review.md` | story 文件的 `## 实现` 与 `## 验证` |
-| 测试与复核全绿：要交交付报告并把票据推到 in_review | `step-05-present.md` | `bmad-output/index.md` |
+| 测试与复核全绿：要交交付报告并把票据推到 in_review | `step-05-present.md` | 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（status → in_review） |
 
 ## 产出清单
 
 - story 文件的 `**diff 基线**`（step-01）。
 - 改动代码 + 测试（step-03，TDD 循环在本步内跑完）。
 - story 文件的 `## 实现` / `## 验证`（step-04）。
-- `bmad-output/index.md` 的 status → `in_review`（step-05，终止步骤）。
+- 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` 的 status → `in_review`（step-05，终止步骤）。
 
 ## 读取路径证据
 

@@ -5,7 +5,7 @@
 ## 先读
 
 - `bmad-output/initiative.md`、`bmad-output/prd.md`（若存在）
-- `bmad-output/index.md`（当前票据真相）
+- 顶层薄 `bmad-output/index.md` 与相关 `epics/epic-<slug>/index.md`（活跃 epic 指针，若存在）
 
 ## 做什么
 
@@ -13,7 +13,7 @@
 2. 切 epic 时：回指它补的是哪个**持久能力**，见 `bmad-prd/SKILL.md`〈持久能力 ↔ 交付切片（能力矩阵）〉。
 3. 写需求 / AC 的编号时：编号与 2–5 词短标签**逐字沿用** PRD 原编号，见 `bmad-prd/SKILL.md`〈编号即引用契约〉。
 4. 写需求 / 约束条文时：受控语言（一词一义、点名主体）见 `playbooks/authoring-for-agents/SKILL.md`。
-5. 落盘到 `bmad-output/epics/epic-<nnn>.md`：每张 epic 一个文件，「目标」「范围」两节必须齐全。
+5. 落盘到目录容器 `bmad-output/epics/epic-<slug>/epic-<slug>.md`：每张 epic 一个文件夹，「目标」「范围」两节必须齐全；需要的 PRD / 架构 / 设计文档按需落同目录。
 
 ## 纵切片定位（只引用，不展开）
 
@@ -26,6 +26,6 @@
 
 ## 完成判据
 
-- [ ] `bmad-output/epics/epic-<nnn>.md` 存在，「目标」「范围」两节齐全。
+- [ ] `bmad-output/epics/epic-<slug>/epic-<slug>.md` 存在，「目标」「范围」两节齐全。
 - [ ] 每张 epic 回指了它补的持久能力。
 - [ ] 编号与短标签逐字沿用 PRD 原编号。

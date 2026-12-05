@@ -37,7 +37,7 @@ description: Olympus Squad 架构流程（Athena）。产出 architecture.md（�
 
 ## 本技能产出写到哪
 
-- `bmad-output/architecture.md`：架构脊（概览与约束 / 关键决策 ADR / 模块与接口 / 数据流 / 失败模式与测试含义 / 待定），模板见 `references/architecture-spine.md`。
+- **initiative 级**：`bmad-output/architecture.md`（架构脊：概览与约束 / 关键决策 ADR / 模块与接口 / 数据流 / 失败模式与测试含义 / 待定，模板见 `references/architecture-spine.md`）；**epic 级**：落对应 epic 目录 `bmad-output/epics/epic-<slug>/architecture.md`（按需）。
 - 术语条目写到 `bmad-output/research/glossary.md` 或 architecture 的「术语」节；架构巡检候选清单写进 `bmad-output/` 产物或转 ticket（见 `references/architecture-patrol-and-selection.md`）。
 
 ## 完成判据
@@ -45,6 +45,6 @@ description: Olympus Squad 架构流程（Athena）。产出 architecture.md（�
 - [ ] 每个关键决策点（技术选型 / 边界 / 接口 / 数据流）都有 ADR 形式的背景 / 选项 / 选择 / 后果；开 ADR 前已过三条触发（见 `references/adr-and-glossary.md`）。
 - [ ] 边界情况、失败模式、测试与验收的架构含义已覆盖，模板各节无空缺或标「待定」。
 - [ ] 涉及认证 / 授权 / 密钥 / 敏感数据时，已产出安全与风险分析并标注每条约束的验收方式，残余风险显式记录。
-- [ ] 术语一术语一含义、与代码行为不矛盾（受控语言见 `playbooks/authoring-for-agents/SKILL.md`）；术语表不承载实现细节与票据状态字段，`index.md` 无指向 glossary 的票行。
+- [ ] 术语一术语一含义、与代码行为不矛盾（受控语言见 `playbooks/authoring-for-agents/SKILL.md`）；术语表不承载实现细节与票据状态字段，本 epic 小索引与顶层 `index.md` 均无指向 glossary 的票行。
 - [ ] 巡检场景下只产出候选清单（现状 → before/after 理由 → 预期收益 → 风险 → 推荐强度），`git diff` 无源码改动。
 - [ ] `node scripts/squad_validate.mjs ../bmad-output` exit 0。

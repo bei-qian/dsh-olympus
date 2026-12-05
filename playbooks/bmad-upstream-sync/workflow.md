@@ -11,7 +11,7 @@
 | 阶段 ① · 更新上游参考克隆：有新提交，需要对每个克隆 fetch + 只 ff 对齐 | `step-01-fetch-upstream.md` | 各克隆已对齐上游 HEAD（或记录无法 ff 的原因与当前/目标 commit） |
 | 阶段 ② · 跑漂移脚本，出漂移表：克隆已对齐 | `step-02-detect-drift.md` | 漂移表（每克隆 ahead/behind + 本地 tip + 新提交标题） |
 | 阶段 ③ · 差距分类 absorb / skip（ADR-A5）：漂移表已就位 | `step-03-classify-gap.md` | 差距分类表（每条上游提交 → absorb/skip + 理由 + 拟落消费 skill） |
-| 阶段 ④ · 切票 → 实现 → 门禁 → 独立评审 → 发版：分类表已定 | `step-04-ticket-and-land.md` | `bmad-output/index.md`（吸收票据行）+ 已吸收正文 + pin 登记 + 发版 tag |
+| 阶段 ④ · 切票 → 实现 → 门禁 → 独立评审 → 发版：分类表已定 | `step-04-ticket-and-land.md` | 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（吸收票据行）+ 已吸收正文 + pin 登记 + 发版 tag |
 
 ## 产出清单
 

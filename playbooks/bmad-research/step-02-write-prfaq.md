@@ -4,7 +4,7 @@
 
 ## 先读
 
-- `bmad-output/initiative.md`（目标与范围）、`bmad-output/index.md`（已有票据，避免重复）。
+- 薄 `bmad-output/initiative.md`（目标与范围）、本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（已有票据，避免重复；legacy 扁平 `index.md` 仍可读）。
 - `references/research-discipline.md`：推回力度按赌注缩放、术语消歧纪律。
 - `references/prfaq-template.md`：PRFAQ 的结构模板，照此写。
 - 举措「超过一个会话装不下」时，另读 `references/large-initiative-scoping.md`。
@@ -30,4 +30,4 @@
 - [ ] 新闻稿里的每条外部主张都能在问答里找到出处或被标为假设。
 - [ ] 不确定点已显式列出，没有含糊带过。
 - [ ] 交付物含一行 `读取路径: workflow.md → step-02 (+ references/…)`。
-- [ ] 若调研引出新工作，已提示 Lead 让 Themis 建票据（不自建 `index.md` 行）。
+- [ ] 若调研引出新工作，已提示 Lead 让 Themis 建票据（不自建小索引行）。

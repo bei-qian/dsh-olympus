@@ -8,15 +8,15 @@
 
 | 条件 | step | 产出 |
 | --- | --- | --- |
-| 有 UX 任务要开工：要对齐用户与关键场景、定参照库与实现层边界 | `step-01-review-design-and-experience.md` | 场景清单 + 参照库深读路径（作为 `bmad-output/design.md` 与 `bmad-output/experience.md` 的输入） |
-| 外观未定：要产出 9 段式 design.md 与 token 契约 | `step-02-write-design-md.md` | `bmad-output/design.md` |
-| 行为未定：要产出 experience.md 的流程 / 状态 / 无障碍 / 平台约束 | `step-03-write-experience-md.md` | `bmad-output/experience.md` |
-| 两份文件已就位：要跑五态 / 无障碍 / 反 AI 味 / 原型交付硬 gate 并收尾 | `step-04-run-hard-gates.md` | `bmad-output/design.md` 与 `bmad-output/experience.md`（硬 gate 全绿） |
+| 有 UX 任务要开工：要对齐用户与关键场景、定参照库与实现层边界 | `step-01-review-design-and-experience.md` | 场景清单 + 参照库深读路径（作为 design.md / experience.md 的输入；epic 级落 `bmad-output/epics/epic-<slug>/` 按需） |
+| 外观未定：要产出 9 段式 design.md 与 token 契约 | `step-02-write-design-md.md` | `bmad-output/design.md`（initiative 级）或 `bmad-output/epics/epic-<slug>/design.md`（epic 级，按需） |
+| 行为未定：要产出 experience.md 的流程 / 状态 / 无障碍 / 平台约束 | `step-03-write-experience-md.md` | `bmad-output/experience.md`（initiative 级）或 `bmad-output/epics/epic-<slug>/experience.md`（epic 级，按需） |
+| 两份文件已就位：要跑五态 / 无障碍 / 反 AI 味 / 原型交付硬 gate 并收尾 | `step-04-run-hard-gates.md` | `bmad-output/design.md` 与 `bmad-output/experience.md`（initiative 级）；epic 级落 `bmad-output/epics/epic-<slug>/`（按需）（硬 gate 全绿） |
 
 ## 产出清单
 
-- `bmad-output/design.md` —— 外观：9 段式 + token 契约（step-02）。
-- `bmad-output/experience.md` —— 行为：流程 / 状态 / 无障碍 / 平台约束（step-03）。
+- `bmad-output/design.md`（initiative 级；epic 级落 `bmad-output/epics/epic-<slug>/design.md` 按需）—— 外观：9 段式 + token 契约（step-02）。
+- `bmad-output/experience.md`（initiative 级；epic 级落 `bmad-output/epics/epic-<slug>/experience.md` 按需）—— 行为：流程 / 状态 / 无障碍 / 平台约束（step-03）。
 - 硬 gate 勾选结果与读取路径证据 —— 落在上面两份文件末尾（step-04，终止步骤）。
 
 ## 读取路径证据

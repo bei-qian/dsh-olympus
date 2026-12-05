@@ -1,6 +1,6 @@
 # step-02 · 写 design.md（外观）
 
-**本步产出**：`bmad-output/design.md`。
+**本步产出**：`bmad-output/design.md`（initiative 级）；epic 级落 `bmad-output/epics/epic-<slug>/design.md`（按需）。
 
 ## 1. 骨架与硬 gate 清单
 
@@ -33,4 +33,4 @@ design.md 第 2 / 3 / 5 段的颜色、排版、布局必须落成**工程可消
 
 ## 5. 交给下一步
 
-`bmad-output/design.md` 落盘后进 `step-03-write-experience-md.md`：外观定了，再定行为。
+design.md（initiative 级 `bmad-output/design.md` 或 epic 级 `bmad-output/epics/epic-<slug>/design.md`）落盘后进 `step-03-write-experience-md.md`：外观定了，再定行为。

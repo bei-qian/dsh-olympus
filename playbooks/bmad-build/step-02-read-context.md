@@ -6,9 +6,9 @@
 
 先读，再动手写任何代码：
 
-- story 文件：`bmad-output/stories/story-<nnn>.md`
-- `bmad-output/architecture.md`、`bmad-output/prd.md`
-- `bmad-output/index.md`
+- 本 epic 目录 story 文件：`bmad-output/epics/epic-<slug>/stories/story-<slug>.md`
+- `bmad-output/architecture.md`、`bmad-output/prd.md`（initiative 级；epic 级则读 `bmad-output/epics/epic-<slug>/` 内对应文档）
+- 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` + 薄 `bmad-output/initiative.md`（legacy 扁平 `index.md` 老票行仍可读）
 - 后端设计规范速查表：`playbooks/bmad-build/reference/README.md`（43 条意图 / 何时用 / **何时别用** / 权衡 / 路径一页摘要）；动手实现某模式时再深读 `reference/<类别>/<pattern>.md`。
 
 读完要能回答：这条 story 的**公共 seam**（公共接口 / 边界）是什么、改动落在哪几层、现有代码里已有哪种模式可以复用。

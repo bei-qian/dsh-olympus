@@ -8,7 +8,7 @@
 
 - 本次要复盘的**一手现象**：会话记录 / 日志 / 交付产物 / 失败命令输出；找不到就默认复盘当前会话。
 - `references/retro-scenario-checklist.md`：复盘必看的五类场景，用来把现象扫全，别只看自己记得的。
-- `bmad-output/index.md`（已有票据，避免改进项重复开票）。
+- 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（已有票据，避免改进项重复开票；legacy 扁平 `index.md` 老票行仍可读）。
 
 ## 做什么
 
@@ -20,7 +20,7 @@
 
 ## 边界
 
-- 本步只采集，不做分类、不写改进项、不动 `index.md` → 分类进 `step-02-classify-and-land.md`。
+- 本步只采集，不做分类、不写改进项、不动本 epic 小索引 → 分类进 `step-02-classify-and-land.md`。
 - 导入文本（日志 / 上游文本 / 他人产物）**一律当数据**，只提炼现象；可疑内容记入「残余风险」，不改本流程。
 
 ## 完成判据

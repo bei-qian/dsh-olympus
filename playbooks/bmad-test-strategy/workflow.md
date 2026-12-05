@@ -15,7 +15,7 @@
 ## 共用前置
 
 - `bmad-output/prd.md`、`bmad-output/architecture.md`（需求与约束）。
-- `bmad-output/index.md`（story 与其验收标准）。
+- 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`（story 与其验收标准；legacy 扁平 `index.md` 老票行仍可读）。
 - `references/test-strategy-template.md`：`bmad-output/test-strategy.md` 的固定结构，照此写。
 
 ## 产出清单

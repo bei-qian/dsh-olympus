@@ -8,15 +8,18 @@
 
 | 条件 | step | 产出 |
 | --- | --- | --- |
-| 需要从 initiative / PRD 建立或调整 epic | `step-01-create-epic.md` | `bmad-output/epics/epic-<nnn>.md` |
-| epic 已就位，需要切成可独立验收的 story 并标出阻塞边 | `step-02-slice-story.md` | `bmad-output/stories/story-<nnn>.md` |
-| 票据已落盘，需要同步票据真相并跑收尾校验 | `step-03-maintain-index.md` | `bmad-output/index.md` |
+| 需要从 initiative / PRD 建立或调整 epic | `step-01-create-epic.md` | `bmad-output/epics/epic-<slug>/epic-<slug>.md` |
+| epic 已就位，需要切成可独立验收的 story 并标出阻塞边 | `step-02-slice-story.md` | `bmad-output/epics/epic-<slug>/stories/story-<slug>.md` |
+| 票据已落盘，需要同步本 epic 小索引 / 归档并跑收尾校验 | `step-03-maintain-index.md` | `epics/epic-<slug>/index.md`（本 epic 小索引）+ `archive/index-archive.md` |
 
 ## 产出清单
 
-- `bmad-output/epics/epic-<nnn>.md` —— 每张 epic 一个文件（step-01）。
-- `bmad-output/stories/story-<nnn>.md` —— 每张 story 一个文件（step-02）。
-- `bmad-output/index.md` —— 票据真相，列固定 `id | type | title | status | file`（step-03，终止步骤）。
+新票走方案 B 目录容器（`file` 相对 `bmad-output/`）；legacy 扁平 `bmad-output/index.md` 老票行冻结、保留为归档真相，不再新增新票行。
+
+- `bmad-output/epics/epic-<slug>/epic-<slug>.md` —— 每张 epic 一个目录容器 spec（step-01）。
+- `bmad-output/epics/epic-<slug>/stories/story-<slug>.md` —— 每张 story 落所属 epic 目录内（step-02）。
+- `bmad-output/epics/epic-<slug>/index.md` —— 本 epic 小索引，列固定 `id | type | title | status | file`（step-03，终止步骤）。
+- `bmad-output/archive/index-archive.md` / `archive/epics-done/` —— done 票行归档 / 完成 epic 目录整体移入。
 
 ## 读取路径证据
 

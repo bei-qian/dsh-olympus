@@ -28,8 +28,8 @@
  *   element is an action authorization, not an acceptance confirmation (warning;
  *   see the status-ownership table in the protocol)
  */
-import { existsSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { join, resolve, isAbsolute } from 'node:path';
+import { existsSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { join, resolve, isAbsolute, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -258,6 +258,92 @@ function buildDoneRemovalFixture(rootDir, authLine) {
   ].join('\n'));
 }
 
+// ---- story-123：双布局 fixture ----
+// ① 合法容器小索引（无顶层 index.md）→ 应 OK exit 0
+function buildContainerValidFixture(rootDir) {
+  const epicDir = join(rootDir, 'epics', 'epic-1');
+  mkdirSync(join(epicDir, 'stories'), { recursive: true });
+  writeFileSync(join(rootDir, 'initiative.md'), '# fixture 举措\n目标：容器小索引合法\n');
+  writeFileSync(join(epicDir, 'index.md'), [
+    '| id | type | title | status | file |',
+    '|---|---|---|---|---|',
+    '| story-501 | story | 容器合法票 | todo | stories/story-501.md |',
+    '',
+  ].join('\n'));
+  writeFileSync(join(epicDir, 'stories', 'story-501.md'), '# story-501 · 容器合法票\n');
+}
+
+// ② 同一 id 同时出现在 legacy 扁平 index 与容器小索引 → 应硬错 exit 1 并点名
+function buildDoubleTruthFixture(rootDir) {
+  const epicDir = join(rootDir, 'epics', 'epic-2');
+  mkdirSync(join(rootDir, 'stories'), { recursive: true });
+  mkdirSync(join(epicDir, 'stories'), { recursive: true });
+  writeFileSync(join(rootDir, 'initiative.md'), '# fixture 举措\n目标：同 id 双载\n');
+  writeFileSync(join(rootDir, 'stories', 'story-502.md'), '# story-502 · legacy 副本\n');
+  writeFileSync(join(epicDir, 'stories', 'story-502.md'), '# story-502 · 容器副本\n');
+  writeFileSync(join(rootDir, 'index.md'), [
+    '| id | type | title | status | file |',
+    '|---|---|---|---|---|',
+    '| story-502 | story | legacy 副本 | todo | stories/story-502.md |',
+    '',
+  ].join('\n'));
+  writeFileSync(join(epicDir, 'index.md'), [
+    '| id | type | title | status | file |',
+    '|---|---|---|---|---|',
+    '| story-502 | story | 容器副本 | todo | stories/story-502.md |',
+    '',
+  ].join('\n'));
+}
+
+// ③ archive/index-archive.md 的 done 行：`withArchiveFile=false` 时归档票文件缺失（应 exit 1，
+//    证明归档行确实被扫描而非被忽略）；true 时补齐文件（应 exit 0，done 行被认可且不重复计入活跃集）。
+function buildArchiveFixture(rootDir, withArchiveFile) {
+  mkdirSync(join(rootDir, 'stories'), { recursive: true });
+  mkdirSync(join(rootDir, 'archive'), { recursive: true });
+  writeFileSync(join(rootDir, 'initiative.md'), '# fixture 举措\n目标：archive done 行\n');
+  writeFileSync(join(rootDir, 'stories', 'story-503.md'), '# story-503 · 活跃票\n');
+  writeFileSync(join(rootDir, 'index.md'), [
+    '| id | type | title | status | file |',
+    '|---|---|---|---|---|',
+    '| story-503 | story | 活跃票 | in_progress | stories/story-503.md |',
+    '',
+  ].join('\n'));
+  writeFileSync(join(rootDir, 'archive', 'index-archive.md'), [
+    '| id | type | title | status | file |',
+    '|---|---|---|---|---|',
+    '| story-504 | story | 已归档 done | done | stories/story-504.md |',
+    '',
+  ].join('\n'));
+  if (withArchiveFile) {
+    writeFileSync(join(rootDir, 'stories', 'story-504.md'), [
+      '# story-504 · 已归档 done',
+      '## 验收标准',
+      '- 无行为变化',
+      '用户授权：「这张验收过了」',
+      '## 实现', '（无）', '## 验证', '（无）', '',
+    ].join('\n'));
+  }
+}
+
+// ④ 同一 id 分布在两个不同 epic 容器小索引（跨容器）→ 全局 id 去重应硬错 exit 1 并点名；
+//    `secondEpic=false`（只留一个容器）时同一 id 只在一个载体 → 应 OK exit 0（先红后绿）。
+function buildCrossContainerFixture(rootDir, secondEpic) {
+  mkdirSync(rootDir, { recursive: true });
+  writeFileSync(join(rootDir, 'initiative.md'), '# fixture 举措\n目标：跨容器同 id\n');
+  for (const name of ['epic-a', 'epic-b']) {
+    if (name === 'epic-b' && !secondEpic) continue;
+    const epicDir = join(rootDir, 'epics', name);
+    mkdirSync(join(epicDir, 'stories'), { recursive: true });
+    writeFileSync(join(epicDir, 'index.md'), [
+      '| id | type | title | status | file |',
+      '|---|---|---|---|---|',
+      '| story-505 | story | 跨容器同 id | todo | stories/story-505.md |',
+      '',
+    ].join('\n'));
+    writeFileSync(join(epicDir, 'stories', 'story-505.md'), '# story-505 · 跨容器同 id\n');
+  }
+}
+
 // Red/green self-test: the red fixture MUST fail (exit 1) for the missing
 // 用户授权 line, the green fixture MUST pass (exit 0). Exit 0 = self-test OK.
 function selfTest() {
@@ -358,9 +444,50 @@ function selfTest() {
     const staleOk = exempt.status === 0 && /豁免名单陈旧/.test(exemptOut);
     console.log(`  名单陈旧例（名单 id 命中不到 done 票，应报陈旧）：${staleOk ? 'PASS ✓ WARN + exit ' + exempt.status : 'FAIL ✗ exit ' + exempt.status + ' ' + tail(exempt)}`);
 
+    // ---- story-123：双布局 self-test（三组：合法容器 / 同 id 双载 / archive done 行）----
+    const contDir = join(tmp, 'container');
+    buildContainerValidFixture(contDir);
+    const cont = spawnSync(process.execPath, [selfPath, contDir], { encoding: 'utf-8' });
+    const contOut = (cont.stdout || '') + (cont.stderr || '');
+    const contOk = cont.status === 0 && /SQUAD VALIDATE: OK \(1 tickets/.test(contOut);
+    console.log(`  容器布局例（合法 epics/epic-*/index.md，无扁平 index）：${contOk ? 'PASS ✓ OK exit ' + cont.status : 'FAIL ✗ exit ' + cont.status + ' ' + tail(cont)}`);
+
+    const dtDir = join(tmp, 'double-truth');
+    buildDoubleTruthFixture(dtDir);
+    const dt = spawnSync(process.execPath, [selfPath, dtDir], { encoding: 'utf-8' });
+    const dtOut = (dt.stdout || '') + (dt.stderr || '');
+    const dtOk = dt.status === 1 && dtOut.includes('story-502') && /双真相/.test(dtOut);
+    console.log(`  双载例（同 id 同时在 legacy 与容器小索引）：${dtOk ? 'PASS ✓ FAIL exit ' + dt.status : 'FAIL ✗ exit ' + dt.status + ' ' + tail(dt)}`);
+
+    const arcRedDir = join(tmp, 'archive-red');
+    buildArchiveFixture(arcRedDir, false);
+    const arcRed = spawnSync(process.execPath, [selfPath, arcRedDir], { encoding: 'utf-8' });
+    const arcRedOut = (arcRed.stdout || '') + (arcRed.stderr || '');
+    const arcRedOk = arcRed.status === 1 && arcRedOut.includes('story-504');
+    const arcGreenDir = join(tmp, 'archive-green');
+    buildArchiveFixture(arcGreenDir, true);
+    const arcGreen = spawnSync(process.execPath, [selfPath, arcGreenDir], { encoding: 'utf-8' });
+    const arcGreenOut = (arcGreen.stdout || '') + (arcGreen.stderr || '');
+    const arcGreenOk = arcGreen.status === 0 && /SQUAD VALIDATE: OK \(2 tickets/.test(arcGreenOut);
+    console.log(`  归档例（archive done 行：缺失→FAIL exit1 / 补齐→OK 且计 2 票不重复计入活跃）：${arcRedOk && arcGreenOk ? 'PASS ✓' : 'FAIL ✗ red=' + arcRed.status + ' green=' + arcGreen.status + ' ' + tail(arcGreen)}`);
+
+    // ---- story-123 评审 minor-1：跨容器同 id → 全局去重硬错（epic-a + epic-b 同 id 先红；删一个后绿）----
+    const xcRedDir = join(tmp, 'cross-container-red');
+    buildCrossContainerFixture(xcRedDir, true);
+    const xcRed = spawnSync(process.execPath, [selfPath, xcRedDir], { encoding: 'utf-8' });
+    const xcRedOut = (xcRed.stdout || '') + (xcRed.stderr || '');
+    const xcRedOk = xcRed.status === 1 && xcRedOut.includes('story-505') && /双真相/.test(xcRedOut);
+    const xcGreenDir = join(tmp, 'cross-container-green');
+    buildCrossContainerFixture(xcGreenDir, false);
+    const xcGreen = spawnSync(process.execPath, [selfPath, xcGreenDir], { encoding: 'utf-8' });
+    const xcGreenOut = (xcGreen.stdout || '') + (xcGreen.stderr || '');
+    const xcGreenOk = xcGreen.status === 0 && /SQUAD VALIDATE: OK \(1 tickets/.test(xcGreenOut);
+    console.log(`  跨容器去重例（epic-a/epic-b 同 id：先红 FAIL exit1 点名 / 删一个后绿 OK exit0）：${xcRedOk && xcGreenOk ? 'PASS ✓' : 'FAIL ✗ red=' + xcRed.status + ' green=' + xcGreen.status + ' ' + tail(xcRed) + ' | ' + tail(xcGreen)}`);
+
     ok = redOk && greenOk && doneRedOk && doneGreenOk && refOk
       && boldOk && boldRemovalOk && plainOk && removalOnlyOk
-      && exemptOk && notExemptOk && staleOk;
+      && exemptOk && notExemptOk && staleOk
+      && contOk && dtOk && arcRedOk && arcGreenOk && xcRedOk && xcGreenOk;
   } finally {
     try { rmSync(tmp, { recursive: true, force: true }); } catch { /* best effort */ }
   }
@@ -374,11 +501,11 @@ function tail(r) {
 
 function main() {
   const args = process.argv.slice(2);
-  if (args[0] === '--help' || args[0] === '-h') {
+  if (args.includes('--help') || args.includes('-h')) {
     console.log(read(new URL(import.meta.url)).split('\n').slice(1, 26).join('\n'));
     return;
   }
-  if (args[0] === '--self-test') {
+  if (args.includes('--self-test')) {
     process.exit(selfTest() ? 0 : 1);
   }
   // `--strict`（story-081）：把票内引用违规从 WARN 升级为阻断；目录仍走位置参数。
@@ -403,34 +530,84 @@ function main() {
     }
   }
 
-  // index.md
-  const idxPath = join(dir, 'index.md');
+  // ---- 票据真相：布局探测（双布局，见 references/index-and-status-authority.md）----
+  // legacy 扁平 index.md（老票，冻结走原逻辑）+ 方案 B 每 epic 目录小索引
+  // epics/epic-<slug>/index.md（同列格式）+ archive/index-archive.md（done 归档）三者一并认。
+  // index.md 从「缺即硬错」降级为「legacy 可选」：只要存在任一容器小索引 / 归档即不要求扁平 index。
+  // 同一 id 出现在任意两个载体（legacy / 任一容器小索引 / archive）→ 全局去重硬错点名（防双真相）。
   const tickets = [];
-  if (!existsSync(idxPath)) {
-    errors.push('missing index.md (ticket source of truth)');
-  } else {
-    for (const line of read(idxPath).split(/\r?\n/)) {
-      const m = line.match(ROW);
-      if (m) tickets.push({ id: m[1], type: m[2], title: m[3], status: m[4], file: m[5] });
+  const legacyIdx = join(dir, 'index.md');
+  const epicsDir = join(dir, 'epics');
+  const containerIdxFiles = [];
+  if (existsSync(epicsDir)) {
+    for (const e of readdirSync(epicsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!e.isDirectory()) continue;
+      const ci = join(epicsDir, e.name, 'index.md');
+      if (existsSync(ci)) containerIdxFiles.push(ci);
     }
-    if (tickets.length === 0) warns.push('index.md has no ticket rows yet');
-    const ids = new Set();
-    for (const t of tickets) {
-      if (ids.has(t.id)) errors.push(`duplicate ticket id: ${t.id}`);
-      ids.add(t.id);
+  }
+  const archiveIdx = join(dir, 'archive', 'index-archive.md');
+  const hasLegacy = existsSync(legacyIdx);
+  const hasArchive = existsSync(archiveIdx);
+  if (!hasLegacy && containerIdxFiles.length === 0 && !hasArchive) {
+    errors.push('missing index.md / epics/epic-*/index.md (no ticket source of truth)');
+  }
+  const parseIndex = (path) => {
+    const rows = [];
+    for (const line of read(path).split(/\r?\n/)) {
+      const m = line.match(ROW);
+      if (m) rows.push({ id: m[1], type: m[2], title: m[3], status: m[4], file: m[5] });
+    }
+    return rows;
+  };
+  const groups = [];
+  if (hasLegacy) groups.push({ kind: 'legacy', path: legacyIdx, rows: parseIndex(legacyIdx) });
+  for (const ci of containerIdxFiles) groups.push({ kind: 'container', path: ci, rows: parseIndex(ci) });
+  if (hasArchive) groups.push({ kind: 'archive', path: archiveIdx, rows: parseIndex(archiveIdx) });
+
+  // 防双真相（全局 id 去重，评审 minor-1）：一张票只属一个真相载体。
+  // 同一 id 出现在任意两个载体（legacy 扁平 index.md / 任一 epic 容器小索引 / archive 归档）
+  // → 硬错并点名该 id；同载体内部重复同样判红（不再仅 WARN），彻底杜绝「各自漂移、无法归因」。
+  const carrierLabel = (c) => {
+    if (c.kind === 'legacy') return 'legacy 扁平 index.md';
+    const relPath = c.path.startsWith(dir) ? c.path.slice(dir.length + 1) : c.path;
+    return `${c.kind === 'archive' ? '归档' : '容器小索引'} ${relPath}`;
+  };
+  const idCarriers = new Map(); // id -> 出现该 id 的载体列表
+  for (const g of groups) {
+    for (const t of g.rows) {
+      if (!idCarriers.has(t.id)) idCarriers.set(t.id, []);
+      idCarriers.get(t.id).push({ kind: g.kind, path: g.path });
+    }
+  }
+  for (const [id, carriers] of idCarriers) {
+    if (carriers.length < 2) continue;
+    const where = [...new Set(carriers.map(carrierLabel))].join(' + ');
+    errors.push(`双真相：同一 id 出现在多个真相载体 → ${id}（${where}；一张票只属一个真相载体，各载体互不双写）`);
+  }
+
+  for (const g of groups) {
+    for (const t of g.rows) {
+      // file 解析：相对 bmad-output；容器行额外允许相对 epic 目录（epics/epic-<slug>/stories/…）
+      let abs = isAbsolute(t.file) ? t.file : join(dir, t.file);
+      if (!existsSync(abs) && g.kind === 'container') {
+        const alt = join(dirname(g.path), t.file);
+        if (existsSync(alt)) abs = alt;
+      }
+      tickets.push({ id: t.id, type: t.type, title: t.title, status: t.status, file: t.file, absFile: abs });
       if (!TYPES.has(t.type)) errors.push(`ticket ${t.id}: invalid type '${t.type}'`);
       if (!STATUSES.has(t.status)) errors.push(`ticket ${t.id}: invalid status '${t.status}'`);
-      const fp = isAbsolute(t.file) ? t.file : join(dir, t.file);
-      if (!existsSync(fp)) {
+      if (!existsSync(abs)) {
         errors.push(`ticket ${t.id}: file not found: ${t.file}`);
         continue;
       }
       if ((t.type === 'story' || t.type === 'task') && t.status === 'done') {
-        const body = read(fp);
+        const body = read(abs);
         const missing = DONE_SECTIONS.filter((s) => !body.includes(s));
         if (missing.length) warns.push(`ticket ${t.id} done but missing sections: ${missing.join(' / ')}`);
       }
     }
+    if (g.kind === 'legacy' && g.rows.length === 0) warns.push('index.md has no ticket rows yet');
   }
 
   // Removal/hide semantics must carry a 用户授权 line (story-055). Pure increment:
@@ -438,7 +615,7 @@ function main() {
   for (const t of tickets) {
     if (t.type !== 'story' && t.type !== 'task') continue;
     if (t.status !== 'todo' && !ACTIVE_STATUSES.has(t.status)) continue;
-    const fp = isAbsolute(t.file) ? t.file : join(dir, t.file);
+    const fp = t.absFile;
     if (!existsSync(fp)) continue;
     const body = read(fp);
     const ac = sectionOf(body, '验收标准');
@@ -471,7 +648,7 @@ function main() {
   for (const t of tickets) {
     if (t.type !== 'story' && t.type !== 'task') continue;
     if (t.status !== 'done') continue;
-    const fp = isAbsolute(t.file) ? t.file : join(dir, t.file);
+    const fp = t.absFile;
     if (!existsSync(fp)) continue;
     if (hasAcceptanceAuth(read(fp))) continue;
     if (EXEMPT.has(t.id)) { exemptSeen.add(t.id); continue; }

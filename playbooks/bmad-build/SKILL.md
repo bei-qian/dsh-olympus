@@ -1,13 +1,13 @@
 ---
 name: bmad-build
-description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 story：计划、编码、测试、自检，更新 story 文件与 index.md，按 bmad-squad-protocol 落盘并过校验。当要把一张 story 端到端实现（计划/编码/测试/自检并回填 story+index）时使用（Use when…）。
+description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 story：计划、编码、测试、自检，更新所属 epic 目录的 story 文件与本 epic 小索引，按 bmad-squad-protocol 落盘并过校验。当要把一张 story 端到端实现（计划/编码/测试/自检并回填 story+小索引）时使用（Use when…）。
 ---
 # 实现一个 story（Hephaestus）
 
 ## 何时用
 
 - 拿到一个验收标准清晰的 story，要把它端到端做出来（计划 → 编码 → 测试 → 自检）时。
-- 要给某张 story 回填 `## 实现` / `## 验证` 并把 `bmad-output/index.md` 的 status 推到 `in_review` 时。
+- 要给某张 story 回填 `## 实现` / `## 验证` 并把**本 epic 小索引** `index.md` 该行 status 推到 `in_review` 时。
 - 要按后端设计规范判断「该不该引入某个设计模式」并在代码里落地时。
 
 ## 何时不用
@@ -30,8 +30,8 @@ description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 
 
 ## 本技能产出写到哪
 
-- `bmad-output/stories/story-<nnn>.md` —— 回填 `**diff 基线**`、`## 实现`、`## 验证`（写清命令与结果）。
-- `bmad-output/index.md` —— 该 story 的 status 从 `in_progress` 推到 `in_review`（实现者能写到的最高一档）。
+- `bmad-output/epics/epic-<slug>/stories/story-<slug>.md`（本 epic 目录内的 story 文件）—— 回填 `**diff 基线**`、`## 实现`、`## 验证`（写清命令与结果）。
+- `bmad-output/epics/epic-<slug>/index.md` —— **本 epic 小索引**，该 story 行 status 从 `in_progress` 推到 `in_review`（实现者能写到的最高一档）；顶层 `bmad-output/index.md` 只做活跃集聚合（legacy 扁平 index 老票行仍可读、不新增新票行）。
 
 ## 完成判据
 
@@ -39,5 +39,5 @@ description: Olympus Squad 实现流程（Hephaestus）。端到端实现一个 
 - [ ] 改动只落在该 story 范围内，未擅自扩大；未碰别人票据范围内的文件。
 - [ ] 新增 / 改动的行为有对应测试，且实际跑过（红→绿有记录），不是「应通过」。
 - [ ] story 的 `## 实现` 与 `## 验证` 已回填，验证段含可复跑的命令与真实结果。
-- [ ] `bmad-output/index.md` 该行 status 已推到 `in_review`；`done` 留给 Lead。
+- [ ] 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md` 该行 status 已推到 `in_review`；`done` 留给 Lead。
 - [ ] `node scripts/squad_validate.mjs` exit 0。

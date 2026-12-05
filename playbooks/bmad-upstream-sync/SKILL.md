@@ -29,8 +29,8 @@ description: Olympus Squad 上游更新吸收例程（Upstream Sync）。当需�
 
 ## 本技能产出写到哪
 
-- `bmad-output/index.md`：本次吸收切出的 epic / story 票据行与状态（step-04 切票后回填）。
-- `bmad-output/epics/epic-<nnn>.md`、`bmad-output/stories/story-<nnn>.md`：吸收票据本体，由 Themis 切。
+- 本 epic 小索引 `bmad-output/epics/epic-<slug>/index.md`：本次吸收切出的 epic / story 票据行与状态（step-04 切票后回填；legacy 扁平 `index.md` 老票行仍可读）。
+- `bmad-output/epics/epic-<slug>/`（容器：`epic-<slug>.md`、`index.md`、`stories/story-<slug>.md`）：吸收票据本体，由 Themis 切。
 - `ATTRIBUTION.md` / 各模块 `SOURCE.md`：pin 与归属登记——**只在吸收落地时**由实现 story 显式修改。
 - 已吸收的能力正文（`playbooks/*/`、`capabilities/*/`）+ 发版 tag（version bump + CHANGELOG）。
 

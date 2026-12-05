@@ -1,21 +1,31 @@
 # index.md 与状态权责（票据真相）
 
-> 本文件是 `bmad-squad-protocol` 的**票据真相 facet** 细则：`index.md` 的固定格式，以及「谁能写哪个 status」的权责表与三条硬纪律。
+> 本文件是 `bmad-squad-protocol` 的**票据真相 facet** 细则：方案 B 的**每目录小索引**格式、顶层薄聚合与 done 归档，以及「谁能写哪个 status」的权责表与三条硬纪律。
 
-## index.md 格式（票据真相）
+## 真相载体：每目录小索引 + 顶层薄聚合 + done 归档
 
-Markdown 表格，列顺序固定 `id | type | title | status | file`：
+方案 B 把票据真相从「一张中央大表」改为「每 epic 目录一份纯 Markdown 小索引」，仍守零依赖 / 纯 Markdown / 单真相，只是按目录切分并归档：
+
+- **本 epic 小索引** `epics/epic-<slug>/index.md`：本 epic 子票的真相载体；Markdown 表格，列顺序固定 `id | type | title | status | file`（与 legacy 同列格式）。
+- **顶层薄 `index.md`**：只聚合「活跃集」指针（不含 done 行）；**legacy 扁平 `index.md` 老票行冻结不动、保留为归档真相**（老票状态若变仍改老行）。
+- **done 归档**：done 票行搬 `archive/index-archive.md`；完成 epic 目录整体移入 `archive/epics-done/`（仍是纯 Markdown）。
+
+小索引格式（每目录一份；`file` 相对 `bmad-output/`，必须真实存在）：
 
 ```
 | id | type | title | status | file |
 |---|---|---|---|---|
-| epic-001 | epic | 周报自动汇总 | in_progress | epics/epic-001.md |
-| story-001 | story | 收集来源数据 | done | stories/story-001.md |
+| epic-040 | epic | 票据树对齐 v7.2 方案 B | in_progress | epics/epic-040/epic-040.md |
+| story-122 | story | 协议层目录容器 | in_review | epics/epic-040/stories/story-122.md |
 ```
 
 - `type` ∈ `epic|story|task`；`status` ∈ `todo|in_progress|in_review|done|blocked`。
 - `file` 相对 `bmad-output/`，必须真实存在。
-- 任何票据状态变化，**改 index.md 的那一行**，不要新建第二份索引。
+- 任何票据状态变化，**改所属小索引的那一行**，不要新建第二份索引、也不要在多个载体重复登记。
+
+## 防双真相（硬纪律）
+
+一张票**只属一个真相载体**：**legacy 扁平票与容器票互不引用、互不双写**；**同一 `id` 双载（同时出现在 legacy 扁平 `index.md` 与新容器小索引）→ `squad_validate` 判硬错并点名该 id**。按布局 / 日期判定归属、绝不双写，否则产生双真相（两份各自漂移、无法归因）。老 160 票一律不迁移；新票只走容器载体。
 
 ### 状态权责（谁能写哪个 status）
 
