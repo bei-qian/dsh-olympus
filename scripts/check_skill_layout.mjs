@@ -68,6 +68,14 @@ const MIGRATED = [
   'bmad-architecture',
   'cap-requirements-grilling',
   'cap-code-review',
+  // B4 adds the T2 playbooks (workflow + step-* + references layout).
+  'bmad-research',
+  'bmad-retro',
+  'bmad-test-strategy',
+  'bmad-upstream-sync',
+  'bmad-project-context',
+  'bmad-ux',
+  'bmad-build',
 ];
 const TIER = {
   'bmad-tickets': 'T2',
@@ -84,6 +92,13 @@ const TIER = {
   'bmad-architecture': 'T1',
   'cap-requirements-grilling': 'T1',
   'cap-code-review': 'T1',
+  'bmad-research': 'T2',
+  'bmad-retro': 'T2',
+  'bmad-test-strategy': 'T2',
+  'bmad-upstream-sync': 'T2',
+  'bmad-project-context': 'T2',
+  'bmad-ux': 'T2',
+  'bmad-build': 'T2',
 };
 
 const SENTINEL = '读完下面的文件之前，不许动手做任何实质工作';
