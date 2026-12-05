@@ -14,7 +14,7 @@
  *   - 只查三类真实文件引用：
  *       (a) 以 `reference/` 或 `references/` 开头的 .md（捆绑参照文档）；
  *           解析：先按本文档目录找，找不到再在任一 skill 目录下找（跨 skill 引用合法，
- *           如 bmad-test-strategy → cap-testing-strategy/references/test-design.md）。
+ *           如 olympus-test-strategy → cap-testing-strategy/references/test-design.md）。
  *       (b) 同目录兄弟文档名：`workflow.md` 与 `step-\d{2}-[a-z0-9-]+\.md`（按同目录优先
  *           解析，找不到再按跨 skill 找）——workflow 把步骤表拆成 step 文件后，SKILL.md
  *           指向 `workflow.md`、workflow 指向 `step-01-*.md`，这两跳都必须有盘上落点。

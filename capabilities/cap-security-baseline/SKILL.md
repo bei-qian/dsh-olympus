@@ -51,7 +51,7 @@ metadata:
 
 ## 本技能产出写到哪
 
-- `bmad-output/stories/story-<nnn>.md` 的「实现 / 验证」段：威胁模型要点、每条安全约束的 AC + 测试、残余风险表；可复用断言脚本落 `capabilities/cap-security-baseline/scripts/`（`security_invariants_demo.mjs`），fixture 落 `evals/`。
+- `olympus-output/stories/story-<nnn>.md` 的「实现 / 验证」段：威胁模型要点、每条安全约束的 AC + 测试、残余风险表；可复用断言脚本落 `capabilities/cap-security-baseline/scripts/`（`security_invariants_demo.mjs`），fixture 落 `evals/`。
 
 ## 完成判据
 

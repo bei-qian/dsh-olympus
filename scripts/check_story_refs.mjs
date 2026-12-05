@@ -9,7 +9,7 @@
 //   （可选）该行/行段是否真的包含票里声称的标识串。
 //
 // 用法：
-//   node scripts/check_story_refs.mjs [bmad-output 目录]   # WARN 模式：只打印，exit 0
+//   node scripts/check_story_refs.mjs [olympus-output 目录]   # WARN 模式：只打印，exit 0
 //   node scripts/check_story_refs.mjs --strict             # 有违规则 exit 1
 //   node scripts/check_story_refs.mjs --content            # 额外校验行内标识串（尽力，不臆断）
 //   node scripts/check_story_refs.mjs --self-test          # 内置 5 组用例自测，失败 exit 1
@@ -23,8 +23,8 @@
 //   - 裸引用：scripts/foo.mjs:123（必须含目录分隔符且带扩展名，避免 node:fs 之类误报）
 //   - 裸行号引用：`:752–:759`（无路径）沿用本节最近出现过的文件路径——票里常见
 //     「R4 见 :752–:759」这种省略写法。
-// 路径解析：① 相对仓库根（dsh-olympus/）/ 工作区根（bmad-output/ 所在层）/ 扫描根；
-//   ② 仓库内唯一后缀匹配（票里常写省略 `playbooks/` 前缀的 `bmad-ux/SKILL.md`）；
+// 路径解析：① 相对仓库根（dsh-olympus/）/ 工作区根（olympus-output/ 所在层）/ 扫描根；
+//   ② 仓库内唯一后缀匹配（票里常写省略 `playbooks/` 前缀的 `olympus-ux/SKILL.md`）；
 //   ③ 多个同名候选 → 无法判定，跳过不臆断。
 //
 // 输出：每条违规一行 `违规类型 · file.md:line → target（原因）`；
@@ -219,7 +219,7 @@ function headProbe(head) {
 // 核心：扫描 + 校验
 // ---------------------------------------------------------------------------
 function runCheck({ root, content = false }) {
-  const scanRoot = root ? (existsSync(join(root, 'bmad-output')) ? join(root, 'bmad-output') : root) : defaultRoot();
+  const scanRoot = root ? (existsSync(join(root, 'olympus-output')) ? join(root, 'olympus-output') : root) : defaultRoot();
   const bases = [WORKSPACE_ROOT, REPO_ROOT, resolve(scanRoot, '..'), scanRoot];
   // 方案 B：epics/epic-<slug>/stories/ 也作为相对解析基（容器内 story 常以 stories/story-x.md 引用）。
   // 旧 tasks/ 层已随方案 B 去掉（task 层并入 story「实现/验证」节），不再单列候选；
@@ -314,10 +314,10 @@ function runCheck({ root, content = false }) {
 }
 
 function defaultRoot() {
-  for (const cand of [join(WORKSPACE_ROOT, 'bmad-output'), join(REPO_ROOT, 'bmad-output'), join(process.cwd(), 'bmad-output')]) {
+  for (const cand of [join(WORKSPACE_ROOT, 'olympus-output'), join(REPO_ROOT, 'olympus-output'), join(process.cwd(), 'olympus-output')]) {
     if (existsSync(cand)) return cand;
   }
-  return join(process.cwd(), 'bmad-output');
+  return join(process.cwd(), 'olympus-output');
 }
 
 const SHOW_PER_TYPE = 5; // 每类默认最多列 5 组（组=同一目标文件，多条折叠一行）
@@ -382,10 +382,10 @@ function selfTest() {
   };
   const run = (args) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...args], { encoding: 'utf8' });
   try {
-    mkdirSync(join(tmp, 'bmad-output', 'stories'), { recursive: true });
+    mkdirSync(join(tmp, 'olympus-output', 'stories'), { recursive: true });
     mkdirSync(join(tmp, 'scripts'), { recursive: true });
     writeFileSync(join(tmp, 'scripts', 'target.mjs'), FIXTURE_TARGET);
-    const storyFile = join(tmp, 'bmad-output', 'stories', 'ok.md');
+    const storyFile = join(tmp, 'olympus-output', 'stories', 'ok.md');
     writeFileSync(storyFile, [
       '# 用例 story',
       '',
@@ -444,8 +444,8 @@ function selfTest() {
 
     // 用例6（story-123 方案 B）：容器内 story（epics/epic-<slug>/stories/）被引用时正确解析；
     // 越界→OUT_OF_RANGE（证明目标已解析）、缺失→MISSING，均仅 WARN 不硬错（exit 0）。
-    mkdirSync(join(tmp, 'bmad-output', 'epics', 'epic-1', 'stories'), { recursive: true });
-    writeFileSync(join(tmp, 'bmad-output', 'epics', 'epic-1', 'stories', 'epic-story.md'), [
+    mkdirSync(join(tmp, 'olympus-output', 'epics', 'epic-1', 'stories'), { recursive: true });
+    writeFileSync(join(tmp, 'olympus-output', 'epics', 'epic-1', 'stories', 'epic-story.md'), [
       '# 容器 story',
       '',
       '越界引用：`scripts/target.mjs:99`',

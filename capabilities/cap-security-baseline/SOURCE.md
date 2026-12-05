@@ -22,7 +22,7 @@
 
 ## 去重定位（ADR-A4 / §5.2）
 
-本模块是**安全正文与威胁建模深度的唯一 canonical owner**（4 处散写安全要求收敛于此）。`bmad-architecture` / `bmad-build` / `bmad-test-strategy` 对安全只留指针；阶段门「把安全约束转写为可测 AC」的**流程职责**归 `bmad-squad-protocol`（其本职），本模块供正文与方法。
+本模块是**安全正文与威胁建模深度的唯一 canonical owner**（4 处散写安全要求收敛于此）。`olympus-architecture` / `olympus-build` / `olympus-test-strategy` 对安全只留指针；阶段门「把安全约束转写为可测 AC」的**流程职责**归 `olympus-squad-protocol`（其本职），本模块供正文与方法。
 
 ## Limitations（注入防火墙登记）
 

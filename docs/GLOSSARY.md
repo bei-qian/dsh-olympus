@@ -2,7 +2,7 @@
 
 > 本表是人读层的唯一映射表：**机器层用职能词，人读层用神话**；**id 是地址，花名是称号**。
 > 运行时真源：preset id 在 `cordis.patch.tmpl.yml` 的 `config.id`；花名只在 `persona/*.md`、`locale/*.json`、
-> `presets/*/locale/*.json` 与 `playbooks/bmad-squad-protocol/SKILL.md` 的映射表里出现。
+> `presets/*/locale/*.json` 与 `playbooks/olympus-squad-protocol/SKILL.md` 的映射表里出现。
 
 | 希腊花名 / call-sign | preset id | 上游 BMad 角色（仅来源说明） / upstream role (provenance only) | 座位职责 / seat | 希腊词义 / Greek sense |
 |---|---|---|---|---|

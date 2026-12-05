@@ -21,9 +21,9 @@
 >
 > **TEA v4.6.1（`c7dfa7cf`）增补说明（本批只取 A1/A2）**：本批只取 **A1 失败归因分类** / **A2 缺陷登记+一次性处置纪律** 两条通用测试架构方法论思想，按 **思想改编·零逐字** 纪律自写、**去栈去专有名词**；未引入任何 TEA 评测引擎、CLI、配置解析器或专有名词。
 >
-> **TEA v4.7.0（`b19840e4`）增补说明（本批 0 吸收）**：`c7dfa7cf`（v4.6.1）→ `b19840e4`（v4.7.0）共 **9 个提交，逐条核实后 0 条可吸收**——发布版本号 bump 2 条、依赖版本与接受基线重测 2 条、上游刷新工具自清理 1 条、合并提交 1 条、文档对齐平台输出 1 条、上游配置机制 1 条（与已覆盖的配置播种同构）、测试装置确定性 1 条（该思想本地已覆盖，增量不足）；均为**上游自有工具链或已覆盖思想**。本轮**不切票**，pin 仅作对照基线推进（依据 `bmad-output/research/brief-tea-v470-gap.md`）。
+> **TEA v4.7.0（`b19840e4`）增补说明（本批 0 吸收）**：`c7dfa7cf`（v4.6.1）→ `b19840e4`（v4.7.0）共 **9 个提交，逐条核实后 0 条可吸收**——发布版本号 bump 2 条、依赖版本与接受基线重测 2 条、上游刷新工具自清理 1 条、合并提交 1 条、文档对齐平台输出 1 条、上游配置机制 1 条（与已覆盖的配置播种同构）、测试装置确定性 1 条（该思想本地已覆盖，增量不足）；均为**上游自有工具链或已覆盖思想**。本轮**不切票**，pin 仅作对照基线推进（依据 `olympus-output/research/brief-tea-v470-gap.md`）。
 >
-> **TEA v4.10.2（`9f90beab`）增补说明（本批 1 吸收 / 17 skip）**：`b19840e4`（v4.7.0）→ `9f90beab`（v4.10.2）共 **18 个提交**，逐条核实后 **1 条吸收、17 条 skip**——**吸收** `177da118`「把交接件里的验收标准写成可测形态」中的**粒度**口径（**AC 粒度**：一条 AC 只承载一个可观察响应，复合 AC 必须拆）；**9 条上游自有工具链/依赖类 skip**（7 条 `evaluate` 评测引擎改动——评测器/探针/变异臂/从语料到 PR CI 的编排，其自有 CLI/CI 编排按 **ADR-A5 不吸收**；2 条依赖与审计修复 `f87dfdd9` / `b46aec0d`，无方法论增量）；**8 条 release bump skip**（版本号发布提交，无思想增量）。吸收点落在 `references/ac-granularity.md`（**单一真源**）+ `SKILL.md` 输出契约第 7 条与过程第 1/7 步 + `playbooks/bmad-test-strategy/SKILL.md` 一行指针；**仅取思想、零逐字**（`ac-granularity.md` 文件头已声明）。既有 severity / evidence-integrity / 置信门等强项**未改动**。
+> **TEA v4.10.2（`9f90beab`）增补说明（本批 1 吸收 / 17 skip）**：`b19840e4`（v4.7.0）→ `9f90beab`（v4.10.2）共 **18 个提交**，逐条核实后 **1 条吸收、17 条 skip**——**吸收** `177da118`「把交接件里的验收标准写成可测形态」中的**粒度**口径（**AC 粒度**：一条 AC 只承载一个可观察响应，复合 AC 必须拆）；**9 条上游自有工具链/依赖类 skip**（7 条 `evaluate` 评测引擎改动——评测器/探针/变异臂/从语料到 PR CI 的编排，其自有 CLI/CI 编排按 **ADR-A5 不吸收**；2 条依赖与审计修复 `f87dfdd9` / `b46aec0d`，无方法论增量）；**8 条 release bump skip**（版本号发布提交，无思想增量）。吸收点落在 `references/ac-granularity.md`（**单一真源**）+ `SKILL.md` 输出契约第 7 条与过程第 1/7 步 + `playbooks/olympus-test-strategy/SKILL.md` 一行指针；**仅取思想、零逐字**（`ac-granularity.md` 文件头已声明）。既有 severity / evidence-integrity / 置信门等强项**未改动**。
 
 ## 记录
 
@@ -33,7 +33,7 @@
 - **增补（engineering/tdd 思想改编）**：2026-11-26（epic-013 P1），新增上游 `skills/skills/engineering/tdd/SKILL.md`（**MIT**）来源行；只取「好测试=行为 / 纵向切片 / 测试反模式识别」思想，零逐字自写。
 - **增补（TEA v4.6.1 思想改编）**：2026-11-26（epic-019 / story-052），TEA pin 由 `75dbfb83`（v4.5.0）更新为 `c7dfa7cf`（**v4.6.1**）；本批只取 **A1 失败归因分类 / A2 缺陷登记+一次性处置纪律** 两条思想，零逐字自写、去栈去专有名词。
 - **增补（TEA v4.7.0 差距分析 · 0 吸收）**：2026-11-30（epic-031 / story-092），TEA pin 由 `c7dfa7cf`（v4.6.1）更新为 `b19840e4`（**v4.7.0**）；9 个提交逐条核实后 **0 条可吸收**（发布 bump / 依赖与基线重测 / 上游工具自清理 / 文档平台适配 / 上游配置机制 / 测试装置），均为上游自有工具链或已覆盖思想，本轮不切票；正文未改，pin 仅作对照基线推进。
-- **增补（TEA v4.10.2 思想改编 · 1 吸收 / 17 skip）**：2026-12-03（epic-036 / story-106），TEA pin 由 `b19840e4`（v4.7.0）更新为 `9f90beab`（**v4.10.2**，MIT）；18 个提交逐条核实后 **1 条吸收**（`177da118` 的 **AC 粒度**思想——一条 AC 只承载一个可观察响应，落地为 `references/ac-granularity.md` 单一真源 + `SKILL.md` 输出契约第 7 条 + `playbooks/bmad-test-strategy/SKILL.md` 指针）、**17 条 skip**（7 条 `evaluate` 评测引擎类 + 2 条依赖/审计类 + 8 条 release bump）；零逐字自写、去栈去专有名词；既有 severity / evidence-integrity / 置信门等强项未改动。
+- **增补（TEA v4.10.2 思想改编 · 1 吸收 / 17 skip）**：2026-12-03（epic-036 / story-106），TEA pin 由 `b19840e4`（v4.7.0）更新为 `9f90beab`（**v4.10.2**，MIT）；18 个提交逐条核实后 **1 条吸收**（`177da118` 的 **AC 粒度**思想——一条 AC 只承载一个可观察响应，落地为 `references/ac-granularity.md` 单一真源 + `SKILL.md` 输出契约第 7 条 + `playbooks/olympus-test-strategy/SKILL.md` 指针）、**17 条 skip**（7 条 `evaluate` 评测引擎类 + 2 条依赖/审计类 + 8 条 release bump）；零逐字自写、去栈去专有名词；既有 severity / evidence-integrity / 置信门等强项未改动。
 - **owner**：TEA（P，canonical owner）；Dev（P）、UX（C）联合——见 `SKILL.md` metadata.owner
 - **复核日期**：2027-02-20（建议季度复核；上游规则或团队测试框架变更时提前）
 - **许可**：本模块随 `dsh-olympus` 以 MIT 发布（见仓库 `LICENSE`）。
@@ -41,7 +41,7 @@
 
 ## 去重定位（ADR-A4 / §5.2）
 
-本模块是**测试策略/质量正文**的维护处；其中**确定性安全测试**口径（账号不可区分/fail-fast/配置边界/启动不变量/跨租户隔离）归 `cap-security-baseline`（安全单一真源），本模块对安全测试只留指针；`bmad-test-strategy` 也改为链到这两处，不重复正文。
+本模块是**测试策略/质量正文**的维护处；其中**确定性安全测试**口径（账号不可区分/fail-fast/配置边界/启动不变量/跨租户隔离）归 `cap-security-baseline`（安全单一真源），本模块对安全测试只留指针；`olympus-test-strategy` 也改为链到这两处，不重复正文。
 
 > **`wshobson/agents` 核对附注（2026-12-03）**：核对上游 `12bcec7..e66c24f`（10 提交）：借鉴面（`comprehensive-review` / `debugging-toolkit` / `distributed-debugging` / `error-debugging` / `agent-teams` / `team-collaboration` / `review-agent-governance`）diff 为空，**0 吸收**，pin 保持 `12bcec79` 不动。
 

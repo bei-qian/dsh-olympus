@@ -2,25 +2,25 @@
 /**
  * squad_validate.mjs — deterministic validator for the zero-dependency BMad squad.
  *
- * Pure Node, no external deps (DSH ships Node). It checks the fixed `bmad-output/`
+ * Pure Node, no external deps (DSH ships Node). It checks the fixed `olympus-output/`
  * layout + `index.md` ticket contract so a pure-skill (no _bmad/Python) squad still
  * has a hard determinism gate. Exit 0 = OK, 1 = problems.
  *
  * Usage:
- *   node scripts/squad_validate.mjs [dir]        (default: ./bmad-output)
+ *   node scripts/squad_validate.mjs [dir]        (default: ./olympus-output)
  *   node scripts/squad_validate.mjs --self-test  (red/green self-test: removal-semantics rule
  *                                                 + `done` human-confirmation trace)
  *   node scripts/squad_validate.mjs --help
  *
  * Contract it enforces (see playbooks/squad-protocol/SKILL.md):
- *   bmad-output/
+ *   olympus-output/
  *     initiative.md                    # required; has a title/goal
  *     index.md                         # required; ticket table = source of truth
  *     <phase artifacts>: prd.md, architecture.md, design.md, experience.md, research/...
  *     epics/epic-*.md, stories/story-*.md   # referenced by index.md
  *   index.md table columns (in order): id | type | title | status | file
  *   type ∈ {epic, story, task}; status ∈ {todo, in_progress, in_review, done, blocked}
- *   every `file` must exist (relative to bmad-output/)
+ *   every `file` must exist (relative to olympus-output/)
  *   a `story`/`task` marked `done` should contain 验收标准 / 实现 / 验证 sections (warning)
  *   a `story`/`task` marked `done` should carry a human-confirmation trace, i.e. a
  *   `用户授权：<原话>` line (markdown emphasis like `**用户授权**：` is accepted) in an
@@ -48,7 +48,7 @@ function read(p) {
 //
 // A story/task whose 验收标准 or 实现 asks to REMOVE / HIDE / DOWNGRADE an
 // existing USER-VISIBLE element must carry a following `用户授权：<原话>` line
-// (see playbooks/bmad-tickets/SKILL.md template convention). Missing it =
+// (see playbooks/olympus-tickets/SKILL.md template convention). Missing it =
 // unauthorized → hard error for in_progress/in_review/done, warn for todo.
 //
 // Discriminator (A ∧ B ∧ ¬C):
@@ -182,7 +182,7 @@ function hasAcceptanceAuth(body) {
   return false;
 }
 
-// Build a throwaway bmad-output fixture for --self-test (red: no auth line;
+// Build a throwaway olympus-output fixture for --self-test (red: no auth line;
 // green: auth line added).
 function buildSelfTestFixture(rootDir, authLine) {
   mkdirSync(join(rootDir, 'stories'), { recursive: true });
@@ -510,7 +510,7 @@ function main() {
   }
   // `--strict`（story-081）：把票内引用违规从 WARN 升级为阻断；目录仍走位置参数。
   const strict = args.includes('--strict');
-  const dir = resolve(args.find((a) => !a.startsWith('--')) || 'bmad-output');
+  const dir = resolve(args.find((a) => !a.startsWith('--')) || 'olympus-output');
   const errors = [];
   const warns = [];
 
@@ -588,7 +588,7 @@ function main() {
 
   for (const g of groups) {
     for (const t of g.rows) {
-      // file 解析：相对 bmad-output；容器行额外允许相对 epic 目录（epics/epic-<slug>/stories/…）
+      // file 解析：相对 olympus-output；容器行额外允许相对 epic 目录（epics/epic-<slug>/stories/…）
       let abs = isAbsolute(t.file) ? t.file : join(dir, t.file);
       if (!existsSync(abs) && g.kind === 'container') {
         const alt = join(dirname(g.path), t.file);
@@ -675,7 +675,7 @@ function main() {
 
   // 票内引用校验（story-081 · retro P1）：默认 WARN——历史票据的存量违规不得把
   // squad_validate 弄红。这里只报计数 + 首 2 条样例；完整明细跑
-  // `node scripts/check_story_refs.mjs <bmad-output> --content`。
+  // `node scripts/check_story_refs.mjs <olympus-output> --content`。
   // 默认带 --content（epic-028 评审）：行号合法但该行内容不符的漂移（P1 式腐烂）
   // 也算违规；仍只 WARN，--strict 才升级为阻断。
   const refScript = fileURLToPath(new URL('./check_story_refs.mjs', import.meta.url));

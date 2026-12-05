@@ -1,7 +1,7 @@
 {
   "fixture": "02-ui-feature",
   "category": "boundary",
-  "description": "UI 特性：前端改动 + a11y 要求；P1 cap-frontend-ux 尚未登记（A2），回退 bmad-ux 兜底；选测试 + 评审。",
+  "description": "UI 特性：前端改动 + a11y 要求；P1 cap-frontend-ux 尚未登记（A2），回退 olympus-ux 兜底；选测试 + 评审。",
   "expect": {
     "exit": 0,
     "rule_ids": [],
@@ -44,6 +44,6 @@
         "reason": "单 owner；无并行需求，ROI<1"
       }
     ],
-    "reason": "UI 特性：a11y 由 testing-strategy + bmad-ux 兜底（cap-frontend-ux 属 P1 未登记）；前端测试 + 评审"
+    "reason": "UI 特性：a11y 由 testing-strategy + olympus-ux 兜底（cap-frontend-ux 属 P1 未登记）；前端测试 + 评审"
   }
 }

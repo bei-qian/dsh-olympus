@@ -3,7 +3,7 @@
   "description": "仓库级 trigger 契约 fixture（离线/确定性，不跑模型）。每个 skill 一组 should_trigger + near-miss should_not_trigger；shadows/ 6 占位以 exempt 标注、不计入必需集。字段仅作文档/静态契约校验，不用于真实 trigger-rate 采样。",
   "skills": [
     {
-      "id": "bmad-architecture",
+      "id": "olympus-architecture",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -17,7 +17,7 @@
       ]
     },
     {
-      "id": "bmad-build",
+      "id": "olympus-build",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "id": "bmad-prd",
+      "id": "olympus-prd",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "id": "bmad-research",
+      "id": "olympus-research",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "id": "bmad-test-strategy",
+      "id": "olympus-test-strategy",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -69,7 +69,7 @@
       ]
     },
     {
-      "id": "bmad-tickets",
+      "id": "olympus-tickets",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "id": "bmad-ux",
+      "id": "olympus-ux",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -95,12 +95,12 @@
       ]
     },
     {
-      "id": "bmad-squad-protocol",
+      "id": "olympus-squad-protocol",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
         "按小队零依赖运行协议开工",
-        "跑 squad_validate 阶段门校验 bmad-output"
+        "跑 squad_validate 阶段门校验 olympus-output"
       ],
       "should_not_trigger": [
         "查前端 CSS 布局最佳实践",
@@ -108,7 +108,7 @@
       ]
     },
     {
-      "id": "bmad-project-context",
+      "id": "olympus-project-context",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -121,7 +121,7 @@
       ]
     },
     {
-      "id": "bmad-retro",
+      "id": "olympus-retro",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [
@@ -134,7 +134,7 @@
       ]
     },
     {
-      "id": "bmad-upstream-sync",
+      "id": "olympus-upstream-sync",
       "type": "playbook",
       "trigger_surface": "description",
       "should_trigger": [

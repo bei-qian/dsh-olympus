@@ -225,7 +225,7 @@ function validateRecord(rec, byId) {
     if (byId.has('cap-frontend-ux') && !selSet.has('cap-frontend-ux'))
       fails.push(['R3-required-validation', 'required_validation 含 a11y-check 但未选 cap-frontend-ux']);
     else if (!byId.has('cap-frontend-ux'))
-      warns.push(['R3-required-validation', 'a11y-check 要求 frontend-ux，但该能力(P1)尚未登记 → 回退 bmad-ux']);
+      warns.push(['R3-required-validation', 'a11y-check 要求 frontend-ux，但该能力(P1)尚未登记 → 回退 olympus-ux']);
   }
   // R4 excluded reason + over-activation warn
   for (const e of excluded) {

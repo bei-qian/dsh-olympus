@@ -49,7 +49,7 @@ metadata:
 
 ## 本技能产出写到哪
 
-- 评审报告（finding 逐条 + AC 覆盖 + 测试完整性 + 结论 + 覆盖率账本）写进被评审票的「验证」段，或 `bmad-output/tasks/` 下的评审记录；账本 JSON 由 `capabilities/cap-code-review/scripts/review_coverage.mjs` 核对。契约 / 定级 / 覆盖率的判据单一真源在 `references/report-contract.md`、`references/severity.md`、`references/coverage.md`。
+- 评审报告（finding 逐条 + AC 覆盖 + 测试完整性 + 结论 + 覆盖率账本）写进被评审票的「验证」段，或 `olympus-output/tasks/` 下的评审记录；账本 JSON 由 `capabilities/cap-code-review/scripts/review_coverage.mjs` 核对。契约 / 定级 / 覆盖率的判据单一真源在 `references/report-contract.md`、`references/severity.md`、`references/coverage.md`。
 
 ## 完成判据
 

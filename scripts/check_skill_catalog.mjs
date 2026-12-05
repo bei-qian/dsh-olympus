@@ -582,7 +582,7 @@ function selfTest() {
     writeFileSync(join(pre, 'playbooks', 'foo', 'SKILL.md'), '---\nname: foo\ndescription: x\n---\n', 'utf-8');
     mkdirSync(join(pre, 'evals', 'trigger'), { recursive: true });
     writeFileSync(join(pre, 'evals', 'trigger', 'fixture.json'), JSON.stringify({ skills: [{ id: 'alpha' }] }), 'utf-8');
-    writeFileSync(join(pre, 'DESIGN.md'), 'playbooks \u5171 **10 \u4efd** `bmad-*` \u6d41\u7a0b playbook\n', 'utf-8');
+    writeFileSync(join(pre, 'DESIGN.md'), 'playbooks \u5171 **10 \u4efd** `olympus-*` \u6d41\u7a0b playbook\n', 'utf-8');
     mkdirSync(join(pre, 'persona'), { recursive: true });
     writeFileSync(join(pre, 'persona', 'dev.md'), '- \u5148\u8bfb `playbooks/foo/SKILL.md`\n', 'utf-8');
     writeFileSync(join(pre, 'cordis.patch.yml'), "- !!js join(base, 'playbooks/foo')\n", 'utf-8');

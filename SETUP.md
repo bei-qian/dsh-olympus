@@ -16,7 +16,7 @@ DSH 安装插件 bundle **只支持「本地目录」这一种来源**，**不�
 - 一个能运行的 **DeepSeek Harness（DSH）**，且已进入可用的 profile（本机默认 `desktop`）。
 - 本仓库的 `cordis.patch.yml` **已提交**（预生成）；**无需** Python/Node 即可安装。
 - **无需**把本插件发布到 npm。`package.json` 里的 peerDependency `@deepseek-ai/dsh-agent-preset` 由 DSH 安装过程自行解析；`private: true` 也不影响「本地目录」安装。
-- 可选：项目里已装好 BMad 技能，仅用于让成员加载 `bmad-*` 技能，不影响预设本身工作（本插件已内置零依赖 playbook，见文末「注意」）。
+- 可选：项目里已装好 BMad 技能，仅用于让成员加载 `olympus-*` 技能，不影响预设本身工作（本插件已内置零依赖 playbook，见文末「注意」）。
 
 ### 第一步：把仓库取到本地
 
@@ -181,9 +181,9 @@ ls -la ~/Library/Keychains                                       # 期望存在 
     本身「Team 按会话、切预设不重置」的行为，不是插件能做到的；要彻底摆脱插件，只能改 DSH 内核（见对话里的 B 方案）。
 - **成员共享同一工作区**：多人并行写同一批文件会互相覆盖；让负责人在任务上登记写入范围，或改为串行。
 - **零依赖 playbook（默认启用）**：成员预设 `skill-filesystem.customSkillDirs` 指向插件内 `playbooks/`，
-  每个角色一份自包含 `SKILL.md`，固定写到工作区 `bmad-output/`（`index.md` 当票据真相）；**不需要** Python/uv/`_bmad`。
+  每个角色一份自包含 `SKILL.md`，固定写到工作区 `olympus-output/`（`index.md` 当票据真相）；**不需要** Python/uv/`_bmad`。
   **校验器** `scripts/squad_validate.mjs`（Node，零依赖）在每个阶段门由 **Lead** 执行（有 shell 的成员 dev / tea / analyst 可自行执行）：
-  `node scripts/squad_validate.mjs ./bmad-output`，退出码 0/1 决定能否继续。
+  `node scripts/squad_validate.mjs ./olympus-output`，退出码 0/1 决定能否继续。
   需要上游原文时请 clone `bmad-code-org/BMAD-METHOD` / `bmad-code-org/bmad-method-test-architecture-enterprise`（见 `ATTRIBUTION.md`）；仓库不再保留副本。
   来源与许可见 `ATTRIBUTION.md`（MIT © 2025 BMad Code, LLC）。
 - **每个成员可选模型**：默认成员跟随调度会话的当前模型。要在**委派时**给某个成员换模型，先打开

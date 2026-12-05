@@ -14,7 +14,7 @@ description: 落地页/官网/产品页的品味参照（站点类型路由、�
 
 ## 何时不用
 
-- 产品内 UI（后台、控制台、App 界面、设计系统）→ 不用本技能，去 `bmad-ux`。
+- 产品内 UI（后台、控制台、App 界面、设计系统）→ 不用本技能，去 `olympus-ux`。
 - 纯实现 how-to（CSS 布局、动画 API、可访问性手法）→ 不用本技能，去 `modern-web-guidance`。
 - 要检查器与阈值的**实现**（`scripts/check_prototype.mjs` 的代码）→ 本篇只给判据与被检对象，不改检查器。
 
@@ -44,7 +44,7 @@ description: 落地页/官网/产品页的品味参照（站点类型路由、�
 
 ## 与相邻 playbook 的边界
 
-- **`bmad-ux`（产品 UI）**：负责产品内界面与体验（流程、状态、无障碍、token 契约）。本目录只负责**对外营销 surface**；两者都要用时，先 ux 定组件与 token，再本篇定页面形状与文案。
+- **`olympus-ux`（产品 UI）**：负责产品内界面与体验（流程、状态、无障碍、token 契约）。本目录只负责**对外营销 surface**；两者都要用时，先 ux 定组件与 token，再本篇定页面形状与文案。
 - **`modern-web-guidance`（实现 how-to）**：回答「这个 CSS / 动画 / 可访问性手法怎么写」。本篇回答「该不该放、放多少、做完没有」，**不复制**实现细节。
 - 检查实现的单一真源在 `scripts/check_prototype.mjs`，不在本目录。
 

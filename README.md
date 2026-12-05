@@ -89,8 +89,8 @@ profile 里对 `dsh-olympus` 的依赖应**锁定到显式 ref**，不要用会�
 | `tea` | Argus 测试架构师 | 测试策略、自动化、发布门禁 |
 
 > **默认启用零依赖 playbook**：成员预设的 `skill-filesystem.customSkillDirs` 指向 `playbooks/`（自包含，不依赖 `_bmad`/Python/uv）。
-> 每个角色一份 `SKILL.md` + 固定 `bmad-output/` 目录 + `index.md` 票据真相，收尾用 `scripts/squad_validate.mjs` 校验器把关（由 Lead 执行）。
-> 内置 **10 份 `bmad-*` 流程 playbook**（含新增 `bmad-upstream-sync` 上游更新吸收例程：fetch+ff 更新参考克隆 → `scripts/upstream_drift.mjs` 漂移表 → 差距分类 absorb/skip → 切票/实现/门禁/评审/发版）+ `modern-web-guidance` 前端参照（非 `bmad-*`）+ `authoring-for-agents` 写作规范参照（非 `bmad-*`）。
+> 每个角色一份 `SKILL.md` + 固定 `olympus-output/` 目录 + `index.md` 票据真相，收尾用 `scripts/squad_validate.mjs` 校验器把关（由 Lead 执行）。
+> 内置 **10 份 `olympus-*` 流程 playbook**（含新增 `olympus-upstream-sync` 上游更新吸收例程：fetch+ff 更新参考克隆 → `scripts/upstream_drift.mjs` 漂移表 → 差距分类 absorb/skip → 切票/实现/门禁/评审/发版）+ `modern-web-guidance` 前端参照（非 `olympus-*`）+ `authoring-for-agents` 写作规范参照（非 `olympus-*`）。
 > 需要上游原文时请 clone `bmad-code-org/BMAD-METHOD` / `bmad-code-org/bmad-method-test-architecture-enterprise`（见 `ATTRIBUTION.md`）；仓库不再保留副本。
 > 技能采用**分层布局**：`SKILL.md`（≤60 行，只做入口与路由）+ `workflow.md` + `step-NN-*.md` + `references/`（按需深读），由 `node scripts/verify.mjs` 全量校验（布局规则见 `DESIGN.md` 6.1 节）。
 > 技能来源与许可：MIT © 2025 BMad Code, LLC（见 `ATTRIBUTION.md`）。

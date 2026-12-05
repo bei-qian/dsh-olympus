@@ -17,7 +17,7 @@ Phase 6 评测前置 fixture（prompt + 期望行为）。覆盖 `CAPABILITY_ARC
 | 11 | `11-layout-visual-single-layer-negative.json` | regression（断言设计·负例） | **激活**；单层 `documentElement` 判据（story-3:41 原文）应被判『判据不完整』——缺 `body` 层双层量与逆向断言 |
 | 12 | `12-layout-visual-double-layer-positive.json` | normal（断言设计·正例） | **激活**；改写后『溢出双层量 + 镜像基线 + 逆向断言』判据应判完整、可通过 |
 
-> 11/12 是一对**断言设计 fixture**（同属 issue #31 · T7 / D6 的「布局 / 视觉类 AC 两条硬要求」）：负例演示单层判据应被拒（判『不完整』），正例演示双层量 + 逆向断言应通过。二者以 `assertion_design.snippet` 承载可被确定性判定的判据文本，`verdict` 标注期望判定（`incomplete` / `complete`）；正文标准落点为 `playbooks/bmad-test-strategy/SKILL.md` 的「布局 / 视觉类 AC 的两条硬要求」。
+> 11/12 是一对**断言设计 fixture**（同属 issue #31 · T7 / D6 的「布局 / 视觉类 AC 两条硬要求」）：负例演示单层判据应被拒（判『不完整』），正例演示双层量 + 逆向断言应通过。二者以 `assertion_design.snippet` 承载可被确定性判定的判据文本，`verdict` 标注期望判定（`incomplete` / `complete`）；正文标准落点为 `playbooks/olympus-test-strategy/SKILL.md` 的「布局 / 视觉类 AC 的两条硬要求」。
 
 ## 如何用
 

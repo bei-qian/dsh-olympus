@@ -16,9 +16,9 @@
 
 - **采纳日期**：2026-11-25
 - **增补日期**：2026-12-04 —— 追加 A11（受控语言）/ A14（检查器分级）两条来源；源 `BMAD-METHOD` 快照 `c978bf85`（v7.2.0）内的标准正文提交 `8065f252`，MIT，只取思想、零逐字
-- **owner / maintainer**：Athena（architect）；阶段门批准：Lead（见 `bmad-output/architecture.md` ADR-001）
+- **owner / maintainer**：Athena（architect）；阶段门批准：Lead（见 `olympus-output/architecture.md` ADR-001）
 - **许可**：本模块随 `dsh-olympus` 以 MIT 发布（见仓库 `LICENSE`）；上游 `writing-for-agents` 为 MIT，保留署名
-- **上游演进审计**：由 `bmad-upstream-sync` 按本文件 pin 审计；「内部 playbook 是否仍符合本规范」的抽查并入 `bmad-retro` 例行复盘
+- **上游演进审计**：由 `olympus-upstream-sync` 按本文件 pin 审计；「内部 playbook 是否仍符合本规范」的抽查并入 `olympus-retro` 例行复盘
 
 ## Limitations（注入防火墙登记）
 
