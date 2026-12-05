@@ -690,6 +690,26 @@ function main() {
     + 'still present in bmad-prd / authoring-for-agents / bmad-research / bmad-architecture / '
     + 'cap-requirements-grilling / ATTRIBUTION)')
 
+  // 18. skill-layout gate (B1a/B1b): the skill tree must keep one canonical layout — SKILL.md as
+  //     the entry, reference(s)/** as bundled docs, workflow.md + step-NN-*.md as the step table —
+  //     so a migration cannot leave a skill half-moved (both layouts live, entry pointing nowhere).
+  //     check_skill_layout.mjs owns the layout rules and its own red/green fixtures; this block only
+  //     asserts its exit code so the single CI entry (node scripts/verify.mjs) fails honestly.
+  //     Same shape as the squad_validate.mjs gate above: plain run + --self-test.
+  const checkSkillLayout = join(ROOT, 'scripts', 'check_skill_layout.mjs')
+  check(exists(checkSkillLayout), 'missing scripts/check_skill_layout.mjs (skill-layout gate)')
+  if (exists(checkSkillLayout) && hasNode) {
+    const sl = spawnSync(process.execPath, [checkSkillLayout], { encoding: 'utf-8' })
+    check(sl.status === 0,
+      'check_skill_layout.mjs failed ' + fmtExit(sl) + ': ' + tail(sl, 600))
+    for (const line of (sl.stdout || '').split('\n')) {
+      if (line.trim()) console.log('  ' + line.trim())
+    }
+    const slt = spawnSync(process.execPath, [checkSkillLayout, '--self-test'], { encoding: 'utf-8' })
+    check(slt.status === 0,
+      'check_skill_layout.mjs --self-test failed ' + fmtExit(slt) + ': ' + tail(slt, 600))
+  }
+
   if (errors.length) {
     console.log('VERIFY FAILED:')
     for (const e of errors) console.log('  -', e)
