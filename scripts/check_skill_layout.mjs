@@ -62,6 +62,12 @@ const MIGRATED = [
   'landing-site-guidance',
   'modern-web-guidance',
   'f2e-spec',
+  'cap-testing-strategy',
+  'authoring-for-agents',
+  'bmad-prd',
+  'bmad-architecture',
+  'cap-requirements-grilling',
+  'cap-code-review',
 ];
 const TIER = {
   'bmad-tickets': 'T2',
@@ -72,6 +78,12 @@ const TIER = {
   'landing-site-guidance': 'T0',
   'modern-web-guidance': 'T0',
   'f2e-spec': 'T0',
+  'cap-testing-strategy': 'T1',
+  'authoring-for-agents': 'T1',
+  'bmad-prd': 'T1',
+  'bmad-architecture': 'T1',
+  'cap-requirements-grilling': 'T1',
+  'cap-code-review': 'T1',
 };
 
 const SENTINEL = '读完下面的文件之前，不许动手做任何实质工作';
