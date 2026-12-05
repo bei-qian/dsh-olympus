@@ -88,6 +88,7 @@ node scripts/gate_report.mjs
 - 退出码 0 = 全 PASS，可以继续/收尾；
 - 退出码 1 = 有 FAIL（表格里哪项红就修哪项），**修好再跑**，不得跳过；
 - 警告（如 story 标 done 但缺「验收标准/实现/验证」）不阻断，但应在收尾前补齐；
+- 阶段门里的检查项要分清两类：**可判定的判红阻断**，**启发式的只提示**（退出码保持 0，严格模式才升级）；判据单一真源见 `playbooks/authoring-for-agents/SKILL.md` 的〈检查器分级〉节，本节只留指针、不复述规则；
 - 本机 PATH 无 node 时，用 node 绝对路径调用**同一个脚本**（如 DSH runtime 的 `.../dependencies/node/bin/node scripts/gate_report.mjs`），不要退回手搓管道。
 
 ## 安全 / 非功能约束 → 可执行验收标准（Lead）

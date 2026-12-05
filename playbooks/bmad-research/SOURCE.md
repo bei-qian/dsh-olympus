@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|
 | `skills` · `engineering/domain-modeling` | `skills/skills/engineering/domain-modeling/SKILL.md`（本地快照，2026-11-26 复核） | **MIT** | 领域术语 / GLOSSARY 纪律：术语表非票据真相、不载实现细节、落产物或指针；术语与 ADR 三条触发的**单一真源在 `bmad-architecture`，本节只放一行指针不复述**。只取「术语落点纪律」思想，自写 | adopt（思想，全文自写·**零逐字**） | 2026-11-26 |
 | `skills` · `engineering/wayfinder` | `skills/skills/engineering/wayfinder/SKILL.md`（本地快照，2026-11-26 复核） | **MIT** | **超大举措 scoping**框架：destination（终点）/ fog of war（雾区）/ frontier（当前可解边界）/ decisions-not-deliverables（先定决策不承诺交付）；仅用于「超过一个会话装不下」的举措，常规举措不套用；**不搬** map 票 / 外部 tracker。只取框架思想，全文自写中文 | adopt（思想，全文自写·**零逐字**） | 2026-11-26 |
+| `BMAD-METHOD` @ `c978bf85`（v7.2.0，提交 `4439c81b`） | 上游 `facilitate` / 模板侧「协作式教练姿态」 | **MIT** | **推回力度按赌注缩放**（A15）：质疑强度跟失败代价走而非跟访谈者习惯走；低赌注护住野心、高赌注收紧证据与范围；与「问不问」门控分工。只取姿态思想，两档判据、分工句与三条反模式全部自有中文措辞 | adopt（思想，全文自写·**零逐字**） | 2026-12-04 |
 
 > 说明：以上仅用于**阅读与思想提炼**；本 playbook 的 `SKILL.md` 正文为**本项目自写**，上述增量均为**零逐字自写**，未复制上游正文、代码或脚本片段，不含任何逐字片段；已去除对具体工具 / 平台 / 外部系统的绑定。
 
