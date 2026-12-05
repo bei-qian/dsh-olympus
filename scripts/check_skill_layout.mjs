@@ -2,8 +2,8 @@
 /**
  * check_skill_layout.mjs — skill layout gate (issue #116 · B1a). Zero deps.
  *
- * Pins the *shape* of a skill directory, so a migrated skill cannot silently
- * regress into a 300-line SKILL.md, an off-by-one step numbering, or a
+ * Pins the *shape* of a skill directory, so a skill cannot silently regress
+ * into a 300-line SKILL.md, an off-by-one step numbering, or a
  * workflow table whose terminal step points at a file nobody is told to write.
  *
  * Six rules (R3 lives in check_bundled_refs, not here):
@@ -22,10 +22,18 @@
  *       LAST data row is terminal — the path in its 产出 cell must appear as a
  *       substring inside SKILL.md's 「本技能产出写到哪」 section.
  *
- * Whitelist discipline: R1 / R4 / the tier half of R5 only judge skills listed
- * in MIGRATED. Everything else is skipped, never judged red — that is what lets
- * the gate land before the migration finishes. R2 / R6 are self-gating: they only
- * fire for a skill that already carries workflow.md or step-*.md.
+ * No whitelist (B6): every discovered skill is judged by R1 / R2 / R4 / R6
+ * unconditionally. R5 judges the tier half for any skill that has a tier
+ * registered in TIER (an unregistered skill gets a SKIP note, not a verdict).
+ * R2 / R6 stay self-gating: they only fire for a skill that already carries
+ * workflow.md or step-*.md.
+ *
+ * Why the whitelist went away instead of being emptied: R1/R4/R5 used to be
+ * gated on `MIGRATED.includes(name)`, so setting `MIGRATED = []` would have
+ * *disabled* those rules for all 23 skills — a gate that always passes. B6
+ * therefore drops the MIGRATED concept outright: the default is "judge
+ * everything", and `--migrated` survives only as a test hook that narrows the
+ * judged set to an explicit list (used by --self-test fixtures).
  *
  * One script, one entry, one exit code. Exit 0 = OK, exit 1 = violation.
  * `--self-test` builds a throwaway repo under os.tmpdir() and proves every rule
@@ -51,36 +59,9 @@ const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const REPO_ROOT = resolve(dirname(SCRIPT_PATH), '..');
 const SKILL_GROUPS = ['playbooks', 'capabilities'];
 
-// Migrated registry: B1 shipped the mechanism + sample (bmad-tickets, T2);
-// B2 adds the first batch of T0 capability/guidance skills (no workflow.md).
-const MIGRATED = [
-  'bmad-tickets',
-  'capability-router',
-  'cap-task-coordination',
-  'cap-debugging-systematic',
-  'cap-security-baseline',
-  'landing-site-guidance',
-  'modern-web-guidance',
-  'f2e-spec',
-  'cap-testing-strategy',
-  'authoring-for-agents',
-  'bmad-prd',
-  'bmad-architecture',
-  'cap-requirements-grilling',
-  'cap-code-review',
-  // B4 adds the T2 playbooks (workflow + step-* + references layout).
-  'bmad-research',
-  'bmad-retro',
-  'bmad-test-strategy',
-  'bmad-upstream-sync',
-  'bmad-project-context',
-  'bmad-ux',
-  'bmad-build',
-  // B5 adds the two T3 skills (resident protocol + 7-dimension reference):
-  // SKILL.md ≤60 + references/, no workflow.md, no step-*.
-  'bmad-squad-protocol',
-  'java-guidance',
-];
+// Tier registry: R5 needs it to tell T2 (must own workflow.md) from T0/T3
+// (must not). It is the single source of tier truth; a skill missing here is
+// skipped by R5 with a note, never judged red.
 const TIER = {
   'bmad-tickets': 'T2',
   'capability-router': 'T0',
@@ -117,13 +98,16 @@ const STEP_RE = /^step-(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const BANNED_REFERENCE_NAMES = new Set(['misc.md', 'other.md', 'tmp.md']);
 const VENDOR_MARKERS = ['ATTRIBUTION', 'SOURCE', 'vendored'];
 
-/** Parse argv into flags; `--root/--migrated/--tier` exist for --self-test only. */
+/**
+ * Parse argv into flags; `--root/--judged/--tier` exist for --self-test only.
+ * `judged: null` (the default) means "judge every discovered skill".
+ */
 function parseArgs(argv) {
   const opts = {
     selfTest: false,
     json: false,
     root: REPO_ROOT,
-    migrated: MIGRATED,
+    judged: null,
     tier: TIER,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -131,7 +115,7 @@ function parseArgs(argv) {
     if (arg === '--self-test') opts.selfTest = true;
     else if (arg === '--json') opts.json = true;
     else if (arg === '--root') opts.root = resolve(argv[++i] ?? '');
-    else if (arg === '--migrated') opts.migrated = splitList(argv[++i] ?? '');
+    else if (arg === '--migrated') opts.judged = splitList(argv[++i] ?? '');
     else if (arg === '--tier') opts.tier = parseTierMap(argv[++i] ?? '');
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else throw new Error(`unknown argument: ${arg}`);
@@ -348,9 +332,12 @@ function checkR4(skill, findings) {
 }
 
 /** R5 — tier directory shape + repo-level reference/ hygiene. */
-function checkR5(skill, opts, findings) {
+function checkR5(skill, opts, findings, notes) {
   const tier = opts.tier[skill.name];
-  if (!tier || !opts.migrated.includes(skill.name)) return;
+  if (!tier) {
+    notes.push(`SKIP R5 ${skill.name} (no tier registered in TIER)`);
+    return;
+  }
   const hasWorkflow = existsSync(join(skill.dir, 'workflow.md'));
   if (tier === 'T2' && !hasWorkflow) {
     findings.push({ rule: 'R5', message: `${skill.name}: T2 skill must own workflow.md` });
@@ -424,18 +411,18 @@ function runChecks(opts) {
   const findings = [];
   const notes = [];
   const skills = discoverSkills(opts.root);
-  const migrated = skills.filter((skill) => opts.migrated.includes(skill.name));
-  for (const skill of skills) {
-    if (opts.migrated.includes(skill.name)) {
-      checkR1(skill, findings);
-      checkR4(skill, findings);
-    }
+  // `opts.judged === null` = judge everything (production). A list narrows the
+  // judged set to those names — test hook for --self-test fixtures only.
+  const judged = opts.judged === null ? skills : skills.filter((skill) => opts.judged.includes(skill.name));
+  for (const skill of judged) {
+    checkR1(skill, findings);
+    checkR4(skill, findings);
     checkR2(skill, findings);
-    checkR5(skill, opts, findings);
+    checkR5(skill, opts, findings, notes);
     checkR6(skill, findings);
   }
   checkReferenceHygiene(opts.root, findings, notes);
-  return { findings, notes, scanned: skills.length, migrated: migrated.length };
+  return { findings, notes, scanned: skills.length, judged: judged.length };
 }
 
 function report(result, opts) {
@@ -454,7 +441,7 @@ function report(result, opts) {
     return 1;
   }
   if (!opts.json) {
-    process.stdout.write(`CHECK SKILL LAYOUT: OK (${result.scanned} skills scanned, ${result.migrated} migrated)\n`);
+    process.stdout.write(`CHECK SKILL LAYOUT: OK (${result.scanned} skills scanned)\n`);
   }
   return 0;
 }
@@ -524,13 +511,13 @@ function buildFixture(root) {
   writeFileAt(root, 'playbooks/mini-skill/references/topic.md', ['# topic', '', '说明。']);
 }
 
-function runSelfCheck(root, migrated, tier) {
+function runSelfCheck(root, judged, tier) {
   const args = [
     SCRIPT_PATH,
     '--root',
     root,
     '--migrated',
-    migrated.join(','),
+    judged.join(','),
     '--tier',
     Object.entries(tier)
       .map(([name, value]) => `${name}=${value}`)
@@ -558,8 +545,8 @@ function selfTest() {
     }
   };
 
-  const assertRed = (label, marker, migrated, tier) => {
-    const result = runSelfCheck(tmp, migrated, tier);
+  const assertRed = (label, marker, judged, tier) => {
+    const result = runSelfCheck(tmp, judged, tier);
     const named = result.output.includes(marker);
     const ok = result.status === 1 && named;
     process.stdout.write(
@@ -572,8 +559,9 @@ function selfTest() {
   };
 
   try {
-    const define = (label, marker, mutate, migrated = ['mini-skill'], tier = greenTier) => {
-      cases.push({ label, marker, mutate, migrated, tier });
+    // `judged` = the fixture skills this case wants the gate to look at.
+    const define = (label, marker, mutate, judged = ['mini-skill'], tier = greenTier) => {
+      cases.push({ label, marker, mutate, judged, tier });
     };
 
     define('R1', '[R1]', () => {
@@ -627,7 +615,7 @@ function selfTest() {
     for (const testCase of cases) {
       buildFixture(tmp);
       testCase.mutate();
-      assertRed(testCase.label, testCase.marker, testCase.migrated, testCase.tier);
+      assertRed(testCase.label, testCase.marker, testCase.judged, testCase.tier);
       buildFixture(tmp);
       assertGreen(testCase.label);
     }
@@ -663,7 +651,7 @@ function main(argv) {
         '  --self-test   build a temp repo and prove R1/R2/R4/R5/R6 red-then-green',
         '  --json        machine-readable findings',
         '',
-        `  exit 0 = clean, exit 1 = violation. Whitelisted (MIGRATED): ${MIGRATED.length}`,
+        '  exit 0 = clean, exit 1 = violation. Every discovered skill is judged (no whitelist).',
         '',
       ].join('\n'),
     );

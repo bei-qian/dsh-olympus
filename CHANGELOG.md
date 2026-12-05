@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **epic-039 / story-115~121 · A 轴技能文件布局迁移（B0–B6 六批，23 个技能，零依赖）**：把 23 个技能（8 playbooks + 15 capabilities）统一成「**薄路由层 + 按需正文**」——每个 `SKILL.md` ≤60 物理行，只回答「何时用 / 先读什么 / 产出写哪 / 做完的判据」；流程正文下沉为可寻址文件。**B0** 把契约（五段式、读取协议标准措辞、命名与目录约定、`reference/` 与 `references/` 语义区分、非编号分支表达）写进 `DESIGN.md` 6.1；**B1** 新增确定性门禁 `scripts/check_skill_layout.mjs`（R1 行数 / R2 step 编号 / R4 四重独立判据 / R5 档位目录形态 + `reference/` 归属卫生 / R6 workflow 终止步骤产出回指；R3 由 `check_bundled_refs.mjs` 承担）并接入 `verify.mjs` 的 `// 18.` 段（普通运行与 `--self-test` 各断言 exit 0），同批迁移样板 `bmad-tickets`；**B2** T0 7 个降到 ≤60 行并补五段；**B3** T1 6 个拆 `references/`；**B4** T2 其余 7 个拆 `workflow.md` + `step-NN-*.md`；**B5** T3 2 个（`bmad-squad-protocol` 常驻协议、`java-guidance` 7 维度）拆 `references/`；**B6** **清空白名单**。最终档位分布 T0 7 / T1 6 / T2 8 / T3 2，实测新增文件 **88** 个（`workflow.md` 8 + `step-*.md` 29 + `references/*.md` 51；epic-039 切票时计划 67 个 = 8 + 29 + 30，实施中按需多拆 21 篇 `references/`，实测数以 `git diff --diff-filter=A 4bd318b..HEAD` 为准），23 个 `SKILL.md` 全部改动、`reference/` 下 vendored 文件一字节未动，`check_bundled_refs.mjs` 指针 89 → **194**、0 悬空。**白名单清空不是「把 `MIGRATED` 置为 `[]`」**：B1–B5 的规则是「在白名单里才判 R1/R4/R5」，置空会让这三条规则对全部技能静默失效（门禁变摆设）；B6 因此**删除 `MIGRATED` 概念本身**——默认判全部发现的技能，`--migrated` 仅保留为 `--self-test` 缩小受检集的测试钩子，R5 改为「`TIER` 里登记了档位就检查，未登记打 SKIP note」，输出行去掉 migrated 计数（`CHECK SKILL LAYOUT: OK (23 skills scanned)`）。此后**新增技能自动受 R1–R6 约束**，不必再登记名单。**不 bump version、不 tag。**
+
 ## 0.2.6 — 2026-12-05
 
 本节覆盖 **epic-033 / epic-034 / epic-035 / epic-036 / epic-037** 五个 epic：补齐上游更新吸收与漂移补收三批（epic-035 / epic-036 / epic-037）当时明确「本轮不发版、不写发版 CHANGELOG 条目」而缺失的 10 条；原 `## Unreleased` 段的 6 条（epic-034 issue #39 + epic-033 story-096~100）**原文并入本节**，不改写、不删条。

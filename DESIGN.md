@@ -377,6 +377,15 @@ v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv
 
 **补充（路由型）**：`bmad-research`（brief / PRFAQ 两条产出）与 `bmad-project-context`（5 模式）属**路由型**：路由表放在 `workflow.md` 里（`条件 | 读哪个 step`），**不引入 `step-oneshot.md` 这类命名**——路由条件写在表里、由 agent 读表选择，而不是由渲染器按参数分派；表就是唯一真源，多一个分支文件等于第二真源。
 
+### 6.1.9 落地状态（B0–B6 已全部完成）
+
+本节 6.1.1–6.1.8 定义的契约已**全量落地**，不再有「待迁移」技能：
+
+- **23 个技能全部迁移完成**（8 playbooks + 15 capabilities），每个 `SKILL.md` 均 ≤60 物理行。档位分布：**T0 7 / T1 6 / T2 8 / T3 2**（与 `scripts/check_skill_layout.mjs` 的 `TIER` 登记一致，该表是档位的单一真源）。
+- **门禁已进 CI**：`scripts/check_skill_layout.mjs`（R1–R6 + `--self-test` 红/绿 fixture）由 `scripts/verify.mjs` 的 `// 18.` 段接线，`verify.mjs` 断言其**普通运行与 `--self-test` 各自 exit 0**——所以单个 CI 入口就能拦住布局回退。
+- **白名单已清空（B6）**：B1–B5 期间 R1/R4/R5 只对 `MIGRATED` 名单内技能生效，B6 直接**删除 `MIGRATED` 概念**（而非置空数组——置空会让这三条规则对全部技能静默失效）。此后**新增技能自动受 R1–R6 约束**，不需要再登记名单；未在 `TIER` 登记的技能由 R5 打一条 SKIP note 而非判红。
+- 分批记录（B0 契约 → B1 门禁+样板 → B2 T0×7 → B3 T1×6 → B4 T2×7 → B5 T3×2 → B6 收口）、每批边界与回滚点见 `bmad-output/epics/epic-039.md`。
+
 ---
 
 ## 7. 里程碑
