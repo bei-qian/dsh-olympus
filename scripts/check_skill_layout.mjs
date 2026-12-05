@@ -76,6 +76,10 @@ const MIGRATED = [
   'bmad-project-context',
   'bmad-ux',
   'bmad-build',
+  // B5 adds the two T3 skills (resident protocol + 7-dimension reference):
+  // SKILL.md ≤60 + references/, no workflow.md, no step-*.
+  'bmad-squad-protocol',
+  'java-guidance',
 ];
 const TIER = {
   'bmad-tickets': 'T2',
@@ -99,6 +103,8 @@ const TIER = {
   'bmad-project-context': 'T2',
   'bmad-ux': 'T2',
   'bmad-build': 'T2',
+  'bmad-squad-protocol': 'T3',
+  'java-guidance': 'T3',
 };
 
 const SENTINEL = '读完下面的文件之前，不许动手做任何实质工作';

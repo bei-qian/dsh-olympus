@@ -3,176 +3,44 @@ name: bmad-squad-protocol
 description: Olympus Squad 的零依赖运行协议：固定 bmad-output/ 目录、index.md 票据真相、squad_validate 确定性校验。Lead 与成员开工/收尾时加载。
 ---
 # Olympus Squad · 零依赖运行协议
-
-这是「零依赖版」小队的纪律基线。不依赖 `_bmad/`、不依赖 Python/uv，但用**固定目录 + 索引文件 + 校验器**保证确定性。所有成员与负责人每次开工、收尾都遵守。
-
+## 何时用 / 何时不用
+开工、派活、改票据状态、跑阶段门、收尾时加载——它只回答「小队怎么协作」；**不用它**回答具体流程（去 `bmad-*` playbook）与能力细则（去 `capabilities/`），两者引用本协议而不复述。
 ## 输出目录（固定契约）
-
-小队的一切产出都写到当前工作区的 `bmad-output/` 下，路径固定、不得自创：
-
+一切产出都写到当前工作区的 `bmad-output/` 下，路径固定、不得自创；`index.md` 的列顺序、`status` 枚举与「谁能写哪个 status」权责表见 `references/index-and-status-authority.md`。
 ```
 bmad-output/
-  initiative.md        # 唯一真相：举措目标/范围/开放问题（Themis 维护）
-  index.md             # 唯一真相：票据清单（Themis 维护）
-  research/            # Apollo：调研笔记、brief
-  prd.md               # Prometheus：PRD
-  architecture.md      # Athena：架构 + ADR 摘要
-  design.md            # Ariadne：设计
-  experience.md        # Ariadne：体验/行为
-  epics/epic-*.md      # Themis：epic
-  stories/story-*.md   # Themis：story
-  tasks/task-*.md      # 可选：拆到 task
+  initiative.md · index.md · prd.md · architecture.md · design.md · experience.md   # 举措/票据真相/PRD/架构/设计/体验
+  research/ · epics/epic-*.md · stories/story-*.md · tasks/task-*.md   # 调研 · epic/story/task
 ```
-
-## 第 0 步 · AGENTS.md（项目级 agent 指令）
-
-`AGENTS.md` 承载「项目级 agent 指令」，由 architect（Athena）用 `bmad-project-context` playbook 维护。它是**条件触发**，不是每次必跑：
-
-- 目标项目**无 `AGENTS.md` / 为空 / 有内容但无受管 block** → 走 `setup` / `adopt`（建 / 吸收）。
-- **已有受管 `<!-- bmad:context -->` block** → **不静默跳过**，按需 `refresh` / `audit`（不强制每次跑，防止指令腐烂）。
-- 用户点名要用（含 `record`）时随时可跑。
-
-纪律：
-
-- **仅 architect（Athena）执行**：由它加载 `bmad-project-context` playbook。Themis 维护的 `index.md` / 票据流程不受影响（`AGENTS.md` 不是票据，不写 `index.md`）。
-- **`AGENTS.md` 在项目根**，是「一切产出写 `bmad-output/`」契约的**唯一明确例外**；除此之外仍只写 `bmad-output/`。
-- 派活前由 **Lead 用 `ask_user`** 访谈用户（治理 / 安全 / 禁改目录 / 术语 / 已知坑）；命令拿不准写 `TODO(待 Lead 补)`。
-- **写入前必须用户确认**；任务上标 `writeScopes=[AGENTS.md]`；**不 commit**。
-
-## index.md 格式（票据真相）
-
-Markdown 表格，列顺序固定 `id | type | title | status | file`：
-
-```
-| id | type | title | status | file |
-|---|---|---|---|---|
-| epic-001 | epic | 周报自动汇总 | in_progress | epics/epic-001.md |
-| story-001 | story | 收集来源数据 | done | stories/story-001.md |
-```
-
-- `type` ∈ `epic|story|task`；`status` ∈ `todo|in_progress|in_review|done|blocked`。
-- `file` 相对 `bmad-output/`，必须真实存在。
-- 任何票据状态变化，**改 index.md 的那一行**，不要新建第二份索引。
-
-### 状态权责（谁能写哪个 status）
-
-状态不是「进度条的当前位置」，是**谁有资格下的结论**。下表逐档写明写者；不在表内的人写该档 = 流程错误。
-
-| status | 含义 | 谁能写 | 依据 / 纪律 |
-|---|---|---|---|
-| `todo` | 未开工 | Themis（票据角色）建票时写；Lead 派活时可指定 | 票拆好即登记，别提前置为进行中 |
-| `in_progress` | 已开工 | 实现者（dev / tea）认领后自己写；Themis 可代为登记 | 开工即改，不攒到收尾一起改 |
-| `in_review` | 已构建 / 待评审 | **实现者收尾时写**——这是实现者能写到的最高一档 | 回填「实现 / 验证」并跑通门禁之后才改；测试通过只够进这一档 |
-| `done` | 已验收 | **只能由人给**：Lead 转述用户确认，或用户当轮明说后由 Themis 落行 | 票内须有 `用户授权：<用户原话>` 行作为确认痕迹；**实现者不得自封**，评审不得代给 |
-| `blocked` | 卡点 | 实现者或测试角色（tea）发现卡点时写 | 票内写明卡点与解除条件，解除后由实现者改回 `in_progress` |
-| `dropped` | 废弃 | **只由 Themis 在用户明说后给** | 当前枚举未启用，语义暂由 `blocked` + 票内「已废弃」注记承载；将来启用仍守此权责 |
-
-三条硬纪律：
-
-- **`done` ≠ 测试通过**。测试 / 构建 / 门禁全绿只证明「已构建」，只够写 `in_review`；`done` 是**人的验收结论**，与测试结果不是同一件事。
-- **评审永不改 status**。评审只出结论（PASS / 需改 + 证据），不碰 `index.md` 的状态列；评审认为状态写错，报 Lead 由该档权责人去改。
-- **确认痕迹复用既有约定**：`done` 的人确认就是票内那行 `用户授权：<用户原话>`（与「移除 / 隐藏既有可见元素」共用同一行格式，不另造新字段）。`scripts/squad_validate.mjs` 对缺这行痕迹的 `done` 给 WARN，不阻断。
-
+**第 0 步 · AGENTS.md（条件触发）**：项目根 `AGENTS.md` 只由 architect（Athena）用 `bmad-project-context` playbook 维护，是「只写 `bmad-output/`」契约的唯一例外、不进 `index.md`：无 / 空 / 无受管 block → `setup` / `adopt`；已有 `<!-- bmad:context -->` → 按需 `refresh` / `audit`，不静默跳过。派活前 Lead 用 `ask_user` 访谈，**写入前必须用户确认**，任务标 `writeScopes=[AGENTS.md]`，**不 commit**。
 ## 阶段门（Gate，强制）
-
-每完成一个阶段、或把一个 story 置为 `done` 之前，**必须**跑同一个测量脚本并让它通过。阶段门**一律**走这个脚本，**禁手搓多命令 shell 管道**——贪婪正则会把计数读错、命令替换会先执行并把 `$?` 重置为 0，读数不可信。
-
+每完成一个阶段、或把 story 置为 `done` 之前，**必须**跑同一个测量脚本并让它通过；**禁手搓多命令 shell 管道**（贪婪正则读错计数、命令替换把 `$?` 重置为 0，读数不可信）。门禁脚本 `../../scripts/gate_report.mjs` 内部仍跑 `../../scripts/squad_validate.mjs`，逐项各自独立捕 exit 后汇总成表，末尾给 `GATE: PASS` / `GATE: FAIL (n)`；`--json` 机读、`--self-test` 验证门本身。
 ```
 node scripts/gate_report.mjs
 ```
-
-脚本在插件 `scripts/gate_report.mjs`（本技能目录的上两级 `../../scripts/gate_report.mjs`）。它逐项**各自独立捕 exit** 后汇总成一张表：`verify` / `squad_validate`（内部仍跑 `../../scripts/squad_validate.mjs ./bmad-output`）/ `check_prototype --self-test` / router fixtures（逐个与 fixture 的 `expect.exit` 比对），末尾给 `GATE: PASS` 或 `GATE: FAIL (n)`。要机读加 `--json`；要证明「子项失败会被识别且整体 exit 1」用 `--self-test`（只跑桩命令，不跑真实门禁）。
-
-由 **Lead**（有 shell）在每个阶段门执行；`dev`/`tea` 完成自己阶段时可自行执行；其他成员交付时报告 Lead 由其执行。
-
-- 退出码 0 = 全 PASS，可以继续/收尾；
-- 退出码 1 = 有 FAIL（表格里哪项红就修哪项），**修好再跑**，不得跳过；
-- 警告（如 story 标 done 但缺「验收标准/实现/验证」）不阻断，但应在收尾前补齐；
-- 阶段门里的检查项要分清两类：**可判定的判红阻断**，**启发式的只提示**（退出码保持 0，严格模式才升级）；判据单一真源见 `playbooks/authoring-for-agents/SKILL.md` 的〈检查器分级〉节，本节只留指针、不复述规则；
-- 本机 PATH 无 node 时，用 node 绝对路径调用**同一个脚本**（如 DSH runtime 的 `.../dependencies/node/bin/node scripts/gate_report.mjs`），不要退回手搓管道。
-
-## 安全 / 非功能约束 → 可执行验收标准（Lead）
-
-架构文档（`bmad-output/architecture.md`）里的安全与非功能约束不是「参考」，是可验收的硬要求。规划与派活时 **Lead** 必须：
-
-- **逐条转写**：把每条安全/非功能约束（认证/授权、密钥与凭据管理、防账号枚举、时序/侧信道、失败语义一致性、启动期不变量、配置边界等）转写为票据里的**可测验收标准**——可断言、含负路径与边界，而不是形容词。
-- **门禁用证据**：阶段门不只跑功能测试，还要用**确定性证据**（KDF/调用计数、桩、状态断言，而非不稳定耗时）确认这些约束已落实；功能通过 ≠ 安全约束通过。
-- **如实标记**：约束暂时无法被现有测试确定性覆盖时，在票据标注为「残余风险 / 待补测试」，不得默认视为通过。
-
+- 退出码 **0 = 全 PASS**，可继续/收尾；退出码 **1 = 有 FAIL**（哪项红修哪项），**修好再跑**，不得跳过；警告不阻断但收尾前补齐；**可判定的判红阻断，启发式的只提示**（判据见 `playbooks/authoring-for-agents/SKILL.md` 的〈检查器分级〉节）；由 **Lead** 在每个阶段门执行，`dev`/`tea` 完成自己阶段可自行执行。
 ## Token 纪律（每个成员、每一步）
+成本 ≈ 步数 × 每步上下文；三条是硬规则，违反算流程错误。细则与**每票步数预算表**（dev ≤60 / tea ≤40 / po ≤20，超预算停手回报）见 `references/token-discipline.md`。
+- **A · 日志摘要化**：长输出一律重定向到文件，回传只给状态行 + 错误行 + 行号（单次工具输出 ≤ 40 行）。
+- **B · 等待不轮询**：等端口 / 构建 / 后台进程用「后台 job + 一次有界等待」，禁 `sleep` / `while true` 轮询循环。
+- **C · 段读**：单次读文件 ≤ 200 行，先 `grep` 定位再按行段读，同一张票内不重复整读同一文件。
+## 读取协议
+本文件只是入口与索引。**读完下面的文件之前，不许动手做任何实质工作。** 本技能正文点名这 4 篇：`references/index-and-status-authority.md`、`references/delegation-and-continuation.md`、`references/roster-and-naming.md`、`references/token-discipline.md`。
+1. 本技能无步骤序；先读完 SKILL.md 全部正文，再按正文点名的 `references/` 按需取用。
+2. 正文点名的每一篇 `references/<topic>.md`，在需要它的那一刻完整读完再用，不要提前读、也不要跳过。
+3. 只有当 `workflow.md` 的路由表明确允许时才能跳过 step；不允许「凭经验判断这步可省」。路由表没有覆盖的情形 → 停下来问 Lead，不要自选路径。
+4. 读满本次路径上的**全部** step 与它们点名的 references 后，再开始产出。
+5. 收尾时在交付物里写一行证据：`读取路径: workflow.md → step-01,step-02,… (+ references/…)`。缺这一行视为未按协议执行。
+### references/ 索引
+| 篇目 | 一句话说明 |
+|---|---|
+| `references/index-and-status-authority.md` | `index.md` 格式 + 状态权责全表 + 三条硬纪律（`done` ≠ 测试通过、评审永不改 status、确认痕迹复用 `用户授权：` 行）。 |
+| `references/delegation-and-continuation.md` | 委派四纪律（先落盘 / 续跑三态取证 / 越界停手四步 / 自述可复现）各配可复核判据 + 安全与非功能约束转写成可测验收标准。 |
+| `references/roster-and-naming.md` | **全队单一真源**：Roster 前缀表、`<角色前缀>-<序号>` 命名规则、花名 ↔ id ↔ 上游角色唯一映射表。 |
+| `references/token-discipline.md` | Token 纪律 A/B/C 三节执行细则 + 每票步数预算表与超预算回报要求。 |
 
-成本 ≈ 步数 × 每步上下文：历史上下文每一步都要重发，日志与大文档一旦进上下文就永久驻留。以下三条是硬规则，违反算流程错误，不是风格偏好。
-
-### A · 日志摘要化
-
-- 长日志 / 构建 / 测试 / dev-server 输出**一律重定向到文件**（如 `/tmp/<role>-build.log`），命令只看文件，不把原始输出拉进上下文。
-- 回传只允许**状态行 + 错误行 + 行号**（如 `exit 1 · 3 errors · /tmp/dev-build.log:88`）。
-- **单次工具输出目标 ≤ 40 行**；超了先 `grep` / `tail -n 40` 收敛，再回传。
-- **禁 `cat` 大文件、禁全量 `tail`**；同一文件同一票内不反复 tail。
-
-### B · 等待不轮询
-
-- 等端口 / 构建 / dev-server / 后台进程：**后台 job + 一次有界等待**（`job_output` 带明确的上限）。`dev` / `tea` 有 job 工具，按此执行。
-- **禁止** step 内写 `for i in $(seq 1 N)` / `while true` / `sleep` 轮询循环。
-- **禁止**连续多步重复 `tail` 同一日志、反复探测同一端口：等待本身没有信息增量，但每一步都是一次完整 step、重发全部上下文。
-- 没有 job 工具的角色（如 Lead）用一次有界等待（`wait_agent`）等回报，不逐条去查队员状态，也不得用轮询顶替。
-
-### C · 段读
-
-- 单次读文件 **≤ 200 行**；先 `grep` / `rg` 定位，再按行段读（`offset` + `limit`）。
-- **同一张票内不重复整读同一文件**：跨成员共用的结论写进票据 / 回报，别让每个人各自重读一遍。
-- 大文档**先读索引**（目录 / 摘要），再按需取段，不整份贴进上下文。
-
-### 每票步数预算（按票型可调）
-
-| 角色 | 默认预算（步） | 超预算时 |
-|---|---|---|
-| dev | ≤ 60 | 停手，向 Lead 报告：已完成 / 卡点 / 还差几步，由 Lead 决定是否续 |
-| tea | ≤ 40 | 同上 |
-| po | ≤ 20 | 同上 |
-
-- 预算由 Lead 派活时写明（按改动大小 / 风险调整）；未写明时用上表默认值。
-- **超预算必须停手回报，不得自行续跑**；需要扩大探索范围同样先停下请示。
-- 收尾把「步数 / 上下文峰值」记进 story 文件（如 `步数 38 · 峰值 96K`），供复盘与回归。
-
-## 委派、续跑与自述纪律（可复核判据）
-
-**为何存在**：epic-026 复盘（`bmad-output/research/retro-epic-026.md` P3 / P4 / P5）——13 次队员委派中 5 次死在「只探索、零写入」阶段（P4）；3 次自述与实测不符，票面数字 / 行号 / 「已验证」都不可复算（P3）；而「越界先停手问」的正向样本授权后一次通过（P5）。下列四条各配**可复核判据**：写成能 grep、能复算、能追账的形式，不写「要更谨慎」。
-
-### 1 · 先落盘，再完善
-
-派活 prompt **必须**含两件事：① 「第一步就把目标文件写成完整可再打磨的形态（或最小可运行骨架），后续再完善」；② 一条**明确的探索上限**（如「先读 brief，不读上游正文」「最多读 3 个文件」）。
-
-**判据**：委派文本里能 grep 到「先落盘」（或同义指令），**且**能找到一条带文件名 / 数字的上限。缺任一条，被派者可以先停下问，不算违令。
-
-### 2 · 续跑先取证，按三态续补
-
-中断后重派或续跑，**先取证再动手**：跑 `git status --short`、`git diff --stat`、对目标文件 `test -f` / `ls -l`，据此列出「**已落 / 半落 / 未落**」清单，只补后两类。
-
-**禁止**盲目重做已完成部分——覆盖已落内容会把一次中断变成两次返工。
-
-**判据**：续跑消息里能找到「已落 / 半落 / 未落」三分类**且**至少一条取证命令的输出；只有「继续做」而无三态清单，视为未取证。
-
-### 3 · 越界停手四步
-
-writeScope 外的连带改动（哪怕只差一行、哪怕理由充分）一律走四步：**停手 → 报告（点明文件名 + 为何必须改）→ 等授权 → 授权后把新文件回写进 task `writeScopes`**。不静默扩 scope，不「顺手一起改」。
-
-**判据**：任一 writeScope 外改动都能追到一条授权记录，**且**该文件出现在后续 `writeScopes` 里。有改动无授权 = **blocker**；有授权未回写 = **minor**。
-
-### 4 · 自述可复现
-
-写进票据 / 报告的任何**数字、行号、退出码**，必须同行附一条能复跑的命令（或 `grep` 表达式）；「已验证 / 已通过 / 见上」不算证据。
-
-**判据**：票内每个数字都能被命令复现；评审者复算不符即记 **blocker**（不是 nit），无命令可复算记 minor。评审侧检查清单见 `cap-code-review`。
-
-> 协调侧（stop rules、writeScopes、handoff 契约）的执行判据**只在本节维护**；`capabilities/cap-task-coordination/SKILL.md` 只留指针，不复述正文。
-
-## 角色命名 / Roster 约定（唯一真源）
-
-小队成员与子代理一律按「**`<角色前缀>-<序号>`**」命名；命名规则只在此处维护，其它 playbook / prompt 只引用本节。
-
+## 角色命名 / Roster 约定
 **Roster 角色前缀**（与 `persona/squad-lead.md` 的 Roster 对齐）：
-
 | 角色 | 预设（preset id） | 显示名 |
 |---|---|---|
 | 调度 / 负责人 Lead | `squad-lead` | （自身，不代为命名） |
@@ -183,42 +51,10 @@ writeScope 外的连带改动（哪怕只差一行、哪怕理由充分）一律
 | 架构师 Athena | `architect` | `athena-1`（之后递增） |
 | 开发者 Hephaestus | `dev` | `hephaestus-1`（之后递增） |
 | 测试架构师 Argus | `tea` | `argus-1`（之后递增） |
-
-> `name` 必须传具体数字，首次 `-1`、第 k 次 `-k`，不要把 `-n` 占位当字面量。
-
-**命名规则**：
-
-- **Lead 委派时指定显示名**：Lead 用 `delegate_*` 派活时**必须传 `name`**，取「该队员前缀-序号」（如 `apollo-1`、`prometheus-2`）；序号 `n` 按本会话该队员第几次被委派递增，首次为 1；不确定已用名时先 `list_agents` 查，取该队员下一个未占用序号，报 `DUPLICATE_AGENT_NAME` 则顺延。
-- **派生帮手同样传 `name`**：成员若被授予委派 / 子代理工具，派生下属时也必须传 `name`（同一前缀，序号在其名下递增），不要省略。
-- **不命名即不可辨**：省略 `name` 会让编队面板只显示 `agent-1` / `agent-2`，无法辨认执行者，务必按此命名。
-
-> 角色 prompt 只写「命名遵循 `bmad-squad-protocol` 约定」，不重复本节规则；`persona/squad-lead.md` 的 Roster 也是本节的前缀来源之一。
-
-## 花名 ↔ id ↔ 上游角色（唯一映射表）
-
-**id = 地址，花名 = 称呼。** id 里绝不出现神话名；换花名只改人读层（`persona/*.md`、`locale/*.json`、本表），不动 id。
-
-| 花名 | preset id | 上游 BMad 角色（仅来源说明） | 座位 | 状态 |
-|---|---|---|---|---|
-| Hermes 赫尔墨斯 | `squad-lead` | （上游无对应，队长） | 调度 | 已建 |
-| Apollo 阿波罗 | `analyst` | Mary | 分析 | 已建 |
-| Prometheus 普罗米修斯 | `pm` | John | 产品 | 已建 |
-| Themis 忒弥斯 | `po` | Sofia | 票据 | 已建 |
-| Ariadne 阿里阿德涅 | `ux` | Sally | 体验 | 已建 |
-| Athena 雅典娜 | `architect` | Winston | 架构 | 已建 |
-| Hephaestus 赫菲斯托斯 | `dev` | Amelia | 开发 | 已建 |
-| Argus 阿耳戈斯 | `tea` | Murat | 测试 | 已建 |
-| Nemesis 涅墨西斯 | —（占位，无 preset） | reviewer | 评审 | **未开**（用户明确「先不开」；不建 preset、不配工具、不进 `squad.roles.json`） |
-
-- `squad-lead` 不叫裸 `lead`：DSH 运行时的根 agent 就叫 `lead`，裸 `lead` 会让 `list_agents` 寻址混淆。
-- 本小队的方法参考 BMad Method（MIT © BMad Code, LLC）；花名是自有品牌，与上游人名不是同一身份。
-
-## 规则
-
-1. **先读后写**：开工先读 `initiative.md` 与 `index.md`；只处理自己票据范围内的文件。
-2. **改状态走索引**：`index.md` 由 Themis 维护（成员可改自己票据的行；派活/重排由 Lead 指示、Themis 执行）。
-3. **不自创路径**：产出只写进上面的固定位置；需要新目录先与 Lead 确认。
-4. **交付前跑 Gate**：见上；不通过不算完成。
-5. **Lead 收尾**：整队目标达成时，Lead 跑一次校验并确保 0 警告，再向用户交付「可评审」。
-6. **跨角色通信须 CC Lead**：成员之间的协作 / 请示类消息必须同时 CC Lead（`send_message` 收件人包含 Lead），由 Lead 掌握全队状态并裁决；成员不得私下互相编排分工，派发仍只由 Lead 的 `delegate_*` 发起。
-7. **交接包（handoff）单一真源**：跨 agent / 跨角色的结构化交接包，其 schema 与模板的单一真源在 `capabilities/cap-task-coordination/references/handoff-contract.md` §B；本协议**只留这一行指针、不复述字段**。
+**命名规则**：Lead 派活与派生帮手时**必须传 `name`**（`<角色前缀>-<序号>`，首次 `-1`、第 k 次 `-k`；不确定先 `list_agents`，报 `DUPLICATE_AGENT_NAME` 则顺延）——**不命名即不可辨**。完整规则与**花名 ↔ id ↔ 上游角色唯一映射表**见 `references/roster-and-naming.md`（全队单一真源），其它 playbook / prompt 只引用不复述。
+## 本技能产出写到哪
+- 不产出业务文档，它管协作契约本身：票据与状态写 `bmad-output/index.md` 与 `bmad-output/stories|epics|tasks/`（权责见 `references/index-and-status-authority.md`）；命名与花名唯一真源是 `references/roster-and-naming.md`；跨 agent 交接包 schema 在 `capabilities/cap-task-coordination/references/handoff-contract.md` §B。
+## 完成判据
+- [ ] 开工先读 `initiative.md` 与 `index.md`；只改自己票据在 `index.md` 的那一行，产出只写固定位置，新目录先与 Lead 确认。
+- [ ] 交付前跑 `node scripts/gate_report.mjs` 并 exit 0（不通过不算完成）；整队达成时由 Lead 跑一次并确保 0 警告再交付「可评审」。
+- [ ] `in_review` 是实现者能写到的最高一档；`done` 只由人给并留 `用户授权：` 行；跨角色通信 CC Lead，委派与续跑守 `references/delegation-and-continuation.md` 的四条判据。
