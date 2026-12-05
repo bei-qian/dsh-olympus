@@ -271,6 +271,114 @@ Leader 的 persona 承载 Multica 的 *Operating Protocol + Roster + Instruction
 
 ---
 
+## 6.1 技能文件布局（A 轴）契约
+
+> 本节是 A 轴契约的**单一真源**。`bmad-output/architecture.md` 的「结构对齐 v7 · 技能文件布局（A 轴）」章承载论证、分档表与迁移计划；两处如有出入，以本节为准。
+
+### 6.1.1 范围与红线
+
+- **A 轴定位**：本节只定**技能文件布局**（SKILL.md / workflow / step / references 的分层与命名）。模块分组与 `bmod.toml`、四层票据树、配置分层 TOML、运行时平台 uv + Python 这四轴（B/C/D/E）**已判定不做**，此处不展开理由。
+- **红线（零依赖）**：只用 **Markdown + 零依赖 `.mjs` 校验器**。**不引入 uv / Python / npm 包 / 渲染器 / 运行时 fetch。**
+- 取代关系：本节**部分取代** `bmad-output/architecture.md` 中「authoring-for-agents v1 不拆 `references/`」一条（其余决策仍有效）。本节不新增 ADR 编号，ADR 正文仍以 `architecture.md` 为准。
+
+### 6.1.2 核心结论：不照抄「薄」，照抄「分层」
+
+v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv run … render_skill.py --require-version`）在运行时渲染：条件分支（`{% if %}`）、路由参数、版本校验都由渲染器承担，agent 不必自己决定读什么、也不必自己判断分支。
+
+**我们守住零依赖 = 没有渲染器 = 没有任何东西替 agent 做这三件事。** 因此：
+
+| | v7 模式 | 我们的模式 |
+|---|---|---|
+| 薄靠什么 | 委托给渲染器（短，但依赖 Python） | **SKILL.md 自带显式读取协议**（略长，但零依赖） |
+| 读什么 / 按什么序 / 何时可跳 | 渲染器吐给 agent | 写成人可读、机可检的**显式清单** |
+| 兜底 | 渲染器 | **契约 + 确定性门禁** |
+
+> 一句话：**我们不复制「薄」，我们复制「分层」；薄靠渲染器，分层靠契约 + 门禁。**
+
+必须接受的三点代价：① SKILL.md 做不到 5–19 行，本契约定 **≤60 行**；② 分支不能是模板条件，只能是 `workflow.md` 里的一张**路由表**（条件 → step 文件），由 agent 读表选择；③「agent 是否真的逐层读了」**不能靠渲染器强制**，只能靠门禁查结构合法性 + 交付物里的证据行。第 ③ 点是本方案的**残余风险**，须在 story 里如实标注。
+
+### 6.1.3 SKILL.md 里**必须**有的五段（顺序固定）
+
+1. **frontmatter**：`name`（**必须 == 目录名且 kebab-case**，`verify.mjs` 与 capabilities 4d 块为既有硬约束）+ `description`（含触发语，`check_skill_descriptions.mjs` 在管）。
+2. **`## 何时用` / `## 何时不用`**：正向触发 + 明确边界（「不用本技能，去 X」），防止能力误触发。
+3. **`## 读取协议`**：§6.1.5 的标准措辞。**哨兵行与第 3–5 条在全部技能里逐字一致**；只有第 1–2 条按 T0/T1/T2 变体替换。
+4. **`## 本技能产出写到哪`**：确切路径（`bmad-output/...` 或该 skill 自身目录），与 `bmad-squad-protocol` 的固定目录一致。
+5. **`## 完成判据`**：3–6 条可勾选的完成条件——不是「做好了」，而是「哪个文件存在 / 哪条命令 exit 0 / 哪个章节齐全」。
+
+### 6.1.4 SKILL.md 里**必须没有**的（以及行数上限）
+
+- 具体流程正文（该进 `workflow.md` / `step-NN-*`）。
+- 长判据表、规则清单全文（该进 `references/`）。
+- 模板全文（该进 `references/*-template.md`）。
+- **任何 >15 行的代码块**（含 shell 片段）；门禁命令只留一行。
+
+**行数上限 = 60 行**（`SKILL.md` ≤60 物理行，含 frontmatter 与空行）。理由：60 是「一屏可读完 + 五段必需内容放得下」的经验上界，不随 v7 区间浮动；且 60 而非 40，是因为 `bmad-squad-protocol` 作为常驻协议必须自带硬纪律摘要（阶段门命令、Token 纪律三规则、写盘边界），40 行会逼出「协议摘要 → 再跳 references」的双跳，反而增加退化风险。
+
+### 6.1.5 标准「读取协议」措辞（单一真源，原文照贴）
+
+> 下面这段是整套机制的**单一真源**（T2 版本，最完整）。T1 / T0 / T3 技能按本节末的三条变体替换第 1–2 条，**哨兵行与第 3–5 条一字不改**；`check_skill_layout.mjs` 只断言哨兵行存在，因此变体不影响门禁。**修改本段 = 修改契约，须过 Lead 阶段门。**
+
+```markdown
+## 读取协议
+
+本文件只是入口与索引。**读完下面的文件之前，不许动手做任何实质工作。**
+
+1. 先读同目录 `workflow.md`：它是步骤表与路由表。按表中「条件」列选中属于本次任务的那一行，得到唯一一个 step 文件。
+2. 按 `step-01`、`step-02` … 的编号顺序逐个读并执行；每个 step 里若指向 `references/<topic>.md`，**在该 step 内读它**，不要提前读、也不要跳过。
+3. 只有当 `workflow.md` 的路由表明确允许时才能跳过 step；不允许「凭经验判断这步可省」。路由表没有覆盖的情形 → 停下来问 Lead，不要自选路径。
+4. 读满本次路径上的**全部** step 与它们点名的 references 后，再开始产出。
+5. 收尾时在交付物里写一行证据：`读取路径: workflow.md → step-01,step-02,… (+ references/…)`。缺这一行视为未按协议执行。
+```
+
+**非 T2 技能的变体（只改第 1–2 条，其余逐字不变）**：
+
+- **T1**（无 `workflow.md`）：第 1–2 条替换为「按 SKILL.md 末尾的 `references/` 索引，选本次任务需要的那几篇，逐篇读完再动手」。
+- **T0/T3**（无 `workflow.md`、无 step）：第 1–2 条替换为「本技能无步骤序；先读完 SKILL.md 全部正文，再按正文点名的 `references/` 按需取用」。
+- **哨兵行、第 3–5 条（含 `读取路径:` 证据行）在三种变体中一字不改** —— 门禁只认哨兵行，因此变体不影响断言。
+
+**为什么这样写**：①「读完之前不许动手」是唯一的硬闸门；②跳过权**只由路由表授予**，把自由裁量权从 agent 手里收回到文件里；③第 5 条给门禁一个可断言的**证据行**，把「是否真的读了」从自觉变成可查。
+
+### 6.1.6 文件命名与目录约定
+
+| 形态 | 文件名规则 | 何时需要 |
+|---|---|---|
+| 入口 | `SKILL.md` | 恒有，≤60 行 |
+| 流程 | `workflow.md` | **仅 T2**（≥2 个强制步骤或 ≥2 条路由）；单文件、≤80 行，只放「步骤表 + 路由表 + 硬纪律一句 + 产出清单」 |
+| 步骤 | `step-NN-<verb>-<object>.md` | **仅 T2**；`NN` 为**两位十进制**、从 `01` 起**连续无缺号无重号**；`<verb>-<object>` 用 kebab-case（如 `step-02-plan.md`）；单步 ≤120 行 |
+| 深读参考 | `references/<topic>.md` | T1/T2/T3 按需；`<topic>` kebab-case、**一主题一篇**、不得 `references/misc.md` 这类垃圾桶 |
+| 模板 | `references/<name>-template.md` | 需被逐字复制的骨架。**裁决：用 `references/` 下的 `*-template.md`，不建 `templates/` 子目录**——①`check_bundled_refs.mjs` 已认 `references/*.md`，新目录要改解析器口径；②`bmad-project-context/references/template.md` 已存在且被 `verify.mjs:217-220` 硬断言，另立 `templates/` 会立刻产生两套模板位置 |
+| 来源 | `SOURCE.md` | 已有惯例，保留（`authoring-for-agents` / `bmad-prd` / `bmad-research` / `bmad-retro` / `java-guidance` / `bmad-build` 在用） |
+
+### 6.1.7 裁决：`reference/`（单数，vendored）vs `references/`（复数，自写）—— 保留语义区分，不改名
+
+**决策**：**reference/（单数，vendored）** = vendored 快照（上游/第三方内容的原样副本，provenance 由同目录 `ATTRIBUTION.md` 或 `SOURCE.md` 记）；**references/（复数，自写）** = 自写参考（本小队原创）。这条区分**从隐性事实升级为成文契约**。
+
+**理由**：
+
+1. **它已经承载真实语义**：`bmad-build/reference/ATTRIBUTION.md` 把归属放在 vendored 库内；混进一个目录后归属信息只能靠每篇自述，而 vendored 快照重新生成时会覆盖自述。
+2. **改名成本高、收益为零**：改名会同时打断 `ATTRIBUTION.md` 的归属路径、`SOURCE.md` 的指针、`check_bundled_refs.mjs` 的解析口径与 `verify.mjs` 对 `bmad-project-context/references/*` 的断言——纯风险无收益。
+3. **`guides/` 与 `docs/` 也是 vendored 命名空间**：「vendored 用非 `references/` 的名字」本就已成惯例，`reference/` 是其中一员；**统一命名反而是破坏既有惯例**。
+
+**迁移影响（实现时必须遵守）**：
+
+- `bmad-build/reference/`（47）、`bmad-ux/reference/`（56）、`bmad-architecture/reference/`（4）—— **一字节不动**。
+- `bmad-project-context/references/`（5）、`landing-site-guidance/references/`（9）—— 保持 `references/`，**`best-practices.md` / `template.md` 路径不变**（`verify.mjs:217-220` 继续 pass）。
+- 新增的自写文件**一律进 `references/`**；`modern-web-guidance/guides/`（216）与 `f2e-spec/docs/`（25）**保持原名**，本节不触碰。
+- `check_bundled_refs.mjs` 已同时接受 `reference/` 与 `references/` 前缀，**无需改解析器**；新增门禁只额外要求「自写新文件不得落进 `reference/`」（`reference/` 里只许出现 vendored 内容）。
+
+### 6.1.8 非编号分支怎么表达
+
+| 类型 | 我们的实例 | 结构 | 理由 |
+|---|---|---|---|
+| **循环型**（步骤内反复） | `bmad-build` 的 TDD 循环 | **不建分支文件**：循环写在 `step-03-implement.md` 内部（「红→绿→重构，每轮一次；循环内不重读其它 step」），`workflow.md` 步骤表该行加注 `loop: 本步内循环` | 循环不改变**步骤序**，建 `step-loop.md` 会让「第 3 步跳到哪」失去唯一答案 |
+| **阶段型**（严格顺序的 N 阶段） | `bmad-upstream-sync` 四阶段 | **就用编号 step**：`step-01-fetch-upstream.md` … `step-04-classify-gap.md`，**不使用 `step-oneshot.md`** | 四阶段是顺序链，编号即顺序；`step-oneshot.md` 是「另一条**完整替代路径**」，不是「另一种阶段」 |
+| **常驻协议型**（无步骤） | `bmad-squad-protocol` | **T3：不建 `workflow.md`、不建 `step-*`**；SKILL.md 只留硬纪律（阶段门命令、Token 纪律三规则、写盘边界），长表（`index.md` 格式、Roster、花名映射、交接包指针）进 `references/` | 协议每次开工/收尾都加载，拆成 step 会要求每次都读完 → 加载成本反而上升 |
+| **参照型**（并列维度，无步骤） | `java-guidance` 7 维度 | **T3：不建 `workflow.md`**；7 维度各一篇 `references/<dimension>.md`，SKILL.md 只留「7 维度速览表 + 何时用 + 强制项 checklist 指针」 | 维度并列，没有「先读哪个」的唯一答案；强行编号会制造伪顺序 |
+
+**补充（路由型）**：`bmad-research`（brief / PRFAQ 两条产出）与 `bmad-project-context`（5 模式）属**路由型**：路由表放在 `workflow.md` 里（`条件 | 读哪个 step`），**不引入 `step-oneshot.md` 这类命名**——路由条件写在表里、由 agent 读表选择，而不是由渲染器按参数分派；表就是唯一真源，多一个分支文件等于第二真源。
+
+---
+
 ## 7. 里程碑
 
 - **M0 设计**（本文）。
