@@ -276,7 +276,7 @@ node scripts/review_coverage.mjs --help   # 完整口径与 schema
   - 摘要写「覆盖率 100%」而账本里其实有 excluded/skipped 被从分母里抹掉——数字对不上分母，是账本造假的常见形态。
   - 把「读不到 / 被规则忽略 / 被过滤掉」的文件**静默略过**：既不进分母、也不声明，于是覆盖率虚高、摘要还宣称「全覆盖」——这是最隐蔽的一种假绿。
   - 只说「排除了构建产物」，不说**具体哪些文件、依据哪条规则/哪份清单**——不可核。
-- **单一真源**：账本模板与判据**只在本文件**维护；`playbooks/bmad-build/SKILL.md` 的 `Evidence` 段只留一行指针指回本文件，不复述判据。
+- **单一真源**：账本模板与判据**只在本文件**维护；`playbooks/bmad-build/references/delivery-report.md` 的 `## Evidence` 段只留一行指针指回本文件，不复述判据。
 
 ---
 

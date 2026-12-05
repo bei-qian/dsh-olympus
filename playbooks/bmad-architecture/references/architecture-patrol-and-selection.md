@@ -26,12 +26,12 @@
 
 设计里遇到**状态机 / 并发 / 数据流 / 不变量**这类**逻辑 / 状态**问题、纸面推演不够时，可用**一次性原型**（throwaway 脚本 / 伪代码 / 状态表，脱离生产代码）快速验证，再把**结论**沉淀为主源 / 指针。
 
-- **纪律正文（单一真源）见 `bmad-ux/SKILL.md`〈一次性逻辑 / 状态原型〉**：何时用、throwaway 与清理、结论留存为 `bmad-output/` 产物 / 指针、与 UI 原型模板去重、何时不该做原型——此处不复述。
+- **纪律正文（单一真源）见 `bmad-ux/step-03-write-experience-md.md` 的「## 3. 一次性逻辑 / 状态原型」节**：何时用、throwaway 与清理、结论留存为 `bmad-output/` 产物 / 指针、与 UI 原型模板去重、何时不该做原型——此处不复述。
 - **架构侧落点**：与架构相关的原型结论可直接写进 `bmad-output/architecture.md` 的对应小节（或 `bmad-output/research/proto-<问题>.md` 指针），供 ADR / 模块边界引用；结论是证据 / 指针，**非票据真相**。
 
 ## 3. 模式选型（交叉引用）
 
 后端设计模式**怎么选、要不要上**属架构决策——**归本技能（Athena）**：回答是否/为何选某个模式、边界与取舍；**落地实现归 Hephaestus**（`bmad-build`）。决策表与实现规则**只在 `bmad-build` 维护一处**，本技能**不复制正文**，只给入口：
 
-- 选型与硬规则：`bmad-build/SKILL.md` 的〈后端设计规范（取自 java-design-patterns 精选）〉节及其「问题→模式→参照路径」决策表。
+- 选型与硬规则：`bmad-build/references/backend-design-patterns.md`（首行即「# 后端设计规范（取自 java-design-patterns 精选）」）及其「问题→模式→参照路径」决策表。
 - 按需深读：`bmad-build/reference/`——先用一页摘要索引 `reference/README.md` 速查，再读 `<类别>/<pattern>.md`。
