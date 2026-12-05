@@ -51,10 +51,28 @@ const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const REPO_ROOT = resolve(dirname(SCRIPT_PATH), '..');
 const SKILL_GROUPS = ['playbooks', 'capabilities'];
 
-// Placeholder registries. Both stay empty until a skill is actually migrated
-// (B1b lands the first entry); the mechanism is what this ticket ships.
-const MIGRATED = ['bmad-tickets'];
-const TIER = { 'bmad-tickets': 'T2' };
+// Migrated registry: B1 shipped the mechanism + sample (bmad-tickets, T2);
+// B2 adds the first batch of T0 capability/guidance skills (no workflow.md).
+const MIGRATED = [
+  'bmad-tickets',
+  'capability-router',
+  'cap-task-coordination',
+  'cap-debugging-systematic',
+  'cap-security-baseline',
+  'landing-site-guidance',
+  'modern-web-guidance',
+  'f2e-spec',
+];
+const TIER = {
+  'bmad-tickets': 'T2',
+  'capability-router': 'T0',
+  'cap-task-coordination': 'T0',
+  'cap-debugging-systematic': 'T0',
+  'cap-security-baseline': 'T0',
+  'landing-site-guidance': 'T0',
+  'modern-web-guidance': 'T0',
+  'f2e-spec': 'T0',
+};
 
 const SENTINEL = '读完下面的文件之前，不许动手做任何实质工作';
 const OUTPUT_SECTION = '本技能产出写到哪';
