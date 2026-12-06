@@ -273,7 +273,7 @@ function main() {
 
   // 4e. deterministic module evals: run every capabilities/*/scripts/run_evals.mjs so a
   //     green verify.mjs in CI covers ALL capability modules (not just the router).
-  const hasNode = spawnSync('node', ['-v'], { encoding: 'utf-8' }).status === 0
+  const hasNode = spawnSync(process.execPath, ['-v'], { encoding: 'utf-8' }).status === 0
   check(hasNode, 'node is required to run capability module evals (deterministic layer)')
   const ranEvalModules = []
   if (isDir(capabilities) && hasNode) {
