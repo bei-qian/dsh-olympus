@@ -4,6 +4,10 @@
   "decidedBy": "用户 2026-12-01 拍板「登记历史豁免」",
   "generatedAt": "2026-12-01",
   "baseline": "squad_validate 在 2026-12-01 报「done 但缺人确认痕迹 72 张」，本名单逐 id 抄自该次输出",
+  "appliesTo": [
+    "bmad-output"
+  ],
+  "appliesToNote": "本名单只对「被校验目录的 basename」命中此数组者生效（如 legacy `bmad-output/`）。校验其它目录（如 `olympus-output/`）时按空集处理——不应用豁免、也不报「陈旧」。这是运行时判据字段，非文字说明。",
   "source": [
     "bmad-output/stories/story-095.md",
     "bmad-output/research/review-epic-031.md",
