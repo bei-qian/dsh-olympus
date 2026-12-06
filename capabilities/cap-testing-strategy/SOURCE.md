@@ -8,8 +8,8 @@
 |---|---|---|---|---|
 | **jerdaw/agentic-best-practices** | @ commit `a3e29458…67dcd3d4`（2026-07-29） | **MIT**（`LICENSE`） | 行为导向测试、证伪/变异思维、测试金字塔、风险/覆盖优先级 | adapt（思想） |
 | **BMad Test Architecture（TEA）** `bmad-method-test-architecture-enterprise` | @ commit `9f90beab`（v4.10.2） | **MIT**（`LICENSE`） | 风险治理、测试层级框架、测试质量/evidence-integrity、置信门、索引式追溯（`tea-index` 思想）；v4.4.0 追加：零动作缺陷探针（zero-action defect probe）、覆盖排除显式登记（coverage exclusion）、证据按版本/材料摘要绑定、变更即 stale（evidence-digest binding）、发布前就绪清单（pre-PR readiness checklist）、弱化机制不得冒充保证（no-weak-guarantee）；v4.5.0 追加：**A 不可测验收标准的显式上报与受控降级**、**B 可配置门禁阈值 + 阈值来源溯源 + 非法即拒**；v4.6.1 追加：**A1 失败归因分类** / **A2 缺陷登记+一次性处置纪律**；v4.10.2 追加：**AC 粒度（一条 AC 一个可观察响应，复合 AC 必须拆）** | adapt（**思想改编·零逐字**；**已去 Playwright-Pact-uv 栈绑定**） |
-| **BMAD-METHOD** · `bmad-qa-generate-e2e` | @ commit `e435a225…178b98df3`（2026-11-22） | **MIT**（`LICENSE`） | E2E 生成与对齐方式 | reference（方法思想） |
-> 〔`BMAD-METHOD` v6 克隆已于 2026-12-05 删除，pin 保留为历史归属基线〕
+| **BMAD-METHOD** · `skills/method/bmad-qa-generate-e2e-tests` | @ commit `c978bf8542c3f13f734dc70356266d40514c3a94`（v7.2.0） | **MIT**（`LICENSE`） | E2E 生成与对齐方式 | reference（方法思想） |
+> 〔参照线已重定至 v7.2.0（`c978bf8542c3f13f734dc70356266d40514c3a94`），仅方法论对齐（零逐字）〕
 | **nexu-io/open-design** / **wshobson/agents** | open-design @ `e033aad1…d7fd32619`；wshobson @ `12bcec79…bf5e96d0` | Apache-2.0 / MIT | 渲染-截图验证思路（多数已内置，未新增实现） | reference（思想） |
 | **skills · engineering/tdd** | `skills/skills/engineering/tdd/SKILL.md`（本地快照，2026-11-26 复核） | **MIT**（`LICENSE`） | 「好测试=验证行为（经公共接口、非实现细节）」、TDD **纵向切片 / tracer bullet**、测试反模式（implementation-coupled / 断言脆弱等）识别；只取思想，判据与反模式清单自写 | adapt（**思想改编·零逐字**；2026-11-26 增补） |
 
