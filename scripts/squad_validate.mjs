@@ -29,7 +29,7 @@
  *   see the status-ownership table in the protocol)
  */
 import { existsSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { join, resolve, isAbsolute, dirname } from 'node:path';
+import { join, resolve, isAbsolute, dirname, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -86,10 +86,19 @@ const PROXIMITY_WINDOW = 12;
 // ---------------------------------------------------------------------------
 const EXEMPTIONS_PATH = fileURLToPath(new URL('./legacy-done-exemptions.json', import.meta.url));
 
-function loadExemptions(p = EXEMPTIONS_PATH) {
+function loadExemptions(p = EXEMPTIONS_PATH, targetDir = null) {
   if (!existsSync(p)) return new Set();
   try {
     const data = JSON.parse(readFileSync(p, 'utf-8'));
+    // 适用范围（appliesTo）：名单只对声明目录生效，按被校验目录的 basename 精确匹配。
+    // 历史豁免是为 legacy `bmad-output/` 存量 done 票登记的；校验其它目录（如
+    // `olympus-output/`）时若照旧无条件加载，名单里每个 id 都命中不到 → 误报「陈旧」。
+    // 因此：声明了 appliesTo 且当前目录不匹配 → 按空集处理（natural 地不产生陈旧告警）。
+    // 未声明 appliesTo 的旧格式 → 保持历史行为（对任意目录生效），向后兼容。
+    if (Array.isArray(data.appliesTo) && data.appliesTo.length) {
+      const dirName = targetDir ? basename(resolve(targetDir)) : null;
+      if (!dirName || !data.appliesTo.includes(dirName)) return new Set();
+    }
     return new Set(Array.isArray(data.ids) ? data.ids : []);
   } catch (e) {
     // 名单坏了就当作空集：宁可多报 WARN，也不静默放行。
@@ -421,28 +430,44 @@ function selfTest() {
     console.log(`  反例（done 仅有移除类授权行，必须 WARN）：${removalOnlyOk ? 'PASS ✓ WARN + exit ' + removalOnly.status : 'FAIL ✗ exit ' + removalOnly.status + ' ' + tail(removalOnly)}`);
 
     // ---- story-095：历史豁免层（名单内不 WARN / 名单外必须 WARN / 名单陈旧要提示）----
+    // 豁免只作用于其声明的 legacy 目录（legacy-done-exemptions.json 的 appliesTo，
+    // 按被校验目录 basename 匹配）。故这些 fixture 目录的 basename 必须是 `bmad-output`，
+    // 才能真实地让豁免层生效——否则豁免不加载，下面的「名单内不 WARN」例会假红。
     // ① 豁免例：id 在名单内（story-003 是真实存量票 id）+ done + 无授权行 → 不 WARN。
-    const exemptDir = join(tmp, 'exempt');
+    const exemptDir = join(tmp, 'exempt', 'bmad-output');
     buildDoneFixture(exemptDir, null, 'ac', 'story-003');
     const exempt = spawnSync(process.execPath, [selfPath, exemptDir], { encoding: 'utf-8' });
     const exemptOut = (exempt.stdout || '') + (exempt.stderr || '');
     const exemptOk = exempt.status === 0 && !/done 但缺人确认痕迹/.test(exemptOut);
-    console.log(`  豁免例（名单内 done 票无授权行，应不 WARN）：${exemptOk ? 'PASS ✓ 无 WARN exit ' + exempt.status : 'FAIL ✗ exit ' + exempt.status + ' ' + tail(exempt)}`);
+    console.log(`  豁免例（legacy bmad-output 名单内 done 票无授权行，应不 WARN）：${exemptOk ? 'PASS ✓ 无 WARN exit ' + exempt.status : 'FAIL ✗ exit ' + exempt.status + ' ' + tail(exempt)}`);
 
-    // ② 名单外例：同一 fixture 换成名单外 id（story-901）→ 必须 WARN 且点名。
+    // ② 名单外例：同一 legacy 语境换成名单外 id（story-901）→ 必须 WARN 且点名。
     //    这是「豁免 ≠ 关掉检查」的证伪点：若豁免被写成 `return []` / 整段跳过，此例变红。
-    const notExemptDir = join(tmp, 'not-exempt');
+    const notExemptDir = join(tmp, 'not-exempt', 'bmad-output');
     buildDoneFixture(notExemptDir, null, 'ac', 'story-901');
     const notExempt = spawnSync(process.execPath, [selfPath, notExemptDir], { encoding: 'utf-8' });
     const notExemptOut = (notExempt.stdout || '') + (notExempt.stderr || '');
     const notExemptOk = notExempt.status === 0
       && /done 但缺人确认痕迹/.test(notExemptOut) && notExemptOut.includes('story-901');
-    console.log(`  名单外例（名单外 done 票无授权行，必须 WARN）：${notExemptOk ? 'PASS ✓ WARN + exit ' + notExempt.status : 'FAIL ✗ exit ' + notExempt.status + ' ' + tail(notExempt)}`);
+    console.log(`  名单外例（legacy bmad-output 名单外 done 票无授权行，必须 WARN）：${notExemptOk ? 'PASS ✓ WARN + exit ' + notExempt.status : 'FAIL ✗ exit ' + notExempt.status + ' ' + tail(notExempt)}`);
 
     // ③ 名单陈旧例：fixture 里只有 story-003，名单里其余 71 个 id 都命中不到 → 报陈旧。
     //    （复用 ① 的输出，避免再造一份 fixture。）
     const staleOk = exempt.status === 0 && /豁免名单陈旧/.test(exemptOut);
-    console.log(`  名单陈旧例（名单 id 命中不到 done 票，应报陈旧）：${staleOk ? 'PASS ✓ WARN + exit ' + exempt.status : 'FAIL ✗ exit ' + exempt.status + ' ' + tail(exempt)}`);
+    console.log(`  名单陈旧例（legacy bmad-output 名单 id 命中不到 done 票，应报陈旧）：${staleOk ? 'PASS ✓ WARN + exit ' + exempt.status : 'FAIL ✗ exit ' + exempt.status + ' ' + tail(exempt)}`);
+
+    // ④ 非 legacy 目录例（AC-1 回归）：被校验目录 basename 不是 bmad-output（如 olympus-output），
+    //    即使 id 在名单内（story-003）也不得豁免 → 必须 WARN，且不得报「豁免名单陈旧」。
+    //    这是本次修复的确定性回归点：修前豁免无条件加载 → 此例假绿（无 WARN + 报陈旧）= 红；
+    //    修后豁免只对 bmad-output 生效 → 此例 WARN 且无陈旧 = 绿。
+    const otherScopeDir = join(tmp, 'other-scope', 'olympus-output');
+    buildDoneFixture(otherScopeDir, null, 'ac', 'story-003');
+    const otherScope = spawnSync(process.execPath, [selfPath, otherScopeDir], { encoding: 'utf-8' });
+    const otherScopeOut = (otherScope.stdout || '') + (otherScope.stderr || '');
+    const otherScopeOk = otherScope.status === 0
+      && /done 但缺人确认痕迹/.test(otherScopeOut) && otherScopeOut.includes('story-003')
+      && !/豁免名单陈旧/.test(otherScopeOut);
+    console.log(`  非 legacy 目录例（olympus-output 下名单内 id 也不豁免、不报陈旧）：${otherScopeOk ? 'PASS ✓ WARN + exit ' + otherScope.status : 'FAIL ✗ exit ' + otherScope.status + ' ' + tail(otherScope)}`);
 
     // ---- story-123：双布局 self-test（三组：合法容器 / 同 id 双载 / archive done 行）----
     const contDir = join(tmp, 'container');
@@ -486,7 +511,7 @@ function selfTest() {
 
     ok = redOk && greenOk && doneRedOk && doneGreenOk && refOk
       && boldOk && boldRemovalOk && plainOk && removalOnlyOk
-      && exemptOk && notExemptOk && staleOk
+      && exemptOk && notExemptOk && staleOk && otherScopeOk
       && contOk && dtOk && arcRedOk && arcGreenOk && xcRedOk && xcGreenOk;
   } finally {
     try { rmSync(tmp, { recursive: true, force: true }); } catch { /* best effort */ }
@@ -642,7 +667,7 @@ function main() {
   //
   // story-095：存量票走显式豁免名单（`scripts/legacy-done-exemptions.json`）。
   // 名单命中 → 跳过本票的这一条 WARN；名单外缺授权行仍照报。豁免只减噪，不放宽判据。
-  const EXEMPT = loadExemptions();
+  const EXEMPT = loadExemptions(EXEMPTIONS_PATH, dir);
   const doneWithoutAuth = [];
   const exemptSeen = new Set();
   for (const t of tickets) {
