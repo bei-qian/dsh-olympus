@@ -1,6 +1,6 @@
 # Routing Rules · 路由判据与确定性校验规则
 
-本文件把 `bmad-output/capability/CAPABILITY_ROUTING_DESIGN.md` §1（信号）与 §2.2（选择记录 schema + 6 条规则）写成**可执行判据**。`scripts/validate_selection.mjs` 即按此实现。
+本文件把 `olympus-output/capability/CAPABILITY_ROUTING_DESIGN.md` §1（信号）与 §2.2（选择记录 schema + 6 条规则）写成**可执行判据**。`scripts/validate_selection.mjs` 即按此实现。
 
 ---
 

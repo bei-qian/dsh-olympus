@@ -9,7 +9,7 @@
  *
  * Why: the verify entrypoint only counts presets/delegates/model-selection; it never
  * checked which preset may bash / write / applyPatch / control / subagent. Murat's two
- * mutation experiments (M-A: lead tool-fs.write false→true; M-B: give preset-bmad-analyst
+ * mutation experiments (M-A: lead tool-fs.write false→true; M-B: give preset-analyst
  * a tool-subagent) both slipped through the old gate with exit 0. This gate closes that
  * blind spot and keeps issue-04/05/06 from silently regressing.
  *
@@ -17,7 +17,7 @@
  * every expectation (bash/jobs/web/fs/control/subagent) is derived from that table.
  *
  * What it asserts (per preset, by slicing the generated patch into preset segments):
- *   - config.id matches `preset-<id>` (preset-bmad-foo ⇄ config.id bmad-foo)
+ *   - config.id matches `preset-<id>` (preset-foo ⇄ config.id foo)
  *   - `name: 'dsh-olympus/presets/<role>'` points at an existing presets/<role>/index.js
  *   - the minimal indentation tree is well formed: no indentation drift, no duplicate keys
  *   - leader tool-fs has write/edit/applyPatch explicitly false (M-A guard)

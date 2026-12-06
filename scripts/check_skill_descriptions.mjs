@@ -19,8 +19,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 // 7 个目标 playbook（description 必须补「何时用 / Use when…」触发语）
 const TARGET_PLAYBOOKS = [
-  'bmad-architecture', 'bmad-build', 'bmad-prd', 'bmad-research',
-  'bmad-test-strategy', 'bmad-tickets', 'bmad-ux',
+  'olympus-architecture', 'olympus-build', 'olympus-prd', 'olympus-research',
+  'olympus-test-strategy', 'olympus-tickets', 'olympus-ux',
 ]
 
 // 识别触发短语正则集（命中任一即视为合格）。dev 可扩充，但只增不改语义。

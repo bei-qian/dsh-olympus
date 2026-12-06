@@ -26,7 +26,7 @@
 | 性能预算表（指标 / WARN / FAIL 三列结构） | `references/perf-budget.md` |
 | 收尾门流程（arm、轮次上限、豁免 schema、不困住 agent） | `references/finish-gate.md` |
 
-上游原文的具体行号、逐单元 absorb / skip 分类与理由见调研简报 `bmad-output/research/brief-taste-skill-absorb.md` §3（本队自有文档，非上游内容）。
+上游原文的具体行号、逐单元 absorb / skip 分类与理由见调研简报 `olympus-output/research/brief-taste-skill-absorb.md` §3（本队自有文档，非上游内容）。
 
 ## 未纳入（skip 清单）
 
@@ -46,5 +46,5 @@
 2. **数值是「上游自述」或「默认值」，本队未复测。** 屏级节奏、站点类型样本量、动效时长与性能阈值的具体数字来自上游调研文案或本队 house taste，未做等规模复测；brief 可覆盖。
 3. **中文文案 tell 词表是初版、待校准。** 词表的单一真源是检查脚本的 `P8` 默认表，由另一名成员维护与校准；本目录 `copy-tells.md` 只放 10 个**示例**并指向它，避免双份词表漂移。
 4. **只到「参照」层，不含工具链。** 本目录纯 markdown、零运行时依赖、不联网；L0 检查的实现在 `dsh-olympus/scripts/check_prototype.mjs`（落地页规则挂 `--surface landing`、默认关），不属于本篇的复制范围。
-5. **上游会漂移。** 本目录只承诺与上述 pin 对应；上游后续变更由 `bmad-upstream-sync` 例程复核（映射表已登记该 pin），不在此处追更。
+5. **上游会漂移。** 本目录只承诺与上述 pin 对应；上游后续变更由 `olympus-upstream-sync` 例程复核（映射表已登记该 pin），不在此处追更。
 6. **不含第三方素材。** 上游示例与赞助商图片的第三方许可不随 MIT 传递；本目录不含任何图片与品牌资产。

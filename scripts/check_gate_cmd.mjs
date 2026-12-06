@@ -4,7 +4,7 @@
  *
  * Pins exactly two things — nothing more:
  *   1) The ONE phase-gate command every squad member copies verbatim from the
- *      protocol (`playbooks/bmad-squad-protocol/SKILL.md`) is still valid:
+ *      protocol (`playbooks/olympus-squad-protocol/SKILL.md`) is still valid:
  *        - scripts/gate_report.mjs (story-083: the single gate entry) exists and is
  *          executable (`--help` exits 0);
  *        - scripts/squad_validate.mjs (the validator gate_report wraps) exists and is
@@ -35,7 +35,7 @@ const GATE_REL = '../../scripts/gate_report.mjs';
 const REL = '../../scripts/squad_validate.mjs';
 const GATE_SCRIPT = join(ROOT, 'scripts/gate_report.mjs');
 const VALIDATOR = join(ROOT, 'scripts/squad_validate.mjs');
-const PROTOCOL = join(ROOT, 'playbooks/bmad-squad-protocol/SKILL.md');
+const PROTOCOL = join(ROOT, 'playbooks/olympus-squad-protocol/SKILL.md');
 const CAPABILITIES = join(ROOT, 'capabilities');
 const INDEX = join(CAPABILITIES, 'capability-router/references/capability-index.yaml');
 

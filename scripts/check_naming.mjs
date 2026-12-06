@@ -18,7 +18,7 @@
  *   4) 上述文件的 meta.description 不含 bmad（白名单见 ALLOWED_TOKENS：这些是本次
  *      明确不动的「路径 / skill id 契约」）。
  *
- * 另含「命名元变量」门禁（issue-29）：persona/*.md、bmad-squad-protocol/SKILL.md、
+ * 另含「命名元变量」门禁（issue-29）：persona/*.md、olympus-squad-protocol/SKILL.md、
  * cordis.patch.yml 不得出现反引号包围的 `[a-z]+-n` 占位字面量，且 Roster 表须有 7 个
  * 成员行、每行第三列含 `-1` 示例。
  *
@@ -39,8 +39,10 @@ const PATCH = path.join(ROOT, 'cordis.patch.yml')
 
 const EXPECTED_PKG_NAME = 'dsh-olympus'
 const BANNED_TOKEN = 'bmad' // 小写比较，覆盖 BMad / bmad / BMAD
-// 「本次明确不动的契约」：允许出现在提示/描述文本里的路径与 skill id 前缀。
-const ALLOWED_TOKENS = ['bmad-output', 'bmad-squad-protocol', 'playbooks/bmad-', 'skills/bmad-', 'bmad-agent-' ]
+// 去品牌完成（本次 refactor bmad- → olympus-）：描述类文本里已无 bmad 契约需要
+// grandfather，白名单清空。商标红线不变——BANNED_TOKEN 仍为 bmad，package name /
+// preset id / 卡片标题照旧零容忍；上游 MIT 归属另见 ATTRIBUTION.md / LICENSE-BMAD-METHOD.txt。
+const ALLOWED_TOKENS = []
 
 const errors = []
 const fail = (msg) => errors.push(msg)
@@ -158,7 +160,7 @@ if (isDir(personaDir)) {
 }
 
 // 5b) SKILL.md（含正向断言：Roster 表 7 个成员行、第三列含 -1 示例）
-const PROTO_SKILL = path.join(ROOT, 'playbooks', 'bmad-squad-protocol', 'SKILL.md')
+const PROTO_SKILL = path.join(ROOT, 'playbooks', 'olympus-squad-protocol', 'SKILL.md')
 let proto = ''
 try {
   proto = fs.readFileSync(PROTO_SKILL, 'utf-8')

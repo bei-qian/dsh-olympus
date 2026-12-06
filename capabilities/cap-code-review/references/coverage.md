@@ -263,9 +263,9 @@ node scripts/review_coverage.mjs --help   # 完整口径与 schema
 
 覆盖率不是评审者的内部草稿：**它和「哪些被排除、为什么」一起，必须出现在交付摘要里**，否则读者只看到一个数字、看不到数字背后的取舍。
 
-**价值在位置**：判据由本文件（`cap-code-review`）定义，**呈现**落在交付侧（`playbooks/bmad-build` 的 `Evidence` 段）——因为摘要是给**非评审者**看的，是跨模块的交接面。判据单一真源在此，交付侧只留指针。
+**价值在位置**：判据由本文件（`cap-code-review`）定义，**呈现**落在交付侧（`playbooks/olympus-build` 的 `Evidence` 段）——因为摘要是给**非评审者**看的，是跨模块的交接面。判据单一真源在此，交付侧只留指针。
 
-- **交付摘要（`bmad-build` 的 `Evidence` 段 / 评审报告证据段）必须包含四件事**：
+- **交付摘要（`olympus-build` 的 `Evidence` 段 / 评审报告证据段）必须包含四件事**：
   1. **`coverage_rate` 数值与分子分母**（如 `coverage_rate=0.6667 = reviewed 2/3`）；
   2. **账本终态分布**（`reviewed` / `excluded` / `skipped` 各几个）；
   3. **排除与被跳过的清单及其理由**——理由照抄账本原文，不要概括成「若干生成物」；
@@ -276,7 +276,7 @@ node scripts/review_coverage.mjs --help   # 完整口径与 schema
   - 摘要写「覆盖率 100%」而账本里其实有 excluded/skipped 被从分母里抹掉——数字对不上分母，是账本造假的常见形态。
   - 把「读不到 / 被规则忽略 / 被过滤掉」的文件**静默略过**：既不进分母、也不声明，于是覆盖率虚高、摘要还宣称「全覆盖」——这是最隐蔽的一种假绿。
   - 只说「排除了构建产物」，不说**具体哪些文件、依据哪条规则/哪份清单**——不可核。
-- **单一真源**：账本模板与判据**只在本文件**维护；`playbooks/bmad-build/references/delivery-report.md` 的 `## Evidence` 段只留一行指针指回本文件，不复述判据。
+- **单一真源**：账本模板与判据**只在本文件**维护；`playbooks/olympus-build/references/delivery-report.md` 的 `## Evidence` 段只留一行指针指回本文件，不复述判据。
 
 ---
 

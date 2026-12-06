@@ -16,9 +16,9 @@ description: 写 / 改 playbook 或 capability 文档时遵循的写作规范（
 
 ## 何时不用
 
-- 写**产品内**叙事 / 简报 / PRFAQ / 营销文案 → 不用本技能，去 `bmad-research` 或 `playbooks/landing-site-guidance/`（叙事文档不套受控语言）。
+- 写**产品内**叙事 / 简报 / PRFAQ / 营销文案 → 不用本技能，去 `olympus-research` 或 `playbooks/landing-site-guidance/`（叙事文档不套受控语言）。
 - 要选「本次任务该加载哪些能力」→ 不用本技能，去 `capability-router`。
-- 要写 PRD 需求条文的具体句式与编号 → 不用本技能，去 `bmad-prd`；本技能只给受控语言的通用写法。
+- 要写 PRD 需求条文的具体句式与编号 → 不用本技能，去 `olympus-prd`；本技能只给受控语言的通用写法。
 
 ## 读取协议
 

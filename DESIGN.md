@@ -215,16 +215,16 @@ dsh-olympus/
 
 来自上游 `method` 模块的六个命名专家（+ 可选 TEA 模块的 Argus），本小队以希腊神话花名自称：
 
-| 预设 id | 角色 | BMad 技能 | 适合委派的工作 | 关键工具 |
-|---|---|---|---|---|
+| 预设 id | 角色 | 本队技能 | 适合委派的工作 | 关键工具 |
+|---|---|---|
 | `squad-lead` | 调度/交付负责人（Hermes） | （无实现） | 路由、拆解、协调、验收判定 | 委派工具 + team board + 只读 fs + todo + ask |
-| `analyst` | Apollo 业务分析师 | `bmad-agent-analyst`, `bmad-deep-recon`, `bmad-brainstorming`, `bmad-forge-idea` | 调研、市场/竞品、brief、PRFAQ、BRD | fs, fs-search, web, bash, todo, skill |
-| `pm` | Prometheus 产品经理 | `bmad-agent-pm` | PRD 及各类规划文档、就绪度检查 | fs, fs-search, web, todo, skill |
-| `po` | Themis 产品负责人 | `bmad-agent-po` | 写票据需求、切 epic/story、跑票板、变更重规划 | fs, fs-search, todo, skill |
-| `ux` | Ariadne UX 设计师 | `bmad-agent-ux-designer`, `bmad-ux` | 外观与行为（DESIGN.md / EXPERIENCE.md） | fs, fs-search, todo, skill |
-| `architect` | Athena 架构师 | `bmad-agent-architect`, `bmad-architecture` | 技术决策、架构脊（architecture spine） | fs, fs-search, todo, skill |
-| `dev` | Hephaestus 开发者 | `bmad-agent-dev`, `bmad-build`, `bmad-code-review`, `bmad-retrospective` | 实现 story、写测试、评审、回顾 | fs(+write/edit), fs-search, bash, jobs, todo, skill |
-| `tea`（可选） | Argus 测试架构师 | `bmad-tea*` | 测试策略、框架、自动化、发布门禁 | fs, fs-search, bash, jobs, todo, skill |
+| `analyst` | Apollo 业务分析师 | `olympus-research` | 调研、市场/竞品、brief、PRFAQ、BRD | fs, fs-search, web, bash, todo, skill |
+| `pm` | Prometheus 产品经理 | `olympus-prd` | PRD 及各类规划文档、就绪度检查 | fs, fs-search, web, todo, skill |
+| `po` | Themis 产品负责人 | `olympus-tickets` | 写票据需求、切 epic/story、跑票板、变更重规划 | fs, fs-search, todo, skill |
+| `ux` | Ariadne UX 设计师 | `olympus-ux` | 外观与行为（DESIGN.md / EXPERIENCE.md） | fs, fs-search, todo, skill |
+| `architect` | Athena 架构师 | `olympus-architecture` | 技术决策、架构脊（architecture spine） | fs, fs-search, todo, skill |
+| `dev` | Hephaestus 开发者 | `olympus-build` | 实现 story、写测试、评审、回顾 | fs(+write/edit), fs-search, bash, jobs, todo, skill |
+| `tea`（可选） | Argus 测试架构师 | `olympus-test-strategy` | 测试策略、框架、自动化、发布门禁 | fs, fs-search, bash, jobs, todo, skill |
 
 > 编制可按项目裁剪：小而快的项目用 `lead + analyst + architect + dev` 即可；重合规项目加 `tea`。
 > 预设行无法从预设选择器里隐藏 —— 名称/描述必须写明「供小队使用」，避免用户手动误选成员预设单干。
@@ -263,8 +263,8 @@ Leader 的 persona 承载 Multica 的 *Operating Protocol + Roster + Instruction
 | Team 模式默认 off，按根会话开关 | 小队会话需先开「Use Agent Teams」 | v1：提示用户开启，或在**专用 squad profile** 里 override `defaultEnabled: true`（影响全 profile，慎用）；v2：`squad_run` 程序化开启 |
 | 预设行不能从选择器隐藏 | 用户可能误选成员预设单干 | 名称/描述显式标注「供小队使用」 |
 | Agent Teams 成员共享工作区、无 worktree | 并行写会互相覆盖 | Leader 分配 `writeScopes`；构建任务串行/分目录；最终 diff 由 Leader 复核 |
-| BMad 技能来源 | 需能在任意机器随插件分发 | 已采用：**零依赖 playbooks + capabilities 均随包**（流程 playbook 在 `playbooks/`、能力库在 `capabilities/`，作为两个 `customSkillDirs` 根随包分发），**无需目标项目 `_bmad/`、Python/uv**；上游 BMad 技能**不随包、不留仓**；MIT 全文在根 `LICENSE-BMAD-METHOD.txt` 随包分发（issue-06 方案 B + issue #16 方案 C） |
-| Playbook 技能清单 | 使用者需知道有哪些流程 playbook | `playbooks/` 下共 **10 份 `bmad-*` 流程 playbook**（含新增 `bmad-upstream-sync` 上游更新吸收例程）+ `modern-web-guidance` 前端参照（非 `bmad-*`）+ `authoring-for-agents` 写作规范参照（非 `bmad-*`）+ `landing-site-guidance` 落地页 / 官网参照（非 `bmad-*`）；新增 playbook 靠 `customSkillDirs` 自动可见，无需改 preset |
+| 技能来源 | 需能在任意机器随插件分发 | 已采用：**零依赖 playbooks + capabilities 均随包**（流程 playbook 在 `playbooks/`、能力库在 `capabilities/`，作为两个 `customSkillDirs` 根随包分发），**无需目标项目 `_bmad/`、Python/uv**；上游技能**不随包、不留仓**；MIT 全文在根 `LICENSE-BMAD-METHOD.txt` 随包分发（issue-06 方案 B + issue #16 方案 C） |
+| Playbook 技能清单 | 使用者需知道有哪些流程 playbook | `playbooks/` 下共 **10 份 `olympus-*` 流程 playbook**（含新增 `olympus-upstream-sync` 上游更新吸收例程）+ `modern-web-guidance` 前端参照（非 `olympus-*`）+ `authoring-for-agents` 写作规范参照（非 `olympus-*`）+ `landing-site-guidance` 落地页 / 官网参照（非 `olympus-*`）；新增 playbook 靠 `customSkillDirs` 自动可见，无需改 preset |
 | 提示文件注入 | persona prefix 是字符串 | 用 `!!js` + `baseUrl` 从 `persona/*.md` 读取，安装后可迁移 |
 | KV cache | 预设组成变化会使缓存失效 | 预设保持稳定；成员/角色不频繁改 |
 | 安装 = 在 Host 进程执行插件代码 | 需 Full access / 审批 | 装前先 `plugin_manager list_*` 核对，再 `install_bundle` |
@@ -273,13 +273,13 @@ Leader 的 persona 承载 Multica 的 *Operating Protocol + Roster + Instruction
 
 ## 6.1 技能文件布局（A 轴）契约
 
-> 本节是 A 轴契约的**单一真源**。`bmad-output/architecture.md` 的「结构对齐 v7 · 技能文件布局（A 轴）」章承载论证、分档表与迁移计划；两处如有出入，以本节为准。
+> 本节是 A 轴契约的**单一真源**。`olympus-output/architecture.md` 的「结构对齐 v7 · 技能文件布局（A 轴）」章承载论证、分档表与迁移计划；两处如有出入，以本节为准。
 
 ### 6.1.1 范围与红线
 
 - **A 轴定位**：本节只定**技能文件布局**（SKILL.md / workflow / step / references 的分层与命名）。模块分组与 `bmod.toml`、四层票据树、配置分层 TOML、运行时平台 uv + Python 这四轴（B/C/D/E）**已判定不做**，此处不展开理由。
 - **红线（零依赖）**：只用 **Markdown + 零依赖 `.mjs` 校验器**。**不引入 uv / Python / npm 包 / 渲染器 / 运行时 fetch。**
-- 取代关系：本节**部分取代** `bmad-output/architecture.md` 中「authoring-for-agents v1 不拆 `references/`」一条（其余决策仍有效）。本节不新增 ADR 编号，ADR 正文仍以 `architecture.md` 为准。
+- 取代关系：本节**部分取代** `olympus-output/architecture.md` 中「authoring-for-agents v1 不拆 `references/`」一条（其余决策仍有效）。本节不新增 ADR 编号，ADR 正文仍以 `architecture.md` 为准。
 
 ### 6.1.2 核心结论：不照抄「薄」，照抄「分层」
 
@@ -302,7 +302,7 @@ v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv
 1. **frontmatter**：`name`（**必须 == 目录名且 kebab-case**，`verify.mjs` 与 capabilities 4d 块为既有硬约束）+ `description`（含触发语，`check_skill_descriptions.mjs` 在管）。
 2. **`## 何时用` / `## 何时不用`**：正向触发 + 明确边界（「不用本技能，去 X」），防止能力误触发。
 3. **`## 读取协议`**：§6.1.5 的标准措辞。**哨兵行与第 3–5 条在全部技能里逐字一致**；只有第 1–2 条按 T0/T1/T2 变体替换。
-4. **`## 本技能产出写到哪`**：确切路径（`bmad-output/...` 或该 skill 自身目录），与 `bmad-squad-protocol` 的固定目录一致。
+4. **`## 本技能产出写到哪`**：确切路径（`olympus-output/...` 或该 skill 自身目录），与 `olympus-squad-protocol` 的固定目录一致。
 5. **`## 完成判据`**：3–6 条可勾选的完成条件——不是「做好了」，而是「哪个文件存在 / 哪条命令 exit 0 / 哪个章节齐全」。
 
 ### 6.1.4 SKILL.md 里**必须没有**的（以及行数上限）
@@ -312,7 +312,7 @@ v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv
 - 模板全文（该进 `references/*-template.md`）。
 - **任何 >15 行的代码块**（含 shell 片段）；门禁命令只留一行。
 
-**行数上限 = 60 行**（`SKILL.md` ≤60 物理行，含 frontmatter 与空行）。理由：60 是「一屏可读完 + 五段必需内容放得下」的经验上界，不随 v7 区间浮动；且 60 而非 40，是因为 `bmad-squad-protocol` 作为常驻协议必须自带硬纪律摘要（阶段门命令、Token 纪律三规则、写盘边界），40 行会逼出「协议摘要 → 再跳 references」的双跳，反而增加退化风险。
+**行数上限 = 60 行**（`SKILL.md` ≤60 物理行，含 frontmatter 与空行）。理由：60 是「一屏可读完 + 五段必需内容放得下」的经验上界，不随 v7 区间浮动；且 60 而非 40，是因为 `olympus-squad-protocol` 作为常驻协议必须自带硬纪律摘要（阶段门命令、Token 纪律三规则、写盘边界），40 行会逼出「协议摘要 → 再跳 references」的双跳，反而增加退化风险。
 
 ### 6.1.5 标准「读取协议」措辞（单一真源，原文照贴）
 
@@ -346,8 +346,8 @@ v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv
 | 流程 | `workflow.md` | **仅 T2**（≥2 个强制步骤或 ≥2 条路由）；单文件、≤80 行，只放「步骤表 + 路由表 + 硬纪律一句 + 产出清单」 |
 | 步骤 | `step-NN-<verb>-<object>.md` | **仅 T2**；`NN` 为**两位十进制**、从 `01` 起**连续无缺号无重号**；`<verb>-<object>` 用 kebab-case（如 `step-02-plan.md`）；单步 ≤120 行 |
 | 深读参考 | `references/<topic>.md` | T1/T2/T3 按需；`<topic>` kebab-case、**一主题一篇**、不得 `references/misc.md` 这类垃圾桶 |
-| 模板 | `references/<name>-template.md` | 需被逐字复制的骨架。**裁决：用 `references/` 下的 `*-template.md`，不建 `templates/` 子目录**——①`check_bundled_refs.mjs` 已认 `references/*.md`，新目录要改解析器口径；②`bmad-project-context/references/template.md` 已存在且被 `verify.mjs:217-220` 硬断言，另立 `templates/` 会立刻产生两套模板位置 |
-| 来源 | `SOURCE.md` | 已有惯例，保留（`authoring-for-agents` / `bmad-prd` / `bmad-research` / `bmad-retro` / `java-guidance` / `bmad-build` 在用） |
+| 模板 | `references/<name>-template.md` | 需被逐字复制的骨架。**裁决：用 `references/` 下的 `*-template.md`，不建 `templates/` 子目录**——①`check_bundled_refs.mjs` 已认 `references/*.md`，新目录要改解析器口径；②`olympus-project-context/references/template.md` 已存在且被 `verify.mjs:217-220` 硬断言，另立 `templates/` 会立刻产生两套模板位置 |
+| 来源 | `SOURCE.md` | 已有惯例，保留（`authoring-for-agents` / `olympus-prd` / `olympus-research` / `olympus-retro` / `java-guidance` / `olympus-build` 在用） |
 
 ### 6.1.7 裁决：`reference/`（单数，vendored）vs `references/`（复数，自写）—— 保留语义区分，不改名
 
@@ -355,14 +355,14 @@ v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv
 
 **理由**：
 
-1. **它已经承载真实语义**：`bmad-build/reference/ATTRIBUTION.md` 把归属放在 vendored 库内；混进一个目录后归属信息只能靠每篇自述，而 vendored 快照重新生成时会覆盖自述。
-2. **改名成本高、收益为零**：改名会同时打断 `ATTRIBUTION.md` 的归属路径、`SOURCE.md` 的指针、`check_bundled_refs.mjs` 的解析口径与 `verify.mjs` 对 `bmad-project-context/references/*` 的断言——纯风险无收益。
+1. **它已经承载真实语义**：`olympus-build/reference/ATTRIBUTION.md` 把归属放在 vendored 库内；混进一个目录后归属信息只能靠每篇自述，而 vendored 快照重新生成时会覆盖自述。
+2. **改名成本高、收益为零**：改名会同时打断 `ATTRIBUTION.md` 的归属路径、`SOURCE.md` 的指针、`check_bundled_refs.mjs` 的解析口径与 `verify.mjs` 对 `olympus-project-context/references/*` 的断言——纯风险无收益。
 3. **`guides/` 与 `docs/` 也是 vendored 命名空间**：「vendored 用非 `references/` 的名字」本就已成惯例，`reference/` 是其中一员；**统一命名反而是破坏既有惯例**。
 
 **迁移影响（实现时必须遵守）**：
 
-- `bmad-build/reference/`（47）、`bmad-ux/reference/`（56）、`bmad-architecture/reference/`（4）—— **一字节不动**。
-- `bmad-project-context/references/`（5）、`landing-site-guidance/references/`（9）—— 保持 `references/`，**`best-practices.md` / `template.md` 路径不变**（`verify.mjs:217-220` 继续 pass）。
+- `olympus-build/reference/`（47）、`olympus-ux/reference/`（56）、`olympus-architecture/reference/`（4）—— **一字节不动**。
+- `olympus-project-context/references/`（5）、`landing-site-guidance/references/`（9）—— 保持 `references/`，**`best-practices.md` / `template.md` 路径不变**（`verify.mjs:217-220` 继续 pass）。
 - 新增的自写文件**一律进 `references/`**；`modern-web-guidance/guides/`（216）与 `f2e-spec/docs/`（25）**保持原名**，本节不触碰。
 - `check_bundled_refs.mjs` 已同时接受 `reference/` 与 `references/` 前缀，**无需改解析器**；新增门禁只额外要求「自写新文件不得落进 `reference/`」（`reference/` 里只许出现 vendored 内容）。
 
@@ -370,12 +370,12 @@ v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv
 
 | 类型 | 我们的实例 | 结构 | 理由 |
 |---|---|---|---|
-| **循环型**（步骤内反复） | `bmad-build` 的 TDD 循环 | **不建分支文件**：循环写在 `step-03-implement.md` 内部（「红→绿→重构，每轮一次；循环内不重读其它 step」），`workflow.md` 步骤表该行加注 `loop: 本步内循环` | 循环不改变**步骤序**，建 `step-loop.md` 会让「第 3 步跳到哪」失去唯一答案 |
-| **阶段型**（严格顺序的 N 阶段） | `bmad-upstream-sync` 四阶段 | **就用编号 step**：`step-01-fetch-upstream.md` … `step-04-classify-gap.md`，**不使用 `step-oneshot.md`** | 四阶段是顺序链，编号即顺序；`step-oneshot.md` 是「另一条**完整替代路径**」，不是「另一种阶段」 |
-| **常驻协议型**（无步骤） | `bmad-squad-protocol` | **T3：不建 `workflow.md`、不建 `step-*`**；SKILL.md 只留硬纪律（阶段门命令、Token 纪律三规则、写盘边界），长表（`index.md` 格式、Roster、花名映射、交接包指针）进 `references/` | 协议每次开工/收尾都加载，拆成 step 会要求每次都读完 → 加载成本反而上升 |
+| **循环型**（步骤内反复） | `olympus-build` 的 TDD 循环 | **不建分支文件**：循环写在 `step-03-implement.md` 内部（「红→绿→重构，每轮一次；循环内不重读其它 step」），`workflow.md` 步骤表该行加注 `loop: 本步内循环` | 循环不改变**步骤序**，建 `step-loop.md` 会让「第 3 步跳到哪」失去唯一答案 |
+| **阶段型**（严格顺序的 N 阶段） | `olympus-upstream-sync` 四阶段 | **就用编号 step**：`step-01-fetch-upstream.md` … `step-04-classify-gap.md`，**不使用 `step-oneshot.md`** | 四阶段是顺序链，编号即顺序；`step-oneshot.md` 是「另一条**完整替代路径**」，不是「另一种阶段」 |
+| **常驻协议型**（无步骤） | `olympus-squad-protocol` | **T3：不建 `workflow.md`、不建 `step-*`**；SKILL.md 只留硬纪律（阶段门命令、Token 纪律三规则、写盘边界），长表（`index.md` 格式、Roster、花名映射、交接包指针）进 `references/` | 协议每次开工/收尾都加载，拆成 step 会要求每次都读完 → 加载成本反而上升 |
 | **参照型**（并列维度，无步骤） | `java-guidance` 7 维度 | **T3：不建 `workflow.md`**；7 维度各一篇 `references/<dimension>.md`，SKILL.md 只留「7 维度速览表 + 何时用 + 强制项 checklist 指针」 | 维度并列，没有「先读哪个」的唯一答案；强行编号会制造伪顺序 |
 
-**补充（路由型）**：`bmad-research`（brief / PRFAQ 两条产出）与 `bmad-project-context`（5 模式）属**路由型**：路由表放在 `workflow.md` 里（`条件 | 读哪个 step`），**不引入 `step-oneshot.md` 这类命名**——路由条件写在表里、由 agent 读表选择，而不是由渲染器按参数分派；表就是唯一真源，多一个分支文件等于第二真源。
+**补充（路由型）**：`olympus-research`（brief / PRFAQ 两条产出）与 `olympus-project-context`（5 模式）属**路由型**：路由表放在 `workflow.md` 里（`条件 | 读哪个 step`），**不引入 `step-oneshot.md` 这类命名**——路由条件写在表里、由 agent 读表选择，而不是由渲染器按参数分派；表就是唯一真源，多一个分支文件等于第二真源。
 
 ### 6.1.9 落地状态（B0–B6 已全部完成）
 
@@ -384,7 +384,7 @@ v7 的薄 `SKILL.md` 之所以能薄，是因为正文由 Python 渲染器（`uv
 - **23 个技能全部迁移完成**（8 playbooks + 15 capabilities），每个 `SKILL.md` 均 ≤60 物理行。档位分布：**T0 7 / T1 6 / T2 8 / T3 2**（与 `scripts/check_skill_layout.mjs` 的 `TIER` 登记一致，该表是档位的单一真源）。
 - **门禁已进 CI**：`scripts/check_skill_layout.mjs`（R1–R6 + `--self-test` 红/绿 fixture）由 `scripts/verify.mjs` 的 `// 18.` 段接线，`verify.mjs` 断言其**普通运行与 `--self-test` 各自 exit 0**——所以单个 CI 入口就能拦住布局回退。
 - **白名单已清空（B6）**：B1–B5 期间 R1/R4/R5 只对 `MIGRATED` 名单内技能生效，B6 直接**删除 `MIGRATED` 概念**（而非置空数组——置空会让这三条规则对全部技能静默失效）。此后**新增技能自动受 R1–R6 约束**，不需要再登记名单；未在 `TIER` 登记的技能由 R5 打一条 SKIP note 而非判红。
-- 分批记录（B0 契约 → B1 门禁+样板 → B2 T0×7 → B3 T1×6 → B4 T2×7 → B5 T3×2 → B6 收口）、每批边界与回滚点见 `bmad-output/epics/epic-039.md`。
+- 分批记录（B0 契约 → B1 门禁+样板 → B2 T0×7 → B3 T1×6 → B4 T2×7 → B5 T3×2 → B6 收口）、每批边界与回滚点见 `olympus-output/epics/epic-039.md`。
 
 ---
 

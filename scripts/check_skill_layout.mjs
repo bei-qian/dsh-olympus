@@ -63,7 +63,7 @@ const SKILL_GROUPS = ['playbooks', 'capabilities'];
 // (must not). It is the single source of tier truth; a skill missing here is
 // skipped by R5 with a note, never judged red.
 const TIER = {
-  'bmad-tickets': 'T2',
+  'olympus-tickets': 'T2',
   'capability-router': 'T0',
   'cap-task-coordination': 'T0',
   'cap-debugging-systematic': 'T0',
@@ -73,18 +73,18 @@ const TIER = {
   'f2e-spec': 'T0',
   'cap-testing-strategy': 'T1',
   'authoring-for-agents': 'T1',
-  'bmad-prd': 'T1',
-  'bmad-architecture': 'T1',
+  'olympus-prd': 'T1',
+  'olympus-architecture': 'T1',
   'cap-requirements-grilling': 'T1',
   'cap-code-review': 'T1',
-  'bmad-research': 'T2',
-  'bmad-retro': 'T2',
-  'bmad-test-strategy': 'T2',
-  'bmad-upstream-sync': 'T2',
-  'bmad-project-context': 'T2',
-  'bmad-ux': 'T2',
-  'bmad-build': 'T2',
-  'bmad-squad-protocol': 'T3',
+  'olympus-research': 'T2',
+  'olympus-retro': 'T2',
+  'olympus-test-strategy': 'T2',
+  'olympus-upstream-sync': 'T2',
+  'olympus-project-context': 'T2',
+  'olympus-ux': 'T2',
+  'olympus-build': 'T2',
+  'olympus-squad-protocol': 'T3',
   'java-guidance': 'T3',
 };
 
@@ -201,7 +201,7 @@ function isSeparatorRow(line) {
   return /^\s*\|[\s:|-]+\|\s*$/.test(line) && line.includes('-');
 }
 
-/** The path-looking token inside a 产出 cell, e.g. `bmad-output/index.md`. */
+/** The path-looking token inside a 产出 cell, e.g. `olympus-output/index.md`. */
 function extractPath(cell) {
   const match = cell.match(/[\w.{}<>-]+(?:\/[\w.{}<>-]+)+(?:\.[A-Za-z0-9]+)?/);
   return match ? match[0] : null;
@@ -470,7 +470,7 @@ const MINI_SKILL_MD = [
   '跑脚本。',
   '',
   `## ${OUTPUT_SECTION}`,
-  'bmad-output/index.md',
+  'olympus-output/index.md',
 ];
 
 const MINI_WORKFLOW_MD = [
@@ -478,8 +478,8 @@ const MINI_WORKFLOW_MD = [
   '',
   '| 条件 | step | 产出 |',
   '| --- | --- | --- |',
-  '| 需要写 story | step-01-x.md | bmad-output/other.md |',
-  '| 收尾 | step-02-y.md | bmad-output/index.md |',
+  '| 需要写 story | step-01-x.md | olympus-output/other.md |',
+  '| 收尾 | step-02-y.md | olympus-output/index.md |',
   '',
 ];
 
@@ -490,7 +490,7 @@ const ZERO_WORKFLOW_MD = [
   '',
   '| 条件 | step | 产出 |',
   '| --- | --- | --- |',
-  '| 开始 | 无 | bmad-output/index.md |',
+  '| 开始 | 无 | olympus-output/index.md |',
   '',
 ];
 

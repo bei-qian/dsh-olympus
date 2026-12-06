@@ -2,7 +2,7 @@
 
 > 单一真源：本文件维护 `cap-task-coordination` 的**单元计划模板**与**handoff 契约 schema**，其它处只引用、不复制。字段为**可机械检查**的最小集；未知可选字段可加，不改语义。
 >
-> 来源与许可：`§B` 结构化交接包（handoff packet）思想借鉴自上游 `handoff` skill（productivity，**MIT**）；**零逐字、只取思想自写**，来源与 Limitations 见 `../SOURCE.md`。字段细则单一真源在本文件，`bmad-squad-protocol`（及 `SKILL.md`）**只留指针、不重复字段**。
+> 来源与许可：`§B` 结构化交接包（handoff packet）思想借鉴自上游 `handoff` skill（productivity，**MIT**）；**零逐字、只取思想自写**，来源与 Limitations 见 `../SOURCE.md`。字段细则单一真源在本文件，`olympus-squad-protocol`（及 `SKILL.md`）**只留指针、不重复字段**。
 
 ## A. 单元计划模板（unit plan）
 
@@ -112,18 +112,18 @@ next_steps: ["<下一步建议>"]
 ### 交接包 · story-038 · hephaestus-5 → reviewer
 - **改了什么**：
   - capabilities/cap-task-coordination/references/handoff-contract.md — 新增 §B.1–B.5 结构化交接包（指针/redact/占位符）
-  - playbooks/bmad-squad-protocol/SKILL.md — 加一行指针（不复述字段）
-  - bmad-output/stories/story-038.md — 回填实现/验证、status→in_review
+  - playbooks/olympus-squad-protocol/SKILL.md — 加一行指针（不复述字段）
+  - olympus-output/stories/story-038.md — 回填实现/验证、status→in_review
 - **证据命令与结果**：
   - `node scripts/verify.mjs` → exit 0（VERIFY OK）
-  - `node scripts/squad_validate.mjs bmad-output` → exit 0（SQUAD VALIDATE: OK）
+  - `node scripts/squad_validate.mjs olympus-output` → exit 0（SQUAD VALIDATE: OK）
 - **残余风险**：纯文档改动、无运行时行为；未加 lint 脚本，改用 B.4 的 grep 占位符约定。
 - **下一步**：评审者抽查五字段齐全、证据命令可复跑、协议里只有指针无字段复述。
 - **指针**：
   - story: stories/story-038.md
-  - diff: `git diff -- capabilities/cap-task-coordination/references/handoff-contract.md playbooks/bmad-squad-protocol/SKILL.md`
+  - diff: `git diff -- capabilities/cap-task-coordination/references/handoff-contract.md playbooks/olympus-squad-protocol/SKILL.md`
 - **redact**：无敏感信息
-- [可选] **建议能力 / playbook**：cap-code-review / bmad-squad-protocol
+- [可选] **建议能力 / playbook**：cap-code-review / olympus-squad-protocol
 ```
 
 **判据（AC4）**：接手者只凭此包即可复跑证据命令并执行「下一步」，无需回读实现者上下文。

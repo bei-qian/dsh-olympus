@@ -195,8 +195,8 @@ function main() {
   const playbooks = join(ROOT, 'playbooks')
   const pb = listDir(playbooks).filter((n) => isDir(join(playbooks, n)) && exists(join(playbooks, n, 'SKILL.md')))
   check(pb.length >= 8, `expected >=8 playbook skills, found ${pb.length}`)
-  for (const need of ['bmad-squad-protocol', 'bmad-research', 'bmad-prd', 'bmad-tickets',
-    'bmad-ux', 'bmad-architecture', 'bmad-build', 'bmad-test-strategy']) {
+  for (const need of ['olympus-squad-protocol', 'olympus-research', 'olympus-prd', 'olympus-tickets',
+    'olympus-ux', 'olympus-architecture', 'olympus-build', 'olympus-test-strategy']) {
     check(exists(join(playbooks, need, 'SKILL.md')), `missing playbook: ${need}`)
   }
   // 4a. every playbooks/*/SKILL.md frontmatter name must exist, equal its dir name, and be
@@ -211,17 +211,17 @@ function main() {
     check(Boolean(nm) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(nm || ''),
       `playbooks/${pdir}/SKILL.md name ${pyRepr(nm)} is not kebab-case`)
   }
-  // 4b. bmad-project-context playbook (AGENTS.md capability) present + stays zero-dependency
-  const pc = join(playbooks, 'bmad-project-context')
-  check(exists(join(pc, 'SKILL.md')), 'missing playbooks/bmad-project-context/SKILL.md')
+  // 4b. olympus-project-context playbook (AGENTS.md capability) present + stays zero-dependency
+  const pc = join(playbooks, 'olympus-project-context')
+  check(exists(join(pc, 'SKILL.md')), 'missing playbooks/olympus-project-context/SKILL.md')
   check(exists(join(pc, 'references', 'best-practices.md')),
-    'missing playbooks/bmad-project-context/references/best-practices.md')
+    'missing playbooks/olympus-project-context/references/best-practices.md')
   check(exists(join(pc, 'references', 'template.md')),
-    'missing playbooks/bmad-project-context/references/template.md')
+    'missing playbooks/olympus-project-context/references/template.md')
   if (exists(join(pc, 'SKILL.md'))) {
     const pcText = read(join(pc, 'SKILL.md'))
     check(!pcText.includes('uv run') && !pcText.includes('_bmad'),
-      "playbooks/bmad-project-context/SKILL.md must stay zero-dependency (no 'uv run' or '_bmad')")
+      "playbooks/olympus-project-context/SKILL.md must stay zero-dependency (no 'uv run' or '_bmad')")
   }
   // 4c. modern-web-guidance playbook present, guides/ non-empty, zero-dependency markdown-only.
   const mwg = join(playbooks, 'modern-web-guidance')
@@ -488,8 +488,8 @@ function main() {
   // 9. zero-dependency squad kit (R1): validator + protocol playbook, and validator --self-test
   const validator = join(ROOT, 'scripts', 'squad_validate.mjs')
   check(exists(validator), 'missing scripts/squad_validate.mjs')
-  check(exists(join(ROOT, 'playbooks', 'bmad-squad-protocol', 'SKILL.md')),
-    'missing playbooks/bmad-squad-protocol/SKILL.md')
+  check(exists(join(ROOT, 'playbooks', 'olympus-squad-protocol', 'SKILL.md')),
+    'missing playbooks/olympus-squad-protocol/SKILL.md')
   if (exists(validator) && hasNode) {
     // removal/hide semantics ↔ 用户授权 rule self-test (story-055): red fixture MUST
     // fail, green MUST pass — its own exit 0 means the red/green pair was asserted.
@@ -558,9 +558,9 @@ function main() {
 
   // 14. prototype verification gate (issue #19 / internal issue-14): the static layer of
   //     check_prototype.mjs is deterministic, offline, zero-dependency and needs neither
-  //     Chrome nor bmad-output/ — so CI runs ONLY its --self-test (per-rule red/green
+  //     Chrome nor olympus-output/ — so CI runs ONLY its --self-test (per-rule red/green
   //     fixtures). The real-prototype static run and the --browser CDP layer are a HUMAN
-  //     step (see playbooks/bmad-ux/SKILL.md 原型交付硬 gate), never wired into CI.
+  //     step (see playbooks/olympus-ux/SKILL.md 原型交付硬 gate), never wired into CI.
   const checkPrototype = join(ROOT, 'scripts', 'check_prototype.mjs')
   check(exists(checkPrototype), 'missing scripts/check_prototype.mjs (prototype verification gate)')
   if (exists(checkPrototype) && hasNode) {
@@ -659,7 +659,7 @@ function main() {
   }
 
   // A10 需求句式：先判触发形态（判形态在前、选句式在后）
-  requireTokens('A10 触发形态', 'playbooks/bmad-prd/SKILL.md',
+  requireTokens('A10 触发形态', 'playbooks/olympus-prd/SKILL.md',
     ['触发形态', '非期望条件', '判不出形态'])
   // A11 受控语言：技术条文 vs 叙事文档（写作规范单一真源）
   requireTokens('A11 受控语言', 'playbooks/authoring-for-agents/SKILL.md',
@@ -668,26 +668,26 @@ function main() {
   requireTokens('A11 AC 层指针', 'playbooks/authoring-for-agents/SKILL.md',
     ['ac-granularity', '不互相替代'])
   // A12 编号即引用契约（稳定编号 + 短标签，跨文档逐字沿用）
-  requireTokens('A12 编号契约', 'playbooks/bmad-prd/SKILL.md',
+  requireTokens('A12 编号契约', 'playbooks/olympus-prd/SKILL.md',
     ['逐字沿用', '2–5 词短标签', '短标签', '废弃的号不复用'])
   // A13 持久能力 ↔ 交付切片（能力矩阵：是功能不是能力）
-  requireTokens('A13 能力矩阵', 'playbooks/bmad-prd/SKILL.md',
+  requireTokens('A13 能力矩阵', 'playbooks/olympus-prd/SKILL.md',
     ['持久能力', '交付切片', '能力矩阵', '功能不是能力'])
   // A14 检查器分级（可判定项判红、启发式退出码保持 0、严格模式才升级）
   requireTokens('A14 检查器分级', 'playbooks/authoring-for-agents/SKILL.md',
     ['可判定的判红阻断', '退出码保持 0', '严格模式'])
   // A15 推回力度按赌注缩放（先判赌注，再决定问多狠）
-  requireTokens('A15 赌注缩放', 'playbooks/bmad-research/SKILL.md',
+  requireTokens('A15 赌注缩放', 'playbooks/olympus-research/SKILL.md',
     ['低赌注', '高赌注', '先判赌注'])
   // 指针组：单一真源 + 指针、不复制规则（访谈门控 ↔ 赌注缩放；架构 ↔ 受控语言）
   requireTokens('指针·cap-requirements-grilling', 'capabilities/cap-requirements-grilling/SKILL.md',
     ['问不问', '问多狠'])
-  requireTokens('指针·bmad-architecture', 'playbooks/bmad-architecture/SKILL.md',
+  requireTokens('指针·olympus-architecture', 'playbooks/olympus-architecture/SKILL.md',
     ['authoring-for-agents'])
   // 归属组：上游 v7.2.0 pin 必须留在 ATTRIBUTION.md，否则「已复核至」的结论失去出处
   requireTokens('归属·ATTRIBUTION', 'ATTRIBUTION.md', ['c978bf85'])
   console.log('  CHECK ABSORBED IDEAS: OK (A10–A15 judgement tokens + 2 pointers + attribution pin '
-    + 'still present in bmad-prd / authoring-for-agents / bmad-research / bmad-architecture / '
+    + 'still present in olympus-prd / authoring-for-agents / olympus-research / olympus-architecture / '
     + 'cap-requirements-grilling / ATTRIBUTION)')
 
   // 18. skill-layout gate (B1a/B1b): the skill tree must keep one canonical layout — SKILL.md as

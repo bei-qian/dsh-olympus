@@ -25,7 +25,7 @@ metadata:
 ## 何时不用
 
 - 目标与范围已完全确定的简单任务（按钮文案「保存」→「提交」、单字段改名、纯样式微调）→ 不用本技能，**直接确认后执行**，不展开设计树、不穷举 frontier。
-- 要落 PRD / 需求条文与编号 → 不用本技能，去 `bmad-prd`；要切 epic / story → 去 `bmad-tickets`；要拆「谁来做、怎么排期」→ 去 `cap-task-coordination`。
+- 要落 PRD / 需求条文与编号 → 不用本技能，去 `olympus-prd`；要切 epic / story → 去 `olympus-tickets`；要拆「谁来做、怎么排期」→ 去 `cap-task-coordination`。
 - **拿不准**：先做**一次**最小确认（这算 1 个问题）；用户答「就按你说的做 / 很明确」→ 立刻停机执行，不升级为访谈。
 
 ## 读取协议
@@ -47,8 +47,8 @@ metadata:
 
 ## 本技能产出写到哪
 
-- 决策记录（`decision / chosen / mechanism / rationale / status`）与未决问题清单（`question / owner / blocking`）写进任务 brief 或 `bmad-output/tasks/<task>.grilling.md`；模板单一真源在 `references/grilling-procedure.md` §E，字段判据在 `references/decision-tree-and-gating.md`。
-- 澄清结论作为**指针式产物**进入下游 `bmad-research` / `bmad-prd` / `bmad-tickets`；票据状态仍只在 `bmad-output/index.md`。
+- 决策记录（`decision / chosen / mechanism / rationale / status`）与未决问题清单（`question / owner / blocking`）写进任务 brief 或 `olympus-output/tasks/<task>.grilling.md`；模板单一真源在 `references/grilling-procedure.md` §E，字段判据在 `references/decision-tree-and-gating.md`。
+- 澄清结论作为**指针式产物**进入下游 `olympus-research` / `olympus-prd` / `olympus-tickets`；票据状态仍只在 `olympus-output/index.md`。
 
 ## 完成判据
 

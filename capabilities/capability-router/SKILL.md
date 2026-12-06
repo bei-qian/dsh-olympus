@@ -52,7 +52,7 @@ metadata:
 
 ## 本技能产出写到哪
 
-- selection record（YAML/JSON）字段固定 `schema_version / task_id / router / signals{...} / selected_capabilities[] / excluded[{id,reason}] / reason`，写进任务 brief（`team_task_create.description`）或 `bmad-output/tasks/<task>.routing.yaml`；样例落 `capabilities/capability-router/evals/`。
+- selection record（YAML/JSON）字段固定 `schema_version / task_id / router / signals{...} / selected_capabilities[] / excluded[{id,reason}] / reason`，写进任务 brief（`team_task_create.description`）或 `olympus-output/tasks/<task>.routing.yaml`；样例落 `capabilities/capability-router/evals/`。
 
 ## 完成判据
 

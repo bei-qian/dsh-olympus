@@ -11,7 +11,7 @@
  *
  * 门禁项（各自独立捕 exit）：
  *   1) scripts/verify.mjs                                  期望 exit 0
- *   2) scripts/squad_validate.mjs <bmad-output>             期望 exit 0（默认 ../bmad-output，可用 --bmad-output 覆盖）
+ *   2) scripts/squad_validate.mjs <dir>             期望 exit 0（默认 ../olympus-output；--output 可指向任意目录（含历史 ../bmad-output legacy dir））
  *   3) scripts/check_prototype.mjs --self-test              期望 exit 0
  *   4) capabilities/capability-router/evals/*.json 逐个跑 validate_selection.mjs，
  *      与 fixture 的 expect.exit 比对（fixture 是 {expect, record} 包装）
@@ -24,7 +24,7 @@
  *   node scripts/gate_report.mjs --json          机读对象（同一份结果）：`verdict`（整体结论）/ `fail_count`（失败门禁项数）/
  *                                                `exit` / `items[]`（门禁项 `expect_exit`+`actual_exit`，计数项 `value`）/ `counts`
  *   node scripts/gate_report.mjs --self-test     用桩命令证明「子项失败能被识别、整体 exit 1」
- *   node scripts/gate_report.mjs --bmad-output <dir>
+ *   node scripts/gate_report.mjs --output <dir>
  *   node scripts/gate_report.mjs --help
  *
  * 本机 PATH 无 node 时：用 node 绝对路径调用，例如
@@ -49,7 +49,7 @@ function parseArgs(argv) {
     json: false,
     selfTest: false,
     help: false,
-    bmadOutput: path.resolve(ROOT, '..', 'bmad-output'),
+    output: path.resolve(ROOT, '..', 'olympus-output'),
     error: null,
   }
   for (let i = 0; i < argv.length; i++) {
@@ -57,10 +57,10 @@ function parseArgs(argv) {
     if (a === '--json') opts.json = true
     else if (a === '--self-test') opts.selfTest = true
     else if (a === '--help' || a === '-h') opts.help = true
-    else if (a === '--bmad-output') {
+    else if (a === '--output') {
       const v = argv[++i]
-      if (!v) opts.error = '--bmad-output requires a directory'
-      else opts.bmadOutput = path.resolve(v)
+      if (!v) opts.error = '--output requires a directory'
+      else opts.output = path.resolve(v)
     } else opts.error = `unknown argument: ${a}`
   }
   return opts
@@ -233,9 +233,9 @@ function buildItems(opts) {
     },
     {
       id: 'squad_validate',
-      label: `scripts/squad_validate.mjs ${relDisplay(opts.bmadOutput)}`,
+      label: `scripts/squad_validate.mjs ${relDisplay(opts.output)}`,
       expect: 0,
-      run: () => runNode(path.join(ROOT, 'scripts/squad_validate.mjs'), [opts.bmadOutput]),
+      run: () => runNode(path.join(ROOT, 'scripts/squad_validate.mjs'), [opts.output]),
     },
     {
       id: 'check_prototype',
@@ -329,7 +329,7 @@ function reportText(rows) {
   return lines.join('\n')
 }
 
-function reportJson(opts, rows, bmadOutput) {
+function reportJson(opts, rows, output) {
   const counts = {}
   for (const r of rows) if (r.kind === 'count') counts[r.id.replace(/^count:/, '')] = r.actual
   const fails = rows.filter((r) => r.kind === 'gate' && !r.pass)
@@ -339,7 +339,7 @@ function reportJson(opts, rows, bmadOutput) {
     story: 'story-083',
     node: process.version,
     node_exec_path: NODE,
-    bmad_output: bmadOutput,
+    output: output,
     verdict: fails.length ? 'FAIL' : 'PASS', // 整体结论（只由门禁项决定）
     fail_count: fails.length, // 失败门禁项数，与 verdict 分开表达
     exit: fails.length ? 1 : 0,
@@ -428,11 +428,11 @@ function main() {
   const opts = parseArgs(process.argv.slice(2))
   if (opts.error) {
     console.error(`gate_report: ${opts.error}`)
-    console.error('usage: node scripts/gate_report.mjs [--json] [--self-test] [--bmad-output <dir>] [--help]')
+    console.error('usage: node scripts/gate_report.mjs [--json] [--self-test] [--output <dir>] [--help]')
     process.exit(2)
   }
   if (opts.help) {
-    console.log('usage: node scripts/gate_report.mjs [--json] [--self-test] [--bmad-output <dir>] [--help]')
+    console.log('usage: node scripts/gate_report.mjs [--json] [--self-test] [--output <dir>] [--help]')
     console.log('  runs verify / squad_validate / check_prototype --self-test / router fixtures, each with its own captured exit')
     console.log('  exit 0 = all PASS, exit 1 = any FAIL')
     return 0
@@ -448,10 +448,10 @@ function main() {
   const fails = rows.filter((r) => r.kind === 'gate' && !r.pass)
 
   if (opts.json) {
-    console.log(JSON.stringify(reportJson(opts, rows, opts.bmadOutput), null, 2))
+    console.log(JSON.stringify(reportJson(opts, rows, opts.output), null, 2))
   } else {
     console.log(`节点: ${NODE}`)
-    console.log(`bmad-output: ${opts.bmadOutput}`)
+    console.log(`output dir: ${opts.output}`)
     console.log(reportText(rows))
   }
   return fails.length ? 1 : 0

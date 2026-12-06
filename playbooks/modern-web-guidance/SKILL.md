@@ -16,7 +16,7 @@ description: Modern Web 前端最佳实践参照（HTML/CSS/客户端 JS）：�
 
 - 要前端**代码风格 / lint / TS / React / Node / Git / 文档排版 / API 约定** → 不用本技能，去 `f2e-spec`。
 - 要做落地页 / 官网的视觉与文案决策（屏级节奏、动效预算、文案语域）→ 不用本技能，去 `landing-site-guidance`。
-- 要产品内 UI 的流程、状态、无障碍与 token 契约 → 不用本技能，去 `bmad-ux`。
+- 要产品内 UI 的流程、状态、无障碍与 token 契约 → 不用本技能，去 `olympus-ux`。
 - **不适用于后端**（SQL、ORM、API routes、服务端业务逻辑）与 **infra / 工具链**（CI/CD、Docker、Actions、部署脚本）；也不是前端工具配置（Vite、tsconfig、ESLint）的资料。
 
 ## 读取协议

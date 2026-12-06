@@ -23,7 +23,7 @@ for f in evals/*.json; do node scripts/validate_selection.mjs "$f"; echo "exit=$
 | # | 文件 | category | 场景 | expect.exit | 期望 selected |
 |---|---|---|---|---|---|
 | 01 | `01-normal-bugfix.json` | normal | 典型 bug 修复（低风险/单 owner/后端） | **0** | debugging, testing, code-review |
-| 02 | `02-ui-feature.json` | boundary | UI 特性 + a11y（frontend-ux 未登记→回退 bmad-ux） | **0** | testing, code-review |
+| 02 | `02-ui-feature.json` | boundary | UI 特性 + a11y（frontend-ux 未登记→回退 olympus-ux） | **0** | testing, code-review |
 | 03 | `03-auth-highrisk-missing-security.json` | regression | 反例：认证高危漏选 security（应被拒） | **1**（规则 `R2`,`R3`） | code-review, testing |
 | 04 | `04-trivial-negative.json` | negative-trigger | 琐碎文案 typo：负触发→最小/空集 | **0** | （空集） |
 | 05 | `05-auth-highrisk-with-security.json` | regression | 正向对照：认证高危正确选中 security | **0** | security, code-review, testing |
